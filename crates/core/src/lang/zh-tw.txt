@@ -559,3 +559,4 @@ Open {} = 開啟 {}
 Up next = 接下來播放
 Nothing comes after this song = 這首歌之後沒有歌曲了
 To see what plays next, turn on Stream Deck in the settings of {} = 要查看接下來播放的歌曲，請在 {} 的設定中開啟 Stream Deck
+song|songs = {} 首歌

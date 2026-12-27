@@ -556,3 +556,4 @@ Open {} = Apri {}
 Up next = Prossimi brani
 Nothing comes after this song = Dopo questo brano non c'è altro
 To see what plays next, turn on Stream Deck in the settings of {} = Per vedere cosa viene dopo, attiva Stream Deck nelle impostazioni di {}
+song|songs = brano|brani

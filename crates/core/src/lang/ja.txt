@@ -559,3 +559,4 @@ Open {} = {} を開く
 Up next = 次に再生
 Nothing comes after this song = この曲の後には何もありません
 To see what plays next, turn on Stream Deck in the settings of {} = 次に再生される曲を見るには、{} の設定で Stream Deck をオンにしてください
+song|songs = {} 曲

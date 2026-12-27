@@ -558,3 +558,4 @@ Open {} = {} 열기
 Up next = 다음 곡
 Nothing comes after this song = 이 노래 다음 곡이 없습니다
 To see what plays next, turn on Stream Deck in the settings of {} = 다음 곡을 보려면 {} 설정에서 Stream Deck을 켜세요
+song|songs = {}곡

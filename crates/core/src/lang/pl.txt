@@ -556,3 +556,4 @@ Open {} = Otwórz {}
 Up next = Następne
 Nothing comes after this song = Po tej piosence nic więcej nie ma
 To see what plays next, turn on Stream Deck in the settings of {} = Aby zobaczyć, co zagra dalej, włącz Stream Deck w ustawieniach {}
+song|songs = utwór|utwory|utworów

@@ -560,3 +560,4 @@ Open {} = Mở {}
 Up next = Tiếp theo
 Nothing comes after this song = Không còn bài nào sau bài này
 To see what plays next, turn on Stream Deck in the settings of {} = Để xem bài tiếp theo, hãy bật Stream Deck trong cài đặt của {}
+song|songs = bài

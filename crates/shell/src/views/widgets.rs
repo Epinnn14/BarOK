@@ -165,9 +165,10 @@ pub fn draw(ui: &mut Ui, w: &What) {
 
 const MUSIC_W: f32 = 400.0;
 const PLAYER_H: f32 = 116.0;
-const NEXT_ROWS: usize = 6;
-const NEXT_ROW: f32 = 44.0;
-const NEXT_HEAD: f32 = 34.0;
+/// Rows that show before the list scrolls.
+const NEXT_ROWS: usize = 7;
+const NEXT_ROW: f32 = 52.0;
+const NEXT_HEAD: f32 = 40.0;
 const OPEN_H: f32 = 36.0;
 
 fn music_height(st: &State) -> f32 {
@@ -209,12 +210,19 @@ fn music(ui: &mut Ui, mut a: Rect) {
     up_next(ui, a);
 }
 
-/// The songs the player will play next; a click plays one now.
+/// The songs the player will play next, as the player lists them; a click plays one now.
 fn up_next(ui: &mut Ui, r: Rect) {
     let (st, c) = (ui.st, ui.c);
     ui.p.fill(r, 16.0, c.card);
-    let mut a = r.inset(14.0, 6.0);
-    ui.text(tr("Up next"), a.cut_top(NEXT_HEAD - 6.0), 13.0, 600, c.dim);
+    let mut a = r.inset(12.0, 6.0);
+    let mut head = a.cut_top(NEXT_HEAD);
+    head.cut_left(4.0);
+    if let Queue::Songs(v) = &st.queue {
+        let n = barok_core::i18n::plural(v.len() as u64, "song", "songs");
+        let w = ui.p.measure(&n, 12.0, 400) + 4.0;
+        ui.right(&n, head.cut_right(w + 4.0), 12.0, 400, c.faint);
+    }
+    ui.text(tr("Up next"), head, 16.0, 700, c.text);
     let songs = match &st.queue {
         Queue::Asking => return,
         Queue::Off => {
@@ -232,21 +240,35 @@ fn up_next(ui: &mut Ui, r: Rect) {
         ui.center(tr("Nothing comes after this song"), a.center(a.w, 24.0), 12.5, 400, c.dim);
         return;
     }
-    for (n, song) in songs.iter().take(NEXT_ROWS).enumerate() {
-        let row = a.cut_top(NEXT_ROW);
-        let mut q = row.inset(4.0, 3.0);
-        ui.center(&(n + 1).to_string(), q.cut_left(22.0), 12.0, 600, c.faint);
-        q.cut_left(8.0);
-        if let Some(d) = song.duration {
-            ui.right(&countdown(d as i64), q.cut_right(44.0), 11.5, 400, c.faint);
-            q.cut_right(8.0);
+    // The rows scroll on their own, under the heading.
+    ui.out.body = Some((rect(a.x, a.y, a.w, a.h), songs.len() as f32 * NEXT_ROW));
+}
+
+/// One song to come: its cover, title, artist and length, and a key to take it out.
+fn upcoming(ui: &mut Ui, row: Rect, song: &barok_core::aeri::Upcoming) {
+    let (st, c) = (ui.st, ui.c);
+    let artist = if song.artist.is_empty() { tr("Unknown artist") } else { song.artist.as_str() };
+    let s = ui.spot(row.inset(0.0, 3.0), &song.title, 10.0, Act::Jump(song.index, song.id.clone()));
+    s.detail = artist.to_string();
+    let mut q = row.inset(4.0, 6.0);
+    let cover = q.cut_left(q.h).center(40.0, 40.0);
+    match song.cover.as_ref().and_then(|u| st.icon(&format!("{}{u}", crate::icons::COVER))) {
+        Some(b) => ui.p.image(&b, cover, 6.0, 1.0),
+        None => {
+            ui.p.fill(cover, 6.0, c.track);
+            ui.p.icon(g::MUSIC, cover, 14.0, c.faint);
         }
-        let artist = if song.artist.is_empty() { tr("Unknown artist") } else { song.artist.as_str() };
-        ui.text(&song.title, rect(q.x, q.y + 2.0, q.w, 19.0), 13.0, 600, c.text);
-        ui.text(artist, rect(q.x, q.y + 20.0, q.w, 16.0), 11.5, 400, c.dim);
-        let s = ui.spot(row, &song.title, 10.0, Act::Jump(song.index, song.id.clone()));
-        s.detail = artist.to_string();
     }
+    q.cut_left(12.0);
+    let x = q.cut_right(30.0);
+    ui.icon_button(x.center(28.0, 28.0), g::CLOSE, tr("Remove"), Act::Unqueue(song.index, song.id.clone()));
+    if let Some(d) = song.duration {
+        q.cut_right(6.0);
+        ui.right(&countdown(d as i64), q.cut_right(42.0), 13.0, 600, c.dim);
+    }
+    q.cut_right(10.0);
+    ui.text(&song.title, rect(q.x, q.y + 1.0, q.w, 21.0), 14.0, 700, c.text);
+    ui.text(artist, rect(q.x, q.y + 21.0, q.w, 18.0), 12.5, 600, c.dim);
 }
 
 fn big(ui: &mut Ui, a: &mut Rect, v: f32, what: &str) {
@@ -606,6 +628,14 @@ fn preview(ui: &mut Ui, w: &Win, r: Rect, closes: bool, player: Option<&Player>)
 pub fn body(ui: &mut Ui, w: &What) {
     let st = ui.st;
     let mut a = ui.p.area();
+    if *w == What::Widget(Island::Music) {
+        if let Queue::Songs(v) = &st.queue {
+            for song in v {
+                upcoming(ui, a.cut_top(NEXT_ROW), song);
+            }
+        }
+        return;
+    }
     if *w == What::Widget(Island::Ai) {
         let all: Vec<_> = plans(st).cloned().collect();
         for p in &all {

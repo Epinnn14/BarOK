@@ -559,3 +559,4 @@ Open {} = {} uygulamasını aç
 Up next = Sıradakiler
 Nothing comes after this song = Bu şarkıdan sonra başka bir şey yok
 To see what plays next, turn on Stream Deck in the settings of {} = Sırada ne olduğunu görmek için {} ayarlarında Stream Deck'i açın
+song|songs = şarkı

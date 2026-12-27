@@ -556,3 +556,4 @@ Open {} = Открыть {}
 Up next = Далее
 Nothing comes after this song = После этой песни ничего нет
 To see what plays next, turn on Stream Deck in the settings of {} = Чтобы видеть, что играет дальше, включите Stream Deck в настройках {}
+song|songs = песня|песни|песен

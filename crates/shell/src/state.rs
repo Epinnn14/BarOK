@@ -160,6 +160,8 @@ pub enum Act {
     Launch(String),
     /// Play the song at this place of the music player's queue, if it is still this one.
     Jump(usize, String),
+    /// Take it out of the queue, on the same terms.
+    Unqueue(usize, String),
     Admin(String),
     NewWindow(String),
     Pin(String),

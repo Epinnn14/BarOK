@@ -557,3 +557,4 @@ Open {} = Otevřít {}
 Up next = Následuje
 Nothing comes after this song = Po této písni už nic nenásleduje
 To see what plays next, turn on Stream Deck in the settings of {} = Chcete-li vidět, co hraje dál, zapněte Stream Deck v nastavení aplikace {}
+song|songs = píseň|písně|písní

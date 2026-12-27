@@ -161,7 +161,7 @@ There is no telemetry and no account. Nothing talks to the network until you swi
 | GitHub activity | your public contributions page, once you enter a user name |
 | Calendars | the `.ics` addresses you add |
 | AI plan limits | the `https://` addresses you add, if any |
-| Up next | nothing leaves the computer: while the music panel is open, BarOK listens to Aeri at `127.0.0.1:26540`, once *Stream Deck* is on in Aeri |
+| Up next | while the music panel is open, BarOK listens to Aeri at `127.0.0.1:26540` (once *Stream Deck* is on in Aeri) and fetches the covers of the songs from YouTube's picture servers, nothing else |
 
 Login codes are found by looking at notifications on your computer, stay there, and are never written to the disk unless you
 pin one. The clipboard list, pictures included, is a folder on your computer and nothing else. It can be switched off, and

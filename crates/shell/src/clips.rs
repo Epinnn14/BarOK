@@ -132,6 +132,10 @@ impl App {
         if !open && n > 0 || n > LARGE {
             icons.retain(|k, _| !k.starts_with(BIG) || shot.as_ref() == Some(k));
         }
+        // Covers of songs to come are only worth keeping while the music panel shows them.
+        if !matches!(self.panel(), Some(What::Widget(barok_core::config::Island::Music))) {
+            icons.retain(|k, _| !k.starts_with(crate::icons::COVER));
+        }
     }
 
     // The list.

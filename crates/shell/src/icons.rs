@@ -12,6 +12,9 @@ pub const FACE: &str = "face:";
 /// Pictures to look at closely: only a few of them are kept.
 pub const BIG: &str = "big:";
 
+/// Covers of the songs that come next, from the music player's queue; an https address follows.
+pub const COVER: &str = "cover:";
+
 /// Slow; runs on a worker thread. `window` is one of the app's, if it has any.
 pub fn load(key: &str, window: Option<isize>) -> Option<Pixels> {
     if let Some(p) = key.strip_prefix("preview:") {
@@ -25,6 +28,10 @@ pub fn load(key: &str, window: Option<isize>) -> Option<Pixels> {
     }
     if let Some(p) = key.strip_prefix(FACE) {
         return image::load(p, 128).ok();
+    }
+    if let Some(url) = key.strip_prefix(COVER).filter(|u| barok_core::aeri::cover_allowed(u)) {
+        let bytes = barok_platform::web::fetch(url, 2 << 20, |_| {}).ok()?;
+        return image::decode(&bytes, 96).ok();
     }
     if key.starts_with("tray:") || key.is_empty() {
         return None;
