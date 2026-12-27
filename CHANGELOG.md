@@ -35,6 +35,9 @@ name changed.
 - The bar hides until the pointer touches the bottom of the screen or the Windows key opens Start, so windows get the whole screen.
   Settings that came from 0.6.0 are moved to this once; choose otherwise under Settings → Bar and it stays.
 - `--install` also starts BarOK with Windows, so it is there from every sign-in until you uninstall it.
+- After a restart the Windows taskbar no longer shows for a few seconds before BarOK: when Windows shuts down, the taskbar stays
+  set to hide itself, and BarOK takes over from there. `--install` also takes away the few seconds Windows waits after signing in
+  before it starts programs (this makes other startup programs come sooner too); `--uninstall` puts the wait back.
 
 ## 0.6.0
 

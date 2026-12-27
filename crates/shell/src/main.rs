@@ -68,6 +68,7 @@ fn main() {
         "--handover" => update::hand_over(arg(1).parse().unwrap_or(0), arg(2), &args[3.min(args.len())..]),
         "--restore" => {
             barok_platform::log!("--restore: the Windows taskbar is given back");
+            taskbar::forget_kept();
             taskbar::restore()
         }
         "--quit" => {
@@ -110,8 +111,13 @@ fn run(trial: bool) {
     let how = app::Run { trial, hands_off: var("BAROK_TEST").is_some(), screens };
     barok_platform::log!("BarOK {} started{}", env!("CARGO_PKG_VERSION"), if trial { " beside the Windows taskbar (--try)" } else { "" });
     if !trial {
-        // A copy that did not end properly may have left the taskbar hidden.
-        taskbar::give_back(PATIENCE);
+        if taskbar::kept() {
+            // Hidden on purpose when the last session ended: taken over as it is, with no flash of the old one.
+            taskbar::forget_kept();
+        } else {
+            // A copy that did not end properly may have left the taskbar hidden.
+            taskbar::give_back(PATIENCE);
+        }
         guard::start();
     }
     let before = std::panic::take_hook();

@@ -41,6 +41,11 @@ pub fn watch(pid: u32) {
         let _ = CloseHandle(p);
         (code, util::now() - started)
     };
+    // The session is ending with the taskbar kept out of sight for the next one.
+    if taskbar::kept() {
+        barok_platform::log!("guard: the session is ending; the taskbar stays hidden for the next one");
+        return;
+    }
     // The next copy may be there already. It looks after the taskbar itself.
     if !running() {
         taskbar::restore();

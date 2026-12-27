@@ -263,7 +263,11 @@ unsafe extern "system" fn proc(h: HWND, m: u32, w: WPARAM, l: LPARAM) -> LRESULT
                 push(Ev::Ending);
                 return LRESULT(1);
             }
-            WM_ENDSESSION if w.0 != 0 => barok_platform::taskbar::give_back(std::time::Duration::from_secs(2)),
+            // Windows is going down: the taskbar stays out of sight for the next sign-in, which then needs no wait for BarOK.
+            WM_ENDSESSION if w.0 != 0 => {
+                barok_platform::taskbar::keep_for_next_time();
+                barok_platform::log!("Windows is ending the session; the taskbar stays hidden for the next one");
+            }
             WM_GETOBJECT => {
                 if let Some(r) = crate::uia::answer(h, w, l) {
                     return r;

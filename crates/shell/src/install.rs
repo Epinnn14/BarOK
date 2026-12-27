@@ -22,6 +22,10 @@ type Done = windows::core::Result<()>;
 const RUN: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
 /// Task Manager's switch for it.
 const APPROVED: &str = r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
+/// Where Windows keeps how long it waits before starting the programs of a sign-in.
+const SERIALIZE: &str = r"Software\Microsoft\Windows\CurrentVersion\Explorer\Serialize";
+/// Says that BarOK took that wait away, so that uninstalling puts it back.
+const QUICK_START: &str = "quick-start.txt";
 const REMOVE: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\BarOK";
 
 fn exe() -> PathBuf {
@@ -96,6 +100,11 @@ pub fn install() -> Done {
     // Installed means always there: Windows starts this copy at every sign-in, not a downloaded one.
     util::reg_delete(HKEY_CURRENT_USER, APPROVED, APP);
     util::reg_set_text(HKEY_CURRENT_USER, RUN, APP, &format!("\"{path}\""))?;
+    // Windows waits several seconds after sign-in before it starts programs like this one. Without that wait the bar is
+    // there at once; other startup programs come sooner too. Only set when it was not set before, and undone on uninstall.
+    if util::reg_u32(HKEY_CURRENT_USER, SERIALIZE, "StartupDelayInMSec").is_none() && util::reg_set_u32(HKEY_CURRENT_USER, SERIALIZE, "StartupDelayInMSec", 0).is_ok() {
+        let _ = std::fs::write(util::data_dir().join(QUICK_START), b"1");
+    }
     if from != to {
         Command::new(&to).spawn().map_err(wrong)?;
     }
@@ -122,7 +131,11 @@ pub fn uninstall() -> Done {
     let to = home().join("barok.exe");
     call(Call::Quit);
     std::thread::sleep(Duration::from_millis(1500));
+    taskbar::forget_kept();
     taskbar::restore();
+    if std::fs::remove_file(util::data_dir().join(QUICK_START)).is_ok() {
+        util::reg_delete(HKEY_CURRENT_USER, SERIALIZE, "StartupDelayInMSec");
+    }
     if claude_undo().is_ok() {
         // Both were only there to give the status line back.
         for f in [earlier_line(), before_us(&claude_settings())] {

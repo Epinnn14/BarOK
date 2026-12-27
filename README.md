@@ -128,7 +128,8 @@ there.
 `--quit` ends it, and `--uninstall` (or *Installed apps* in Windows) removes it, with everything it added elsewhere. Settings, to-dos and the rest live in
 `%LOCALAPPDATA%\BarOK`; `config.toml` can be edited by hand. What BarOK did and what went wrong is in `barok.log` there
 (*Settings → About → Log*): starts, updates, crashes, game mode, the connection to Aeri, never a title, a name or an address. They are only deleted if you say so. If the taskbar ever stays hidden,
-`barok.exe --restore` brings it back.
+`barok.exe --restore` brings it back. After a restart the Windows taskbar stays out of sight until BarOK is there, and `--install`
+takes away the few seconds Windows waits after signing in before it starts programs.
 
 So far it has run on one build of Windows, 26300.
 

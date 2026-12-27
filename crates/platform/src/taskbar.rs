@@ -18,6 +18,25 @@ use windows::Win32::UI::WindowsAndMessaging::*;
 fn note() -> PathBuf {
     data_dir().join("taskbar.txt")
 }
+/// Left when Windows shut down or signed out with the taskbar ours: it stays set to hide itself, so the next
+/// sign-in starts without it in view, before BarOK is even there. The note above stays, to give it back by.
+fn kept_note() -> PathBuf {
+    data_dir().join("taskbar-kept.txt")
+}
+/// Windows is ending the session: keep the taskbar out of sight for the next one, instead of giving it back.
+pub fn keep_for_next_time() {
+    if hidden() {
+        let _ = std::fs::write(kept_note(), b"1");
+    }
+}
+/// Whether the last session ended with the taskbar kept out of sight.
+pub fn kept() -> bool {
+    kept_note().exists()
+}
+/// This session has taken over from the last one, or the taskbar is being given back on purpose.
+pub fn forget_kept() {
+    let _ = std::fs::remove_file(kept_note());
+}
 
 /// Explorer's taskbars. The tray host of this app has the same class name and must not be touched.
 pub fn explorer_bars() -> Vec<HWND> {
