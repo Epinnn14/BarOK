@@ -20,8 +20,11 @@ name changed.
 
 ### Changed
 
-- Out of the box the bar is: quick settings, processor, clock, music, pill, apps and power. Memory, disks and AI limits are still
+- Out of the box the bar is: quick settings, clock, music, pill, apps and power. Processor, memory, disks and AI limits are still
   under Settings → Bar → Islands. A bar that was never rearranged moves to the new order by itself.
+- The bar hides until the pointer touches the bottom of the screen or the Windows key opens Start, so windows get the whole screen.
+  Settings that came from 0.6.0 are moved to this once; choose otherwise under Settings → Bar and it stays.
+- `--install` also starts BarOK with Windows, so it is there from every sign-in until you uninstall it.
 
 ## 0.6.0
 

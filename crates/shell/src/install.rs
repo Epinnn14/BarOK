@@ -93,11 +93,10 @@ pub fn install() -> Done {
     for (k, v) in [("EstimatedSize", size), ("NoModify", 1), ("NoRepair", 1)] {
         util::reg_set_u32(HKEY_CURRENT_USER, REMOVE, k, v)?;
     }
+    // Installed means always there: Windows starts this copy at every sign-in, not a downloaded one.
+    util::reg_delete(HKEY_CURRENT_USER, APPROVED, APP);
+    util::reg_set_text(HKEY_CURRENT_USER, RUN, APP, &format!("\"{path}\""))?;
     if from != to {
-        // From now on Windows starts the installed copy, not the downloaded one.
-        if util::reg_text(HKEY_CURRENT_USER, RUN, APP).is_some() {
-            util::reg_set_text(HKEY_CURRENT_USER, RUN, APP, &format!("\"{path}\""))?;
-        }
         Command::new(&to).spawn().map_err(wrong)?;
     }
     Ok(())

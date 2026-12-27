@@ -188,6 +188,8 @@ pub struct General {
     pub welcomed: bool,
     /// Ask GitHub for new versions.
     pub updates: bool,
+    /// Which of BarOK's own starting points this file has been given; see `Config::SETUP`.
+    pub setup: u32,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -343,6 +345,7 @@ impl Default for General {
             week_starts_monday: true,
             welcomed: false,
             updates: false,
+            setup: Config::SETUP,
         }
     }
 }
@@ -366,11 +369,11 @@ impl Default for Bar {
         use Island::*;
         Self {
             edge: Edge::Bottom,
-            order: vec![Quick, Cpu, Status, Music, Pill, Apps, Power],
+            order: vec![Quick, Status, Music, Pill, Apps, Power],
             all_screens: true,
             apps_on: AppsOn::Everywhere,
             floating_panels: false,
-            hide: Hide::Never,
+            hide: Hide::Always,
             reserve_space: true,
             icon_size: 26.0,
             magnify: true,
@@ -431,6 +434,8 @@ impl Ai {
     }
 }
 impl Config {
+    /// The newest of BarOK's starting points. A file given an older one is moved on once, then left as the user sets it.
+    pub const SETUP: u32 = 2;
     /// One bad value must not throw away the whole file, so each section is read on its own.
     pub fn parse(text: &str) -> Config {
         let Ok(t) = text.parse::<toml::Table>() else { return Config::default() };
@@ -467,6 +472,13 @@ impl Config {
         if !t.contains_key("music") && c.bar.order == Island::OLD_DEFAULT {
             c.bar.order = Bar::default().order;
         }
+        // BarOK's second starting point: no usage gauges, and a bar that hides until the pointer or the Windows key asks for it.
+        let setup = t.get("general").and_then(|g| g.get("setup")).and_then(|s| s.as_integer()).unwrap_or(0);
+        if setup < 2 {
+            c.bar.order.retain(|i| !matches!(i, Island::Cpu | Island::Memory));
+            c.bar.hide = Hide::Always;
+        }
+        c.general.setup = Config::SETUP;
         c.repair();
         c
     }
@@ -517,10 +529,26 @@ mod tests {
         let mine = Config::parse("[bar]\norder = [\"disk\", \"status\", \"pill\", \"apps\"]\n");
         assert_eq!(mine.bar.order, [Island::Disk, Island::Status, Island::Pill, Island::Apps]);
         // Saved by this version, so the old order was chosen.
-        assert_eq!(Config::parse(&format!("[music]\nlyrics = false\n{old}")).bar.order, Island::OLD_DEFAULT);
+        let kept = Config::parse(&format!("[music]\nlyrics = false\n[general]\nsetup = 2\n{old}"));
+        assert_eq!(kept.bar.order, Island::OLD_DEFAULT);
         let c = Config::parse(&toml::to_string_pretty(&Config::default()).unwrap());
         assert_eq!((c.music.player.as_str(), c.music.lyrics), ("Aeri", true));
         assert!(!c.bar.order.contains(&Island::Memory));
+        assert_eq!((c.bar.hide, c.general.setup), (Hide::Always, Config::SETUP));
+    }
+
+    #[test]
+    fn the_second_setup_hides_the_bar_and_drops_the_gauges_once() {
+        let before = "[music]\nlyrics = true\n[bar]\nhide = \"never\"\norder = [\"quick\", \"cpu\", \"status\", \"music\", \"pill\", \"apps\", \"power\"]\n";
+        let c = Config::parse(before);
+        assert_eq!(c.bar.order, Bar::default().order);
+        assert_eq!((c.bar.hide, c.general.setup), (Hide::Always, 2));
+        // Chosen again afterwards, they stay.
+        let mut again = c.clone();
+        again.bar.hide = Hide::Never;
+        again.bar.order.insert(1, Island::Cpu);
+        let back = Config::parse(&toml::to_string_pretty(&again).unwrap());
+        assert_eq!((back.bar.hide, back.bar.order.contains(&Island::Cpu)), (Hide::Never, true));
     }
 
     use super::*;

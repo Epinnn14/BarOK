@@ -119,7 +119,7 @@ BarOK is built from this code on your own computer, so you know exactly what run
 cargo build --release
 target\release\barok.exe --try        beside the Windows taskbar, no keys taken
 target\release\barok.exe              the real thing
-target\release\barok.exe --install    copies it to your programs, with a shortcut
+target\release\barok.exe --install    copies it to your programs, with a shortcut, and starts it with Windows
 ```
 
 The first build takes a few minutes. Each push to GitHub also builds `barok.exe` under *Actions*, if you would rather download it from
@@ -221,7 +221,9 @@ almost all of the code are theirs; the history of their work is kept in this rep
 - an island for music, whose panel shows the words of the song as it is sung (from [LRCLIB](https://lrclib.net)) and opens your
   music player;
 - Wi-Fi, sound and battery on an island of their own, and the clock island with only the date and the time;
-- a power button at the end of the bar, and a bar without memory, disks and AI limits out of the box;
+- a power button at the end of the bar, and a bar without usage gauges out of the box, which hides until the pointer reaches
+  the bottom of the screen or the Windows key is pressed;
+- `--install` always starts it with Windows;
 - the Discord announcement and the promotional film are gone.
 
 ## Licence
