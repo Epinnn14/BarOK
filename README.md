@@ -1,17 +1,16 @@
-<p align="center"><img src="docs/images/banner.webp" width="100%" alt="The bar over three wallpapers: its glass takes their colours while the pill shows music, a message and the volume"></p>
-<h1 align="center">Smooth</h1>
+<p align="center"><img src="docs/images/icon.png" width="96" alt=""></p>
+<h1 align="center">BarOK</h1>
 <p align="center">A shell for Windows 11: a floating bar of glass islands, and one pill that grows into whatever you need.</p>
-<p align="center"><a href="https://github.com/fursonek/smooth/releases/latest">Download</a> · <a href="https://discord.gg/ypYdthMUR6">Discord</a> · <a href="CHANGELOG.md">What is new</a></p>
+<p align="center">My own copy of <a href="https://github.com/fursonek/smooth">Smooth</a>, built from source on my own computer.</p>
 
 ![Dark theme: quick settings, home panel and Start above the bar](docs/images/dark.jpg)
 
-Smooth takes the place of the taskbar, the Start menu, Alt+Tab and the quick settings. It is one native program
+BarOK takes the place of the taskbar, the Start menu, Alt+Tab and the quick settings. It is one native program
 written in Rust, drawn by the compositor that Windows itself uses. No browser engine, no background service, no account.
 
-> **State: 0.6, early.** It runs, and it is careful with your taskbar, but it is young, so expect
-> rough edges. `smooth --try` starts it next to the normal taskbar and changes nothing.
+> **State: 0.6, early.** BarOK is Smooth 0.6.0 under another name, with its own icon and with updates off at first. It runs, and it is
+> careful with your taskbar, but it is young, so expect rough edges. `barok --try` starts it next to the normal taskbar and changes nothing.
 
-<p align="center"><a href="https://discord.gg/ypYdthMUR6"><img src="docs/images/discord.webp" width="100%" alt="Join us on Discord: get help, show your desktop, talk to the people who build it"></a></p>
 
 ## What it does
 
@@ -22,7 +21,7 @@ screen, at the bottom or at the top, and always in the middle, whatever is on it
 while a window reaches it: touch the edge of the screen and it comes out from under the pointer, spreading to both
 sides.
 
-Hover over a player on the bar to play, pause or skip tracks from its window preview. Smooth shows the controls the
+Hover over a player on the bar to play, pause or skip tracks from its window preview. BarOK shows the controls the
 player offers to Windows when it can match the app to a single media session. Turn off *Settings → Home panel → Music*
 to hide these controls.
 
@@ -68,7 +67,7 @@ Colours follow the wallpaper. There is a dark and a light theme, keyboard contro
 and no movement when Windows is told to show no animations.
 
 **Languages:** English, Čeština, Deutsch, Español, Français, Italiano, Magyar, Polski, Português, Tiếng Việt, Türkçe, Русский, 日本語,
-简体中文, 繁體中文 and 한국어. Smooth follows the display language of Windows, or the one you choose under *Settings → General*. A better word
+简体中文, 繁體中文 and 한국어. BarOK follows the display language of Windows, or the one you choose under *Settings → General*. A better word
 or another language is [a small change](CONTRIBUTING.md#languages).
 
 | Keys | |
@@ -105,36 +104,38 @@ Drag the group to move it. When space runs out, select the count to see the rest
 Replacing a part of the system is only acceptable if it can never leave you without one.
 
 - What the taskbar was like is written down **before** it is hidden.
-- A second, tiny process waits for the first. When Smooth quits, crashes or is killed, even together with its process tree, that one
-  puts the taskbar back. After a crash it also starts Smooth again, unless it had been running for less than a minute.
+- A second, tiny process waits for the first. When BarOK quits, crashes or is killed, even together with its process tree, that one
+  puts the taskbar back. After a crash it also starts BarOK again, unless it had been running for less than a minute.
 - No system file is touched, nothing is injected into other programs, no administrator rights are needed.
-- If all else fails: `smooth --restore`.
+- If all else fails: `barok --restore`.
 
 ## Getting it
 
-Download `smooth.exe` from the [latest release](https://github.com/fursonek/smooth/releases/latest). It is one file:
+BarOK is built from this code on your own computer, so you know exactly what runs. You need Windows 11 on x64,
+[Rust](https://rustup.rs) and the Visual Studio C++ build tools (the "Desktop development with C++" part of the installer). Then:
 
 ```
-smooth.exe --try        beside the Windows taskbar, no keys taken
-smooth.exe              the real thing
-smooth.exe --install    copies it to your programs, with a shortcut
+cargo build --release
+target\release\barok.exe --try        beside the Windows taskbar, no keys taken
+target\release\barok.exe              the real thing
+target\release\barok.exe --install    copies it to your programs, with a shortcut
 ```
 
-The file is not signed, so Windows may warn about it the first time. To build it yourself, get [Rust](https://rustup.rs) and the
-Visual Studio C++ build tools, and run `cargo build --release`; the program is then in `target\release`.
+The first build takes a few minutes. Each push to GitHub also builds `barok.exe` under *Actions*, if you would rather download it from
+there.
 
 `--quit` ends it, and `--uninstall` (or *Installed apps* in Windows) removes it, with everything it added elsewhere. Settings, to-dos and the rest live in
-`%LOCALAPPDATA%\Smooth`; `config.toml` can be edited by hand. They are only deleted if you say so.
+`%LOCALAPPDATA%\BarOK`; `config.toml` can be edited by hand. They are only deleted if you say so. If the taskbar ever stays hidden,
+`barok.exe --restore` brings it back.
 
-Needs Windows 11 on x64. So far it has run on one build of Windows, 26300.
+So far it has run on one build of Windows, 26300.
 
-**Updates** come from inside. When there is a new version, the pill says so; a click shows what is new, and *Update now* brings
-it. Smooth is back within a second or two, with the timer still running. If the new version does not start, the old one takes its place
-again. Nothing is installed without that click, and *Settings → About* has a switch to stop looking.
+**Updates** are off at first. Turn on *Settings → About → Look for new versions* and BarOK asks this repository, and only this one, whether
+there is a newer release; *Update now* then brings it, checked against the sum GitHub keeps. Nothing is installed without that click.
 
 ## What it costs
 
-Release build, Ryzen 7 9800X3D, Radeon RX 7900 XTX, Windows 11 build 26300, December 2026:
+Measured on Smooth 0.6 by its authors. Release build, Ryzen 7 9800X3D, Radeon RX 7900 XTX, Windows 11 build 26300, December 2026:
 
 | | |
 |---|---|
@@ -150,13 +151,11 @@ time at rest comes from reading the load for the islands every two seconds, and 
 
 ## Privacy
 
-There is no telemetry and no account. One thing is on from the start, and can be switched off under *Settings → About*: a few times a
-day Smooth asks GitHub whether there is a new version. GitHub sees what it sees of every visitor, an address and the name of the program. Everything
-else talks to the network only once you switch it on:
+There is no telemetry and no account. Nothing talks to the network until you switch it on:
 
 | | |
 |---|---|
-| New versions | nothing about you or your computer, to [GitHub](https://github.com/fursonek/smooth/releases) |
+| New versions | nothing about you or your computer, to [GitHub](https://github.com/Epinnn14/BarOK/releases) |
 | Weather | what you type to find your town, then its coordinates, to [Open-Meteo](https://open-meteo.com) |
 | GitHub activity | your public contributions page, once you enter a user name |
 | Calendars | the `.ics` addresses you add |
@@ -165,7 +164,7 @@ else talks to the network only once you switch it on:
 Login codes are found by looking at notifications on your computer, stay there, and are never written to the disk unless you
 pin one. The clipboard list, pictures included, is a folder on your computer and nothing else. It can be switched off, and
 leaves out what password managers mark as private. AI plan limits come from files T3 Code, the Claude app and Codex keep on
-your computer and from the status line of Claude Code, which you can connect and disconnect in the settings; Smooth never
+your computer and from the status line of Claude Code, which you can connect and disconnect in the settings; BarOK never
 signs in anywhere for them. The pictures of people in notifications come from the list of notifications Windows keeps, which
 is only read while the home panel, the pill or login codes need it.
 
@@ -206,11 +205,21 @@ may be left out. For several accounts, give a list of these, or `{"accounts": [.
 | [`crates/shell`](crates/shell) | the program |
 
 [docs/DESIGN.md](docs/DESIGN.md) explains how it works and why. [CONTRIBUTING.md](CONTRIBUTING.md) says how to change it.
-The film and the banner above are code too: see [`film`](film).
+
+## Where BarOK comes from
+
+BarOK is a modified version of [Smooth](https://github.com/fursonek/smooth) by the Smooth contributors. The design, the interface and
+almost all of the code are theirs; the history of their work is kept in this repository. What changed here:
+
+- the name, the program file (`barok.exe`), the data folder (`%LOCALAPPDATA%\BarOK`) and the names Windows sees, so BarOK and
+  Smooth can sit on the same computer without touching each other's settings;
+- a new icon and mark: the bar, with the pill rising out of it;
+- looking for new versions is off at first, and new versions come only from this repository;
+- the Discord announcement and the promotional film are gone.
 
 ## Licence
 
-The program is free software under the [GNU GPL, version 3](LICENSE). `motion`, `shapes` and `compose` can be used in anything, under
+The program is free software under the [GNU GPL, version 3](LICENSE), like Smooth. `motion`, `shapes` and `compose` can be used in anything, under
 MIT or Apache 2.0. Weather data by [Open-Meteo](https://open-meteo.com), CC BY 4.0.
 
-Smooth is an independent project, not affiliated with or endorsed by Microsoft. Windows is a trademark of Microsoft.
+BarOK is an independent project, not affiliated with or endorsed by Microsoft. Windows is a trademark of Microsoft.

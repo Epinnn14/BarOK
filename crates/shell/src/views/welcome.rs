@@ -1,9 +1,9 @@
 //! The first run: three short questions and nothing else.
 use crate::state::*;
 use crate::ui::*;
-use smooth_core::config::{Edge, Theme};
-use smooth_core::i18n::tr;
-use smooth_core::{rect, Rect};
+use barok_core::config::{Edge, Theme};
+use barok_core::i18n::tr;
+use barok_core::{rect, Rect};
 use std::rc::Rc;
 
 pub const SIZE: (f32, f32) = (520.0, 400.0);
@@ -21,7 +21,7 @@ pub fn draw(ui: &mut Ui, step: u8) {
         0 => {
             mark(ui, rect(a.x, a.y, 44.0, 44.0));
             a.cut_top(62.0);
-            ui.text(&tr("This is {}").replace("{}", smooth_core::APP), a.cut_top(36.0), 26.0, 600, c.text);
+            ui.text(&tr("This is {}").replace("{}", barok_core::APP), a.cut_top(36.0), 26.0, 600, c.text);
             a.cut_top(6.0);
             let h = ui.para(tr("A floating bar instead of the taskbar, and one pill in the middle that turns into whatever you need: music, search, notes, a timer."), a, 14.0, c.dim);
             a.cut_top(h + 20.0);
@@ -85,11 +85,11 @@ fn head(ui: &mut Ui, a: &mut Rect, title: &str, sub: &str) {
     ui.text(sub, a.cut_top(24.0), 13.5, 400, ui.c.dim);
     a.cut_top(18.0);
 }
-/// The mark of the app: four drops around a point.
+/// The mark of the app: the bar, and the pill that rises out of it.
 pub fn mark(ui: &Ui, r: Rect) {
     let c = ui.c;
-    let (s, gap) = (r.w * 0.46, r.w * 0.08);
-    for (i, col) in [c.accent, c.accent.mix(c.text, 0.55), c.accent.mix(c.text, 0.55), c.accent].into_iter().enumerate() {
-        ui.p.fill(rect(r.x + (i % 2) as f32 * (s + gap), r.y + (i / 2) as f32 * (s + gap), s, s), s * 0.38, col);
-    }
+    let bar = r.h * 0.3;
+    ui.p.fill(rect(r.x, r.y + r.h - bar, r.w, bar), bar * 0.5, c.accent.mix(c.text, 0.55));
+    let (pw, ph) = (r.w * 0.58, r.h * 0.44);
+    ui.p.fill(rect(r.x + (r.w - pw) / 2.0, r.y + r.h * 0.08, pw, ph), ph * 0.5, c.accent);
 }
