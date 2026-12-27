@@ -63,6 +63,7 @@ pub mod g {
     pub const REPEAT_ONE: char = '\u{E8ED}';
     pub const HEART: char = '\u{EB51}';
     pub const HEART_FILL: char = '\u{EB52}';
+    pub const STAR: char = '\u{E734}';
     pub const SPEAKER: char = '\u{E7F5}';
     pub const KEYBOARD: char = '\u{E765}';
     pub const PERSON: char = '\u{E77B}';

@@ -355,6 +355,10 @@ impl App {
             Act::Wallpaper(p) => util::thread("set wallpaper", move || {
                 wallpaper::set(&p);
             }),
+            Act::GithubRepos(on) => {
+                self.st.github_repos = on;
+                self.dirty |= topic::VIEW | topic::GITHUB;
+            }
             Act::ScreenDay(d) => {
                 self.st.screen_day = d.clamp(-59, 0);
                 self.dirty |= topic::VIEW | topic::SCREEN;

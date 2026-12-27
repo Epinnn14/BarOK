@@ -689,7 +689,7 @@ impl App {
                 }
             }
             Tick::Github => {
-                if !self.st.cfg.feeds.github.is_empty() {
+                if !self.st.cfg.feeds.github.is_empty() || self.st.profile.is_some() {
                     jobs::github(&self.link, &self.st.cfg.feeds.github);
                     self.after(Tick::Github, 60 * 60_000);
                 }
@@ -1135,6 +1135,16 @@ impl App {
             }
             Msg::Commits(v) => {
                 st.commits = v;
+                self.dirty |= topic::GITHUB;
+            }
+            Msg::Profile(p) => {
+                if st.profile.is_some() != p.is_some() {
+                    os::log!("{}", if p.is_some() { "GitHub: signed in through gh" } else { "GitHub: gh is not signed in; public contributions only" });
+                }
+                if let Some(p) = &p {
+                    st.github = p.days.clone();
+                }
+                st.profile = p.map(|p| *p);
                 self.dirty |= topic::GITHUB;
             }
             Msg::Limits(accounts, found) => {
@@ -1764,7 +1774,10 @@ impl App {
             What::Update if self.st.update.release.is_none() => self.look_for_update(),
             What::Widget(Island::Wallpaper) => jobs::wallpapers(&self.link),
             What::Widget(Island::Ai) => self.after(Tick::Limits, 0),
-            What::Widget(Island::Github) => jobs::commits(&self.link, self.st.cfg.feeds.repos.clone(), self.st.cfg.feeds.github.clone()),
+            What::Widget(Island::Github) => {
+                jobs::commits(&self.link, self.st.cfg.feeds.repos.clone(), self.st.cfg.feeds.github.clone());
+                self.later(Tick::Github, 0);
+            }
             What::Widget(Island::ScreenTime) => {
                 self.st.screen_day = 0;
                 self.screen_time();

@@ -667,6 +667,28 @@ fn demo(dark: bool, wall: Option<&str>, accent: Option<Color>) -> State {
     ];
     st.found = crate::jobs::Found { t3: Some(2), claude: true, ..Default::default() };
     st.github = (0..200).map(|i| (day.add(i - 199), [0, 2, 1, 3, 4, 0, 1][(i * i) as usize % 7], (i * i) as u32 % 7 * 2)).map(|(d, l, n)| (d, l, if l == 0 { 0 } else { n.max(1) })).collect();
+    st.commits = vec![
+        barok_core::feeds::Commit { repo: "engine".into(), at: utc - 1500, subject: "Note the analytical engine's loops".into() },
+        barok_core::feeds::Commit { repo: "notes".into(), at: utc - 9000, subject: "Tidy the tables of Bernoulli numbers".into() },
+    ];
+    let repo = |name: &str, private, ago, stars, language: Option<(&str, &str)>| barok_core::github::Repo {
+        name: name.into(),
+        private,
+        pushed: utc - ago,
+        stars,
+        language: language.map(|(a, b)| (a.into(), b.into())),
+    };
+    st.profile = Some(barok_core::github::Profile {
+        login: "ada".into(),
+        name: "Ada Lovelace".into(),
+        avatar: None,
+        days: st.github.clone(),
+        year: 612,
+        repos: vec![repo("engine", true, 1500, 0, Some(("Rust", "#dea584"))), repo("notes", false, 9000, 12, Some(("Python", "#3572A5"))), repo("letters", false, 5 * 86400, 3, None)],
+        pull_requests: 2,
+        issues: 5,
+        unread: 3,
+    });
     for d in 0..7 {
         for (i, a) in ids.iter().enumerate().take(5) {
             st.screen.add(day.add(-d), a, 900 * (5 - i as i64) + d * 700);

@@ -160,7 +160,7 @@ There is no telemetry and no account. Nothing talks to the network until you swi
 |---|---|
 | New versions | nothing about you or your computer, to [GitHub](https://github.com/Epinnn14/BarOK/releases) |
 | Weather | what you type to find your town, then its coordinates, to [Open-Meteo](https://open-meteo.com) |
-| GitHub activity | your public contributions page, once you enter a user name |
+| GitHub activity | your public contributions page, once you enter a user name; with GitHub's command line signed in, your own account through it (contributions, repositories, pull requests, issues, unread notifications) and your picture from GitHub's picture server. BarOK never sees the password or the token |
 | Calendars | the `.ics` addresses you add |
 | AI plan limits | the `https://` addresses you add, if any |
 | Up next | while the music panel is open, BarOK listens to Aeri at `127.0.0.1:26540` (once *Stream Deck* is on in Aeri) and fetches the covers of the songs from YouTube's picture servers, nothing else |
@@ -224,7 +224,8 @@ almost all of the code are theirs; the history of their work is kept in this rep
 - Wi-Fi, sound and battery on an island of their own, with the time the battery has left and a warning when it runs low, and
   the clock island with only the date and the time;
 - like, repeat and shuffle for Aeri in the music panel, and song titles without "(Official Video)";
-- the GitHub island of its owner, whose panel also lists the latest commits in the repositories on this computer, and Roblox
+- the GitHub island of its owner, whose panel lists the latest commits in the repositories on this computer and, with GitHub's
+  command line signed in, the whole account: private contributions, repositories, pull requests, issues and notifications; Roblox
   among the games the bar steps aside for;
 - a power button at the end of the bar, and a bar without usage gauges out of the box, which hides until the pointer reaches
   the bottom of the screen or the Windows key is pressed;

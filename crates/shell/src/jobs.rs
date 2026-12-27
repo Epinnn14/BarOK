@@ -56,6 +56,8 @@ pub enum Msg {
     Events(Vec<Event>),
     Github(Vec<(Date, u8, u32)>),
     Commits(Vec<barok_core::feeds::Commit>),
+    /// The signed-in account through `gh`; `None` when `gh` is not there or not signed in.
+    Profile(Option<Box<barok_core::github::Profile>>),
     Limits(Vec<Plan>, Found),
     Release(crate::update::Answer),
     /// How much of the new version is here, 0–1.
@@ -423,14 +425,31 @@ pub fn aeri_say(text: String) {
 fn hash(s: &str) -> u64 {
     s.bytes().fold(0xcbf2_9ce4_8422_2325, |h, b| (h ^ b as u64).wrapping_mul(0x100_0000_01b3))
 }
+/// What GitHub's command line prints, if it is installed, signed in and answers.
+/// Its own folder is tried too: BarOK may have started before `gh` was installed and put on the path.
+fn gh(args: &[&str]) -> Option<String> {
+    use std::os::windows::process::CommandExt;
+    let installed = std::env::var_os("ProgramFiles").map(|p| std::path::PathBuf::from(p).join(r"GitHub CLI\gh.exe"));
+    let run = |exe: &std::ffi::OsStr| {
+        std::process::Command::new(exe).args(args).stdin(std::process::Stdio::null()).stderr(std::process::Stdio::null()).creation_flags(windows::Win32::System::Threading::CREATE_NO_WINDOW.0).output()
+    };
+    let out = run("gh".as_ref()).or_else(|e| installed.filter(|p| p.exists()).map_or(Err(e), |p| run(p.as_os_str()))).ok()?;
+    out.status.success().then(|| String::from_utf8_lossy(&out.stdout).into_owned())
+}
+
+/// The whole account through `gh` when it is signed in; otherwise the public contributions of `user`.
 pub fn github(link: &Link, user: &str) {
-    if user.is_empty() || !user.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') {
-        return;
-    }
-    let url = format!("https://github.com/users/{user}/contributions");
+    let public = (!user.is_empty() && user.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')).then(|| format!("https://github.com/users/{user}/contributions"));
     let link = link.clone();
     thread("github", move || {
-        if let Ok(t) = os::web::get(&url) {
+        let query = format!("query={}", barok_core::github::QUERY);
+        if let Some(mut p) = gh(&["api", "graphql", "-f", &query]).and_then(|t| barok_core::github::read(&t)) {
+            p.unread = gh(&["api", "notifications?per_page=50"]).map_or(0, |t| barok_core::github::unread(&t));
+            link.send(Msg::Profile(Some(Box::new(p))));
+            return;
+        }
+        link.send(Msg::Profile(None));
+        if let Some(Ok(t)) = public.map(|u| os::web::get(&u)) {
             link.send(Msg::Github(feeds::contributions(&t)));
         }
     });

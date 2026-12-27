@@ -25,6 +25,11 @@ name changed.
 - The GitHub panel names the months and weekdays of its grid, says the date and count of each day when pointed at, and lists
   the last commits in the repositories of `C:\Belajar\Github Random` (read with git on this computer). A note says why commits
   to private repositories may not count on GitHub.
+- The GitHub panel can show your whole account once GitHub's own command line is signed in (`gh auth login`): your picture
+  and name, every contribution of the year including private ones, a fourth card for the year, the repositories pushed to
+  last with their language, stars and a *Private* tag, your open pull requests and issues, and a bell with the number of
+  unread notifications. BarOK only asks `gh`; it never sees your password or token. Until then the panel says how to connect.
+- Today is outlined in the grid, and a legend under it shows what the shades mean.
 - BarOK keeps its own log, `barok.log` in its folder, opened from Settings → About: starts, updates, crashes, game mode, the
   connection to Aeri and low battery. It never writes a title, a name or an address, and keeps at most two files of 512 KB.
 

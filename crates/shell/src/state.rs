@@ -225,6 +225,8 @@ pub enum Act {
     TrayMenu(usize),
     Wallpaper(String),
     ScreenDay(i64),
+    /// The GitHub panel shows repositories rather than commits.
+    GithubRepos(bool),
     Url(String),
     Reveal(String),
     Copy(String),
@@ -427,6 +429,8 @@ pub struct State {
     pub accounts: Vec<Plan>,
     pub found: crate::jobs::Found,
     pub github: Vec<(Date, u8, u32)>,
+    /// The signed-in GitHub account, when `gh` is there and signed in.
+    pub profile: Option<barok_core::github::Profile>,
     /// Recent commits in the repositories on this computer, newest first.
     pub commits: Vec<barok_core::feeds::Commit>,
     pub update: Update,
@@ -448,6 +452,7 @@ pub struct State {
     /// Which of them, in search, in that list and in the switcher.
     pub selected: usize,
     pub screen_day: i64,
+    pub github_repos: bool,
     pub wifi_ask: Option<String>,
     pub switch: Vec<isize>,
     pub monitor: isize,
@@ -516,6 +521,7 @@ impl State {
             found: Default::default(),
             github: vec![],
             commits: vec![],
+            profile: None,
             update: Update::default(),
             wallpaper: None,
             wallpapers: vec![],
@@ -531,6 +537,7 @@ impl State {
             sort: Sort::All,
             selected: 0,
             screen_day: 0,
+            github_repos: false,
             wifi_ask: None,
             switch: vec![],
             monitor: 0,

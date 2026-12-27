@@ -489,39 +489,98 @@ const WEEKS: i64 = 24;
 const DAY_LABELS: f32 = 30.0;
 const COMMIT_ROWS: usize = 6;
 const COMMIT_ROW: f32 = 40.0;
+const REPO_ROW: f32 = 44.0;
+const PROFILE: f32 = 52.0;
+const LEGEND: f32 = 22.0;
+const TABS: f32 = 42.0;
+const FOOT: f32 = 46.0;
+const CONNECT: f32 = 98.0;
 
 /// The panel's own width, less its margins: what the grid of days is fitted to.
 fn github_cell() -> f32 {
     (420.0 - PAD * 2.0 - DAY_LABELS + 3.0) / WEEKS as f32
 }
-/// No contributions on GitHub this week, but commits here: likely in private repositories.
+/// No contributions on GitHub this week, but commits here: likely in private repositories GitHub does not count.
 fn private_hint(st: &State) -> bool {
     let today = st.today();
     let week: u32 = st.github.iter().filter(|d| d.0 > today.add(-7) && d.0 <= today).map(|d| d.2).sum();
-    week == 0 && !st.commits.is_empty()
+    st.profile.is_none() && week == 0 && !st.commits.is_empty()
+}
+fn commit_rows(st: &State) -> f32 {
+    if st.commits.is_empty() {
+        36.0
+    } else {
+        st.commits.len().min(COMMIT_ROWS) as f32 * COMMIT_ROW
+    }
 }
 fn github_height(st: &State) -> f32 {
-    if st.cfg.feeds.github.is_empty() || st.github.is_empty() {
-        return 260.0;
+    let grid = 68.0 + 16.0 + 7.0 * github_cell() + LEGEND;
+    match &st.profile {
+        Some(p) => {
+            let list = if st.github_repos { p.repos.len().max(1) as f32 * REPO_ROW } else { commit_rows(st) };
+            PAD * 2.0 + PROFILE + grid + TABS + list + FOOT
+        }
+        None if st.cfg.feeds.github.is_empty() || st.github.is_empty() => 260.0 + CONNECT,
+        None => {
+            let hint = if private_hint(st) { 42.0 } else { 0.0 };
+            PAD * 2.0 + 30.0 + grid + 24.0 + commit_rows(st) + hint + CONNECT
+        }
     }
-    let rows = if st.commits.is_empty() { 36.0 } else { st.commits.len().min(COMMIT_ROWS) as f32 * COMMIT_ROW };
-    let hint = if private_hint(st) { 42.0 } else { 0.0 };
-    PAD * 2.0 + 30.0 + 68.0 + 16.0 + 7.0 * github_cell() + 14.0 + 24.0 + rows + hint
+}
+
+/// Who is signed in, the year's total, and a bell for what waits on GitHub.
+fn github_head(ui: &mut Ui, a: &mut Rect, p: &barok_core::github::Profile) {
+    let (st, c) = (ui.st, ui.c);
+    let mut h = a.cut_top(PROFILE).cut_top(42.0);
+    let bell = h.cut_right(36.0).center(34.0, 34.0);
+    let what = if p.unread > 0 { plural(p.unread as u64, "unread notification", "unread notifications") } else { tr("Notifications").to_string() };
+    let s = ui.icon_button(bell, g::BELL, &what, Act::Url("https://github.com/notifications".into()));
+    s.tip = Some(what.clone());
+    if p.unread > 0 {
+        let n = if p.unread > 9 { "9+".to_string() } else { p.unread.to_string() };
+        let w = (ui.p.measure(&n, 10.0, 700) + 8.0).max(16.0);
+        let dot = rect(bell.right() - w + 2.0, bell.y - 1.0, w, 16.0);
+        ui.p.fill(dot, 8.0, c.accent);
+        ui.center(&n, dot, 10.0, 700, c.on_accent);
+    }
+    let pic = h.cut_left(42.0);
+    match p.avatar.as_ref().and_then(|u| st.icon(&format!("{}{u}", crate::icons::AVATAR))) {
+        Some(b) => ui.p.image(&b, pic, 21.0, 1.0),
+        None => letter(ui.p, &c, &p.login, pic),
+    }
+    h.cut_left(12.0);
+    let name = if p.name.is_empty() { &p.login } else { &p.name };
+    ui.text(name, rect(h.x, h.y + 2.0, h.w - 8.0, 20.0), 15.0, 600, c.text);
+    let sub = format!("@{} · {}", p.login, plural(p.year as u64, "contribution", "contributions"));
+    ui.text(&sub, rect(h.x, h.y + 23.0, h.w - 8.0, 16.0), 12.0, 400, c.dim);
+    let s = ui.spot(rect(pic.x, pic.y, h.right() - pic.x, pic.h), name, 10.0, Act::Url(format!("https://github.com/{}", p.login)));
+    s.detail = sub;
 }
 
 fn github(ui: &mut Ui, mut a: Rect) {
     let (st, c) = (ui.st, ui.c);
-    let user = &st.cfg.feeds.github;
-    title(ui, &mut a, "GitHub", user);
-    if user.is_empty() || st.github.is_empty() {
-        ui.empty(rect(a.x, a.y, a.w, a.h - 46.0), g::CODE, if user.is_empty() { tr("Whose contributions?") } else { tr("Nothing to show yet") }, tr("Enter a user name in settings"));
-        ui.button(a.cut_bottom(36.0), None, tr("Open settings"), Kind::Normal, Act::Open(What::Settings(Page::Feeds)));
+    let profile = st.profile.as_ref();
+    let user = profile.map_or(st.cfg.feeds.github.as_str(), |p| p.login.as_str());
+    match profile {
+        Some(p) => github_head(ui, &mut a, p),
+        None => title(ui, &mut a, "GitHub", user),
+    }
+    if profile.is_none() && (user.is_empty() || st.github.is_empty()) {
+        let mut top = a;
+        top.h -= CONNECT;
+        ui.empty(rect(top.x, top.y, top.w, top.h - 46.0), g::CODE, if user.is_empty() { tr("Whose contributions?") } else { tr("Nothing to show yet") }, tr("Enter a user name in settings"));
+        ui.button(rect(top.x, top.bottom() - 36.0, top.w, 36.0), None, tr("Open settings"), Kind::Normal, Act::Open(What::Settings(Page::Feeds)));
+        connect(ui, a.cut_bottom(CONNECT));
         return;
     }
     let today = st.today();
     let sum = |n: i64| st.github.iter().filter(|d| d.0 > today.add(-n) && d.0 <= today).map(|d| d.2 as u64).sum::<u64>();
-    let row = a.cut_top(56.0).columns(3, 8.0);
-    for (r, (l, v)) in row.into_iter().zip([(tr("Today"), sum(1)), (tr("Week"), sum(7)), (tr("Streak"), streak(st, today))]) {
+    let mut stats = vec![(tr("Today"), sum(1)), (tr("Week"), sum(7)), (tr("Streak"), streak(st, today))];
+    if let Some(p) = profile {
+        stats.push((tr("Year"), p.year as u64));
+    }
+    let row = a.cut_top(56.0).columns(stats.len(), 8.0);
+    for (r, (l, v)) in row.into_iter().zip(stats) {
         ui.card(r);
         ui.text(&v.to_string(), rect(r.x + 13.0, r.y + 7.0, r.w - 20.0, 24.0), 18.0, 600, c.text);
         ui.text(l, rect(r.x + 13.0, r.y + 31.0, r.w - 20.0, 16.0), 11.5, 400, c.dim);
@@ -558,6 +617,9 @@ fn github(ui: &mut Ui, mut a: Rect) {
         if n >= 0 && d.0 <= today {
             let r = rect(grid.x + (n / 7) as f32 * cell, grid.y + (n % 7) as f32 * cell, cell - 3.0, cell - 3.0);
             ui.p.fill(r, 3.4, level_color(&c, d.1));
+            if d.0 == today {
+                ui.p.stroke(r.inset(-1.5, -1.5), 4.4, 1.5, c.text.alpha(0.55));
+            }
             let what = format!("{}: {}", capital(&barok_core::i18n::long_date(d.0)), plural(d.2 as u64, "contribution", "contributions"));
             let day = d.0.key();
             let s = ui.spot(r, &what, 3.4, Act::Url(format!("https://github.com/{user}?tab=overview&from={day}&to={day}")));
@@ -565,11 +627,50 @@ fn github(ui: &mut Ui, mut a: Rect) {
             s.glow = None;
         }
     }
-    a.cut_top(14.0);
+    // What the shades mean, under the grid's right edge as on GitHub.
+    let mut legend = a.cut_top(LEGEND).cut_bottom(14.0);
+    let more = ui.p.measure(tr("More"), 10.5, 400) + 4.0;
+    ui.right(tr("More"), legend.cut_right(more), 10.5, 400, c.faint);
+    legend.cut_right(4.0);
+    for l in (0..5u8).rev() {
+        let r = legend.cut_right(cell - 3.0);
+        ui.p.fill(rect(r.x, legend.y + (14.0 - r.w) / 2.0, r.w, r.w), 2.6, level_color(&c, l));
+        legend.cut_right(3.0);
+    }
+    legend.cut_right(1.0);
+    let less = ui.p.measure(tr("Less"), 10.5, 400) + 4.0;
+    ui.right(tr("Less"), legend.cut_right(less), 10.5, 400, c.faint);
 
-    // What was committed here lately, newest first.
-    let head = a.cut_top(24.0);
-    ui.text(tr("Recent commits"), head, 13.0, 600, c.dim);
+    match profile {
+        Some(p) => {
+            let tabs = a.cut_top(TABS).cut_top(34.0);
+            ui.segments(tabs, &[(tr("Commits").to_string(), !st.github_repos, Act::GithubRepos(false)), (tr("Repositories").to_string(), st.github_repos, Act::GithubRepos(true))]);
+            let foot = a.cut_bottom(FOOT).cut_bottom(36.0);
+            if st.github_repos {
+                repos(ui, &mut a, p);
+            } else {
+                commits(ui, &mut a, user);
+            }
+            let [l, r] = foot.columns(2, 8.0)[..] else { return };
+            ui.button(l, Some(g::LINK), &plural(p.pull_requests as u64, "pull request", "pull requests"), Kind::Normal, Act::Url("https://github.com/pulls".into()));
+            ui.button(r, Some(g::INFO), &plural(p.issues as u64, "issue", "issues"), Kind::Normal, Act::Url("https://github.com/issues".into()));
+        }
+        None => {
+            ui.text(tr("Recent commits"), a.cut_top(24.0), 13.0, 600, c.dim);
+            let place = a.cut_bottom(CONNECT);
+            commits(ui, &mut a, user);
+            if private_hint(st) {
+                a.cut_top(6.0);
+                ui.para(tr("Commits to private repositories count on GitHub only if your profile shows private contributions"), rect(a.x, a.y, a.w, 36.0), 11.5, c.faint);
+            }
+            connect(ui, place);
+        }
+    }
+}
+
+/// What was committed on this computer lately, newest first.
+fn commits(ui: &mut Ui, a: &mut Rect, user: &str) {
+    let (st, c) = (ui.st, ui.c);
     if st.commits.is_empty() {
         ui.text(tr("No commits in the last two weeks"), a.cut_top(36.0), 12.5, 400, c.faint);
     }
@@ -585,10 +686,67 @@ fn github(ui: &mut Ui, mut a: Rect) {
         let s = ui.spot(row, &commit.subject, 8.0, Act::Url(format!("https://github.com/{user}/{}", commit.repo)));
         s.detail = format!("{}, {}", commit.repo, when);
     }
-    if private_hint(st) {
-        a.cut_top(6.0);
-        ui.para(tr("Commits to private repositories count on GitHub only if your profile shows private contributions"), rect(a.x, a.y, a.w, 36.0), 11.5, c.faint);
+}
+
+/// The repositories pushed to last, with their language, stars and whether they are private.
+fn repos(ui: &mut Ui, a: &mut Rect, p: &barok_core::github::Profile) {
+    let (st, c) = (ui.st, ui.c);
+    if p.repos.is_empty() {
+        ui.text(tr("No repositories yet"), a.cut_top(REPO_ROW), 12.5, 400, c.faint);
     }
+    for repo in &p.repos {
+        let row = a.cut_top(REPO_ROW);
+        let mut q = row.inset(2.0, 4.0);
+        let when = super::home::ago(st, repo.pushed);
+        let w = ui.p.measure(&when, 11.5, 400) + 6.0;
+        ui.right(&when, rect(q.right() - w, q.y, w, 18.0), 11.5, 400, c.faint);
+        let mut top = rect(q.x, q.y, q.w - w - 8.0, 18.0);
+        let nw = ui.p.measure(&repo.name, 13.5, 600) + 4.0;
+        ui.text(&repo.name, top.cut_left(nw.min(top.w)), 13.5, 600, c.text);
+        if repo.private {
+            top.cut_left(6.0);
+            let tw = ui.p.measure(tr("Private"), 10.5, 400) + 14.0;
+            let tag = top.cut_left(tw.min(top.w));
+            ui.p.stroke(tag.inset(0.5, 1.0), 8.0, 1.0, c.faint);
+            ui.center(tr("Private"), tag, 10.5, 400, c.dim);
+        }
+        q.cut_top(21.0);
+        let mut info = rect(q.x, q.y, q.w, 16.0);
+        let mut said = vec![];
+        if let Some((lang, col)) = &repo.language {
+            let dot = info.cut_left(10.0);
+            ui.p.circle(dot.x + 4.5, dot.y + 8.0, 4.5, barok_core::color::Color::parse(col).unwrap_or(c.faint));
+            info.cut_left(4.0);
+            let lw = ui.p.measure(lang, 11.5, 400) + 12.0;
+            ui.text(lang, info.cut_left(lw.min(info.w)), 11.5, 400, c.dim);
+            said.push(lang.clone());
+        }
+        if repo.stars > 0 {
+            ui.p.icon(g::STAR, info.cut_left(14.0), 10.0, c.dim);
+            info.cut_left(3.0);
+            ui.text(&repo.stars.to_string(), info, 11.5, 400, c.dim);
+            said.push(format!("★ {}", repo.stars));
+        }
+        let s = ui.spot(row, &repo.name, 8.0, Act::Url(format!("https://github.com/{}/{}", p.login, repo.name)));
+        said.push(when);
+        if repo.private {
+            said.insert(0, tr("Private").to_string());
+        }
+        s.detail = said.join(", ");
+    }
+}
+
+/// How to let BarOK see the whole account: GitHub's own command line, signed in once.
+fn connect(ui: &mut Ui, mut a: Rect) {
+    let c = ui.c;
+    a.cut_top(10.0);
+    ui.card(a);
+    let mut q = a.inset(12.0, 10.0);
+    let row = q.cut_bottom(32.0);
+    ui.para(tr("Connect GitHub CLI to see private work, pull requests and notifications"), rect(q.x, q.y, q.w, q.h - 4.0), 12.0, c.dim);
+    let [l, r] = row.columns(2, 8.0)[..] else { return };
+    ui.button(l, Some(g::DOWNLOAD), tr("Get GitHub CLI"), Kind::Normal, Act::Url("https://cli.github.com".into()));
+    ui.button(r, Some(g::COPY), tr("Copy sign-in command"), Kind::Normal, Act::Copy("gh auth login".into()));
 }
 fn streak(st: &State, today: Date) -> u64 {
     let n = |d: Date| st.github.iter().find(|x| x.0 == d).map_or(0, |x| x.2);

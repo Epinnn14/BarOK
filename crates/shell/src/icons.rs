@@ -15,6 +15,9 @@ pub const BIG: &str = "big:";
 /// Covers of the songs that come next, from the music player's queue; an https address follows.
 pub const COVER: &str = "cover:";
 
+/// The picture of the signed-in GitHub account; an https address on GitHub's picture server follows.
+pub const AVATAR: &str = "avatar:";
+
 /// Slow; runs on a worker thread. `window` is one of the app's, if it has any.
 pub fn load(key: &str, window: Option<isize>) -> Option<Pixels> {
     if let Some(p) = key.strip_prefix("preview:") {
@@ -28,6 +31,10 @@ pub fn load(key: &str, window: Option<isize>) -> Option<Pixels> {
     }
     if let Some(p) = key.strip_prefix(FACE) {
         return image::load(p, 128).ok();
+    }
+    if let Some(url) = key.strip_prefix(AVATAR).filter(|u| barok_core::github::avatar_allowed(u)) {
+        let bytes = barok_platform::web::fetch(url, 1 << 20, |_| {}).ok()?;
+        return image::decode(&bytes, 96).ok();
     }
     if let Some(url) = key.strip_prefix(COVER).filter(|u| barok_core::aeri::cover_allowed(u)) {
         let bytes = barok_platform::web::fetch(url, 2 << 20, |_| {}).ok()?;
