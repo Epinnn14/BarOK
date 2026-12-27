@@ -69,8 +69,8 @@ pub enum Msg {
     ChosenIcon(String, String),
     /// Colour under the pointer while picking; `true` when it was clicked.
     Picked(Option<(Color, i32, i32, bool)>),
-    /// The words of a song; `None` when nobody could be asked.
-    Lyrics(String, Option<Option<barok_core::lyrics::Lyrics>>),
+    /// What Aeri plays next; `None` when it cannot be reached.
+    Queue(Option<Vec<barok_core::aeri::Upcoming>>),
 }
 
 /// A way back to the interface's thread, which it wakes up.
@@ -356,21 +356,60 @@ pub fn calendars(link: &Link, urls: Vec<String>) {
         link.send(Msg::Events(all));
     });
 }
-/// The words of a song: from the copy kept of an earlier search, otherwise from LRCLIB.
-pub fn lyrics(link: &Link, key: String, artist: String, title: String, duration: f64) {
-    let link = link.clone();
-    thread("lyrics", move || {
-        let dir = data_dir().join("lyrics");
-        let copy = dir.join(format!("{:016x}.json", hash(&key)));
-        let text = std::fs::read_to_string(&copy).ok().or_else(|| {
-            let t = os::web::get(&barok_core::lyrics::search_url(&artist, &title)).ok()?;
-            if t.trim_start().starts_with('[') {
-                let _ = std::fs::create_dir_all(&dir);
-                let _ = barok_core::store::write_atomic(&copy, t.as_bytes());
+/// Listening to Aeri. Dropping it ends the connection.
+pub struct Watch {
+    stop: Arc<AtomicBool>,
+    socket: Arc<Mutex<Option<os::socket::Stopper>>>,
+}
+impl Drop for Watch {
+    fn drop(&mut self) {
+        self.stop.store(true, SeqCst);
+        if let Some(s) = self.socket.lock().unwrap().as_ref() {
+            s.stop();
+        }
+    }
+}
+/// What Aeri plays next, told as it changes. While Aeri does not answer, it is asked again every few seconds.
+pub fn aeri(link: &Link) -> Watch {
+    let (stop, socket) = (Arc::new(AtomicBool::new(false)), Arc::new(Mutex::new(None)));
+    let (ended, held, link) = (stop.clone(), socket.clone(), link.clone());
+    thread("aeri", move || {
+        while !ended.load(SeqCst) {
+            if let Ok(ws) = os::socket::Socket::open(barok_core::aeri::PORT) {
+                *held.lock().unwrap() = Some(ws.stopper());
+                if ended.load(SeqCst) {
+                    ws.stopper().stop();
+                }
+                // It speaks every second while a song plays; only a different queue is worth passing on.
+                let mut last = None;
+                while let Ok(Some(text)) = ws.receive() {
+                    if let Some(v) = barok_core::aeri::up_next(&text).filter(|v| last.as_ref() != Some(v)) {
+                        link.send(Msg::Queue(Some(v.clone())));
+                        last = Some(v);
+                    }
+                }
+                *held.lock().unwrap() = None;
             }
-            Some(t)
-        });
-        link.send(Msg::Lyrics(key, text.map(|t| barok_core::lyrics::pick(&t, duration))));
+            if ended.load(SeqCst) {
+                break;
+            }
+            link.send(Msg::Queue(None));
+            for _ in 0..30 {
+                if ended.load(SeqCst) {
+                    break;
+                }
+                std::thread::sleep(Duration::from_millis(100));
+            }
+        }
+    });
+    Watch { stop, socket }
+}
+/// Tell Aeri something, such as which song to play.
+pub fn aeri_say(text: String) {
+    thread("aeri-say", move || {
+        if let Ok(ws) = os::socket::Socket::open(barok_core::aeri::PORT) {
+            let _ = ws.send(&text);
+        }
     });
 }
 fn hash(s: &str) -> u64 {

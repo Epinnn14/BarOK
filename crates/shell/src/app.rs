@@ -152,6 +152,8 @@ pub struct Run {
 }
 
 pub struct App {
+    /// Listening to the music player while the music panel is open.
+    aeri: Option<jobs::Watch>,
     pub gfx: Rc<Gfx>,
     pub st: State,
     pub motion: Motion,
@@ -275,6 +277,7 @@ impl App {
             loader: Loader::new(&link),
         };
         let mut a = App {
+            aeri: None,
             gfx,
             st,
             motion: Motion::default(),
@@ -485,21 +488,6 @@ impl App {
         crate::uia::publish(self);
     }
 
-    /// The words of what is playing, asked for only while the music panel shows them.
-    fn look_up_lyrics(&mut self) {
-        let Some(t) = &self.st.track else { return };
-        if !self.st.cfg.music.lyrics || t.title.trim().is_empty() {
-            return;
-        }
-        let key = barok_core::lyrics::key(&t.artist, &t.title);
-        if self.st.lyrics.as_ref().is_some_and(|l| l.0 == key) {
-            return;
-        }
-        jobs::lyrics(&self.link, key.clone(), t.artist.clone(), t.title.clone(), t.duration);
-        self.st.lyrics = Some((key, Words::Looking));
-        self.dirty |= topic::LYRICS;
-    }
-
     /// Start and stop whatever costs something, depending on what is on show.
     fn demand(&mut self) {
         let bar = self.visible && !self.game && self.screens.iter().any(|s| s.side == Side::Here);
@@ -528,23 +516,19 @@ impl App {
         let home = self.shown.panel.as_ref().is_some_and(|p| p.what == What::Home);
         let music = self.shown.panel.as_ref().is_some_and(|p| p.what == What::Widget(Island::Music));
         let playing = self.st.track.as_ref().is_some_and(|t| t.playing);
-        if music {
-            self.look_up_lyrics();
+        // Aeri is listened to only while somebody looks at what comes next.
+        if music && self.aeri.is_none() {
+            self.st.queue = Queue::Asking;
+            self.aeri = Some(jobs::aeri(&self.link));
+        } else if !music {
+            self.aeri = None;
         }
-        // The next line of the words is due before the next second.
-        let line = match (&self.st.track, &self.st.lyrics) {
-            (Some(t), Some((_, Words::Found(barok_core::lyrics::Lyrics::Timed(l))))) if music && playing => {
-                let now = t.now();
-                barok_core::lyrics::next_change(l, now).map(|n| ((n - now) * 1000.0) as u64 + 20)
-            }
-            _ => None,
-        };
         let running = self.st.timer.as_ref().filter(|t| t.paused.is_none()).map(|t| t.left());
         if let Some(left) = running {
             let ms = left.subsec_millis() as u64 + 2;
             self.after(Tick::Second, if ms > 990 || left.is_zero() { 1 } else { ms });
         } else if (home || music) && playing {
-            self.after(Tick::Second, line.unwrap_or(1000).clamp(30, 1000));
+            self.after(Tick::Second, 1000);
         }
         // When does what the pill shows run out?
         let now = Instant::now();
@@ -584,7 +568,7 @@ impl App {
                     self.timer_done();
                 }
                 let song = self.shown.panel.as_ref().is_some_and(|p| matches!(p.what, What::Home | What::Widget(Island::Music)));
-                self.dirty |= topic::TIMER | if song { topic::MEDIA | topic::LYRICS } else { 0 };
+                self.dirty |= topic::TIMER | if song { topic::MEDIA } else { 0 };
             }
             Tick::Stats => {
                 let widget = match self.shown.panel.as_ref().map(|p| &p.what) {
@@ -1195,12 +1179,9 @@ impl App {
                 c.bar.icons.insert(id.clone(), path.clone());
             }),
             Msg::Picked(p) => self.picked(p),
-            Msg::Lyrics(key, found) => {
-                // Only for the song they were asked for: another may have started meanwhile.
-                if st.lyrics.as_ref().is_some_and(|l| l.0 == key) {
-                    st.lyrics = Some((key, found.flatten().map_or(Words::Missing, Words::Found)));
-                    self.dirty |= topic::LYRICS;
-                }
+            Msg::Queue(v) => {
+                st.queue = v.map_or(Queue::Off, Queue::Songs);
+                self.dirty |= topic::QUEUE;
             }
         }
     }
@@ -1762,8 +1743,6 @@ impl App {
             What::Update if self.st.update.release.is_none() => self.look_for_update(),
             What::Widget(Island::Wallpaper) => jobs::wallpapers(&self.link),
             What::Widget(Island::Ai) => self.after(Tick::Limits, 0),
-            // Words that could not be fetched before are asked for again.
-            What::Widget(Island::Music) if matches!(self.st.lyrics, Some((_, Words::Missing))) => self.st.lyrics = None,
             What::Widget(Island::ScreenTime) => {
                 self.st.screen_day = 0;
                 self.screen_time();

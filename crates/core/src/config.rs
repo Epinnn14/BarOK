@@ -107,7 +107,7 @@ pub enum Island {
     ShowDesktop,
     /// Wi-Fi, sound and battery, which open the quick settings.
     Quick,
-    /// What is playing, with its lyrics a click away.
+    /// What is playing, with what comes next a click away.
     Music,
     /// Sleep, restart and shut down.
     Power,
@@ -161,12 +161,10 @@ pub struct Config {
 pub struct Music {
     /// The player that the music panel opens, found by its name among the installed apps.
     pub player: String,
-    /// Look up the words of a song on LRCLIB while the music panel is open.
-    pub lyrics: bool,
 }
 impl Default for Music {
     fn default() -> Self {
-        Self { player: "Aeri".into(), lyrics: true }
+        Self { player: "Aeri".into() }
     }
 }
 
@@ -529,17 +527,17 @@ mod tests {
         let mine = Config::parse("[bar]\norder = [\"disk\", \"status\", \"pill\", \"apps\"]\n");
         assert_eq!(mine.bar.order, [Island::Disk, Island::Status, Island::Pill, Island::Apps]);
         // Saved by this version, so the old order was chosen.
-        let kept = Config::parse(&format!("[music]\nlyrics = false\n[general]\nsetup = 2\n{old}"));
+        let kept = Config::parse(&format!("[music]\nplayer = \"Aeri\"\n[general]\nsetup = 2\n{old}"));
         assert_eq!(kept.bar.order, Island::OLD_DEFAULT);
         let c = Config::parse(&toml::to_string_pretty(&Config::default()).unwrap());
-        assert_eq!((c.music.player.as_str(), c.music.lyrics), ("Aeri", true));
+        assert_eq!(c.music.player, "Aeri");
         assert!(!c.bar.order.contains(&Island::Memory));
         assert_eq!((c.bar.hide, c.general.setup), (Hide::Always, Config::SETUP));
     }
 
     #[test]
     fn the_second_setup_hides_the_bar_and_drops_the_gauges_once() {
-        let before = "[music]\nlyrics = true\n[bar]\nhide = \"never\"\norder = [\"quick\", \"cpu\", \"status\", \"music\", \"pill\", \"apps\", \"power\"]\n";
+        let before = "[music]\nplayer = \"Aeri\"\n[bar]\nhide = \"never\"\norder = [\"quick\", \"cpu\", \"status\", \"music\", \"pill\", \"apps\", \"power\"]\n";
         let c = Config::parse(before);
         assert_eq!(c.bar.order, Bar::default().order);
         assert_eq!((c.bar.hide, c.general.setup), (Hide::Always, 2));

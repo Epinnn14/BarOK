@@ -158,6 +158,8 @@ pub enum Act {
     App(String),
     Windows(String),
     Launch(String),
+    /// Play the song at this place of the music player's queue, if it is still this one.
+    Jump(usize, String),
     Admin(String),
     NewWindow(String),
     Pin(String),
@@ -345,12 +347,15 @@ pub enum Pill {
     Idle,
 }
 
-/// What was found of the words of a song.
-#[derive(Clone, Debug, PartialEq)]
-pub enum Words {
-    Looking,
-    Found(barok_core::lyrics::Lyrics),
-    Missing,
+/// What the music player says comes next.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub enum Queue {
+    /// Asked, no answer yet.
+    #[default]
+    Asking,
+    /// Not running, or not letting other programs listen.
+    Off,
+    Songs(Vec<barok_core::aeri::Upcoming>),
 }
 
 pub struct State {
@@ -381,8 +386,8 @@ pub struct State {
     pub track: Option<os::media::Track>,
     pub players: Vec<os::media::Player>,
     pub cover: Option<(Arc<Pixels>, Rc<Bitmap>, Option<Color>)>,
-    /// The words of the song in the music panel, and which song they belong to.
-    pub lyrics: Option<(String, Words)>,
+    /// What comes after the song that plays, while the music panel is open.
+    pub queue: Queue,
     pub levels: [f32; os::audio::BANDS],
     pub sound: os::audio::Sound,
     pub mixer: bool,
@@ -473,7 +478,7 @@ impl State {
             track: None,
             players: vec![],
             cover: None,
-            lyrics: None,
+            queue: Queue::Asking,
             levels: Default::default(),
             sound: Default::default(),
             mixer: false,

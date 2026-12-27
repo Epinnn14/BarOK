@@ -11,9 +11,9 @@ name changed.
 ### New
 
 - Music has an island of its own on the bar: the cover, the title and a key to play or pause. A click opens the music panel with
-  the player, the words of the song moving along as it is sung, and a button that opens your music player (Aeri unless you name
-  another under `[music]` in `config.toml`). The home panel and the pill leave music to it. Switch the words off under
-  Settings → Bar.
+  the player, the songs that come next, and a button that opens your music player (Aeri unless you name another under `[music]`
+  in `config.toml`). A click on a song plays it now. The list comes from Aeri on this computer once *Stream Deck* is on in its
+  settings. The home panel and the pill leave music to it.
 - Wi-Fi, sound and battery have an island of their own on the left, which opens the quick settings. The clock island then shows only
   the date and the time.
 - A power button at the end of the bar: lock, sleep, sign out, restart or shut down.

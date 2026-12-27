@@ -3,7 +3,7 @@ use super::bar::*;
 use crate::state::*;
 use crate::ui::*;
 use barok_core::config::{Count, Island, Seat};
-use barok_core::date::{Date, DAY};
+use barok_core::date::{countdown, Date, DAY};
 use barok_core::i18n::{capital, plural, span, tr, weekday, weekday_short};
 use barok_core::usage::{seats, Plan, Window};
 use barok_core::{rect, Rect};
@@ -165,13 +165,13 @@ pub fn draw(ui: &mut Ui, w: &What) {
 
 const MUSIC_W: f32 = 400.0;
 const PLAYER_H: f32 = 116.0;
-const WORDS_ROWS: usize = 7;
-const WORDS_ROW: f32 = 28.0;
+const NEXT_ROWS: usize = 6;
+const NEXT_ROW: f32 = 44.0;
+const NEXT_HEAD: f32 = 34.0;
 const OPEN_H: f32 = 36.0;
 
 fn music_height(st: &State) -> f32 {
-    let words = if st.cfg.music.lyrics { 10.0 + WORDS_ROWS as f32 * WORDS_ROW + 20.0 } else { 0.0 };
-    let body = if st.track.is_some() { PLAYER_H + words } else { 150.0 };
+    let body = if st.track.is_some() { PLAYER_H + 10.0 + NEXT_HEAD + NEXT_ROWS as f32 * NEXT_ROW + 12.0 } else { 150.0 };
     PAD * 2.0 + body + 10.0 + OPEN_H
 }
 
@@ -184,7 +184,7 @@ fn player_app(st: &State) -> Option<&barok_platform::apps::App> {
     st.apps.iter().find(|a| a.name.to_lowercase() == name).or_else(|| st.apps.iter().find(|a| a.name.to_lowercase().starts_with(&name)))
 }
 
-/// What is playing, its words as it goes, and the way to the player.
+/// What is playing, what comes after it, and the way to the player.
 fn music(ui: &mut Ui, mut a: Rect) {
     let (st, c) = (ui.st, ui.c);
     let mut open = a.cut_bottom(OPEN_H);
@@ -205,54 +205,47 @@ fn music(ui: &mut Ui, mut a: Rect) {
         return;
     }
     super::home::media(ui, a.cut_top(PLAYER_H));
-    if st.cfg.music.lyrics {
-        a.cut_top(10.0);
-        words(ui, a);
-    }
+    a.cut_top(10.0);
+    up_next(ui, a);
 }
 
-/// The lines of the song: the one being sung in the middle, the ones around it fading.
-fn words(ui: &mut Ui, r: Rect) {
-    use barok_core::lyrics::{current, key, Lyrics};
+/// The songs the player will play next; a click plays one now.
+fn up_next(ui: &mut Ui, r: Rect) {
     let (st, c) = (ui.st, ui.c);
-    let Some(t) = &st.track else { return };
     ui.p.fill(r, 16.0, c.card);
-    let inner = r.inset(14.0, 10.0);
-    let k = key(&t.artist, &t.title);
-    let found = st.lyrics.as_ref().filter(|l| l.0 == k).map(|l| &l.1);
-    let lines: Vec<(&str, bool)> = match found {
-        None | Some(Words::Looking) => return ui.center(tr("Looking for lyrics…"), inner, 13.0, 400, c.dim),
-        Some(Words::Missing | Words::Found(Lyrics::Instrumental)) => return ui.empty(inner, g::MUSIC, tr("No lyrics for this song"), ""),
-        Some(Words::Found(Lyrics::Timed(all))) => {
-            let now = current(all, t.now());
-            let mid = WORDS_ROWS as i64 / 2;
-            let at = now.map_or(-1, |i| i as i64);
-            (0..WORDS_ROWS as i64)
-                .map(|k| {
-                    let i = at - mid + k;
-                    let s = (i >= 0).then(|| all.get(i as usize)).flatten().map_or("", |l| if l.1.is_empty() { "♪" } else { l.1.as_str() });
-                    (s, Some(i as usize) == now.filter(|_| i >= 0))
-                })
-                .collect()
+    let mut a = r.inset(14.0, 6.0);
+    ui.text(tr("Up next"), a.cut_top(NEXT_HEAD - 6.0), 13.0, 600, c.dim);
+    let songs = match &st.queue {
+        Queue::Asking => return,
+        Queue::Off => {
+            let name = if st.cfg.music.player.trim().is_empty() { "Aeri" } else { st.cfg.music.player.trim() };
+            let say = tr("To see what plays next, turn on Stream Deck in the settings of {}").replace("{}", name);
+            let w = a.w - 24.0;
+            let h = ui.p.shared().measure(&say, 12.5, 400, Some(w)).1;
+            ui.p.icon(g::INFO, rect(a.x, a.y + 18.0, a.w, 22.0), 18.0, c.faint);
+            ui.para(&say, rect(a.x + 12.0, a.y + 48.0, w, h + 2.0), 12.5, c.dim);
+            return;
         }
-        Some(Words::Found(Lyrics::Plain(all))) => {
-            // No times: move through them as the song goes.
-            let part = if t.duration > 0.0 { (t.now() / t.duration) as f32 } else { 0.0 };
-            let first = ((all.len().saturating_sub(WORDS_ROWS)) as f32 * part).round() as usize;
-            (0..WORDS_ROWS).map(|k| (all.get(first + k).map_or("", |l| l.as_str()), false)).collect()
-        }
+        Queue::Songs(v) => v,
     };
-    let tint = music_color(st);
-    let h = inner.h / WORDS_ROWS as f32;
-    let mid = (WORDS_ROWS / 2) as f32;
-    for (k, (s, on)) in lines.into_iter().enumerate() {
-        if s.is_empty() {
-            continue;
+    if songs.is_empty() {
+        ui.center(tr("Nothing comes after this song"), a.center(a.w, 24.0), 12.5, 400, c.dim);
+        return;
+    }
+    for (n, song) in songs.iter().take(NEXT_ROWS).enumerate() {
+        let row = a.cut_top(NEXT_ROW);
+        let mut q = row.inset(4.0, 3.0);
+        ui.center(&(n + 1).to_string(), q.cut_left(22.0), 12.0, 600, c.faint);
+        q.cut_left(8.0);
+        if let Some(d) = song.duration {
+            ui.right(&countdown(d as i64), q.cut_right(44.0), 11.5, 400, c.faint);
+            q.cut_right(8.0);
         }
-        let row = rect(inner.x, inner.y + k as f32 * h, inner.w, h);
-        let away = (k as f32 - mid).abs();
-        let (size, weight, col) = if on { (15.5, 600, tint.mix(c.text, 0.35)) } else { (13.0, 400, c.text.alpha((0.62 - 0.12 * away).max(0.18))) };
-        ui.center(s, row, size, weight, col);
+        let artist = if song.artist.is_empty() { tr("Unknown artist") } else { song.artist.as_str() };
+        ui.text(&song.title, rect(q.x, q.y + 2.0, q.w, 19.0), 13.0, 600, c.text);
+        ui.text(artist, rect(q.x, q.y + 20.0, q.w, 16.0), 11.5, 400, c.dim);
+        let s = ui.spot(row, &song.title, 10.0, Act::Jump(song.index, song.id.clone()));
+        s.detail = artist.to_string();
     }
 }
 

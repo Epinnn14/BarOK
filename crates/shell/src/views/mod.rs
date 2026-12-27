@@ -42,7 +42,7 @@ pub mod topic {
     pub const VIEW: u32 = 1 << 22;
     pub const UPDATE: u32 = 1 << 23;
     pub const PLAYERS: u32 = 1 << 24;
-    pub const LYRICS: u32 = 1 << 25;
+    pub const QUEUE: u32 = 1 << 25;
     pub const ALL: u32 = u32::MAX;
 }
 
@@ -80,7 +80,7 @@ pub fn topics(w: &What) -> u32 {
         What::Island(I::ShowDesktop | I::Power) => 0,
         What::Island(I::Quick) => NET | SOUND | POWER | PRIVACY,
         What::Island(I::Music) => MEDIA | ICONS | APPS,
-        What::Widget(I::Music) => MEDIA | ICONS | APPS | LYRICS | VIEW,
+        What::Widget(I::Music) => MEDIA | ICONS | APPS | QUEUE | VIEW,
         What::Island(I::Apps) | What::Widget(I::Apps) => APPS | ICONS,
         What::Island(I::Memory | I::Cpu | I::Disk | I::Network) => STATS,
         What::Widget(I::Memory | I::Cpu | I::Disk | I::Network) => STATS | ICONS,
