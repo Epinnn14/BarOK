@@ -49,16 +49,24 @@ pub fn grows_from(st: &State, w: &What) -> Option<Island> {
     if st.cfg.bar.floating_panels {
         None
     } else {
-        panel_owner(w)
+        panel_owner(st, w)
     }
 }
 
 /// The island that normally expands, even when the panel is set to float.
-pub fn panel_owner(w: &What) -> Option<Island> {
+pub fn panel_owner(st: &State, w: &What) -> Option<Island> {
     match w {
         What::Home | What::Start | What::Code | What::Clips | What::Shot | What::Update => Some(Island::Pill),
-        What::Quick(_) => Some(Island::Status),
+        What::Quick(_) => Some(quick_island(st)),
         _ => None,
+    }
+}
+/// Quick settings grow out of their own island when the bar has one, otherwise out of the clock.
+pub fn quick_island(st: &State) -> Island {
+    if st.cfg.bar.order.contains(&Island::Quick) {
+        Island::Quick
+    } else {
+        Island::Status
     }
 }
 pub fn in_the_middle(w: &What) -> bool {
@@ -324,12 +332,13 @@ impl Overlay {
         let mut places = layout::islands(st, &sh, &mut self.ctx, grown);
         // Adding a pin changes the width of the whole bar. Keep the switches under the pointer.
         if matches!(panel.as_ref().map(|p| &p.what), Some(What::Quick(Quick::Tray))) {
-            let old = self.surface(Slot::Bar(Island::Status)).filter(|s| s.what == What::Quick(Quick::Tray));
-            if let (Some(old), Some((_, new))) = (old, places.iter().find(|p| p.0 == Island::Status)) {
+            let owner = quick_island(st);
+            let old = self.surface(Slot::Bar(owner)).filter(|s| s.what == What::Quick(Quick::Tray));
+            if let (Some(old), Some((_, new))) = (old, places.iter().find(|p| p.0 == owner)) {
                 let dx = old.rect.x - new.x;
                 places.retain_mut(|(i, r)| {
                     r.x += dx;
-                    *i == Island::Status || (r.x >= layout::MARGIN && r.right() <= self.ctx.w - layout::MARGIN)
+                    *i == owner || (r.x >= layout::MARGIN && r.right() <= self.ctx.w - layout::MARGIN)
                 });
             }
         }
@@ -414,7 +423,7 @@ impl Overlay {
                 What::Menu(_) => layout::at(st, cx.ctx, p.from.x, p.from.y, s),
                 // Magnified apps reach above the bar.
                 What::Tip(_) => layout::above(st, cx.ctx, p.from, s, if apps.is_some_and(|a| a.contains(p.from.cx(), p.from.cy())) { 19.0 } else { 9.0 }),
-                w if st.cfg.bar.floating_panels && panel_owner(w).is_some() => layout::popover(st, cx.ctx, p.from, s),
+                w if st.cfg.bar.floating_panels && panel_owner(st, w).is_some() => layout::popover(st, cx.ctx, p.from, s),
                 _ => layout::above(st, cx.ctx, p.from, s, 10.0),
             }
         };
@@ -994,7 +1003,10 @@ mod tests {
             for what in [What::Start, What::Home, What::Clips, What::Code, What::Shot, What::Update] {
                 assert_eq!(grows_from(&st, &what), (!floating).then_some(Island::Pill));
             }
+            assert_eq!(grows_from(&st, &What::Quick(Quick::Main)), (!floating).then_some(Island::Quick));
+            st.cfg.bar.order.retain(|i| *i != Island::Quick);
             assert_eq!(grows_from(&st, &What::Quick(Quick::Main)), (!floating).then_some(Island::Status));
+            st.cfg.bar.order.insert(0, Island::Quick);
             assert_eq!(grows_from(&st, &What::Widget(Island::Github)), None);
         }
     }

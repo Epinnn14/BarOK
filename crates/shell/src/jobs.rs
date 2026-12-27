@@ -69,6 +69,8 @@ pub enum Msg {
     ChosenIcon(String, String),
     /// Colour under the pointer while picking; `true` when it was clicked.
     Picked(Option<(Color, i32, i32, bool)>),
+    /// The words of a song; `None` when nobody could be asked.
+    Lyrics(String, Option<Option<barok_core::lyrics::Lyrics>>),
 }
 
 /// A way back to the interface's thread, which it wakes up.
@@ -352,6 +354,23 @@ pub fn calendars(link: &Link, urls: Vec<String>) {
         }
         all.sort_by_key(|e| e.start);
         link.send(Msg::Events(all));
+    });
+}
+/// The words of a song: from the copy kept of an earlier search, otherwise from LRCLIB.
+pub fn lyrics(link: &Link, key: String, artist: String, title: String, duration: f64) {
+    let link = link.clone();
+    thread("lyrics", move || {
+        let dir = data_dir().join("lyrics");
+        let copy = dir.join(format!("{:016x}.json", hash(&key)));
+        let text = std::fs::read_to_string(&copy).ok().or_else(|| {
+            let t = os::web::get(&barok_core::lyrics::search_url(&artist, &title)).ok()?;
+            if t.trim_start().starts_with('[') {
+                let _ = std::fs::create_dir_all(&dir);
+                let _ = barok_core::store::write_atomic(&copy, t.as_bytes());
+            }
+            Some(t)
+        });
+        link.send(Msg::Lyrics(key, text.map(|t| barok_core::lyrics::pick(&t, duration))));
     });
 }
 fn hash(s: &str) -> u64 {

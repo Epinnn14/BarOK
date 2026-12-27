@@ -78,7 +78,7 @@ pub fn draw(ui: &mut Ui, i: Island) {
         // Without words on it, it says them when pointed at.
         s.tip = match i {
             Island::Ai if st.cfg.ai.detail == Detail::Rings => Some(s.detail.clone()),
-            Island::ShowDesktop => Some(s.label.clone()),
+            Island::ShowDesktop | Island::Power => Some(s.label.clone()),
             _ => None,
         };
     }
@@ -102,6 +102,8 @@ fn detail(st: &State, i: Island) -> String {
             what + &all.join(", ")
         }
         Island::ScreenTime => span(st.screen.total(Date::of(st.now))),
+        Island::Quick => format!("{}, {}", if st.net.name.is_empty() { tr("Not connected") } else { &st.net.name }, percent(st.sound.volume)),
+        Island::Music => st.track.as_ref().map_or(tr("Nothing is playing").to_string(), |t| if t.artist.is_empty() { t.title.clone() } else { format!("{} – {}", t.title, t.artist) }),
         _ => String::new(),
     }
 }
@@ -140,6 +142,9 @@ fn whole(st: &State, i: Island) -> Option<(String, Act)> {
         Island::ScreenTime => w("Screen time"),
         Island::Wallpaper => w("Wallpaper"),
         Island::ShowDesktop => Some((super::settings::island_name(i).into(), Act::ShowDesktop)),
+        Island::Quick => Some((tr("Quick settings").into(), Act::Toggle(What::Quick(Quick::Main)))),
+        Island::Music => w("Music"),
+        Island::Power => Some((tr("Power").into(), Act::Open(What::Menu(Menu::Power)))),
         Island::Status | Island::Apps | Island::Tray => None,
     }
 }
@@ -260,6 +265,65 @@ fn tray(f: &mut Flow, st: &State, ctx: Ctx) {
     f.gap(5.0);
 }
 
+/// Microphone and camera in use, then the network, the sound and the battery.
+fn status_icons(f: &mut Flow, st: &State) {
+    let c = f.c;
+    if !st.in_use.microphone.is_empty() {
+        f.icon(g::MIC, 13.0, c.warn);
+        f.gap(7.0);
+    }
+    if !st.in_use.camera.is_empty() {
+        f.icon(g::CAMERA, 13.0, c.good);
+        f.gap(7.0);
+    }
+    f.icon(net_glyph(st), 15.0, if st.net.online { c.text } else { c.dim });
+    f.gap(8.0);
+    f.icon(volume_glyph(st), 15.0, if st.sound.muted { c.dim } else { c.text });
+    if let Some(b) = &st.battery {
+        f.gap(8.0);
+        f.icon(battery_glyph(b), 17.0, if b.percent <= 10 && !b.plugged { c.bad } else { c.text });
+        f.gap(3.0);
+        f.sized(&barok_core::i18n::percent(b.percent), "88%", 12.5, 400, c.dim);
+    }
+}
+
+/// The widest a song's title gets on the bar; the rest is in the music panel.
+const MUSIC_TITLE: f32 = 150.0;
+
+/// The cover, the title and a key to play or pause; the name of the player when nothing plays.
+fn music(f: &mut Flow, st: &State) {
+    let c = f.c;
+    let Some(t) = &st.track else {
+        f.icon(g::MUSIC, 14.0, c.dim);
+        f.gap(7.0);
+        let name = if st.cfg.music.player.trim().is_empty() { tr("Music").to_string() } else { st.cfg.music.player.clone() };
+        f.text(&name, 12.5, 400, c.dim);
+        return;
+    };
+    f.add(26.0, |ui, r| {
+        let q = r.center(26.0, 26.0);
+        match &st.cover {
+            Some(k) => ui.p.image(&k.1, q, 7.0, 1.0),
+            None => {
+                ui.p.fill(q, 7.0, c.track);
+                ui.picture(&IconRef::App(t.app.clone()), q.center(18.0, 18.0));
+            }
+        }
+    });
+    f.gap(9.0);
+    let title = if t.title.is_empty() { tr("Music") } else { t.title.as_str() };
+    let w = (f.sh.measure(title, 13.0, 600, None).0.ceil() + 1.0).min(MUSIC_TITLE);
+    f.add(w, |ui, r| ui.text(title, r, 13.0, 600, c.text));
+    f.gap(8.0);
+    let playing = t.playing;
+    f.add(26.0, |ui, r| {
+        let k = r.center(26.0, 26.0);
+        ui.p.circle(k.cx(), k.cy(), 13.0, c.text.alpha(0.12));
+        ui.p.icon(if playing { g::PAUSE } else { g::PLAY }, k, 10.0, c.text);
+        ui.spot(k, if playing { tr("Pause") } else { tr("Play") }, 13.0, Act::Media(barok_platform::media::Cmd::Toggle));
+    });
+}
+
 fn island(f: &mut Flow, st: &State, ctx: Ctx, i: Island) {
     let c = f.c;
     let day = Date::of(st.now);
@@ -268,6 +332,13 @@ fn island(f: &mut Flow, st: &State, ctx: Ctx, i: Island) {
         Island::Apps => return apps(f, st, ctx),
         Island::Tray => return tray(f, st, ctx),
         Island::ShowDesktop => return f.add(H, |ui, r| ui.p.icon(g::SCREEN, r, 18.0, c.text)),
+        Island::Power => return f.add(H, |ui, r| ui.p.icon(g::POWER, r, 16.0, c.text)),
+        Island::Quick => {
+            f.gap(14.0);
+            status_icons(f, st);
+            f.gap(14.0);
+            return;
+        }
         Island::Status => {
             f.gap(6.0);
             let chunk = |f: &mut Flow, label: &str, detail: String, act: Act, draw: &mut dyn FnMut(&mut Flow)| {
@@ -290,26 +361,10 @@ fn island(f: &mut Flow, st: &State, ctx: Ctx, i: Island) {
                     f.text(&degrees(st, w.temp), 13.0, 600, c.text);
                 });
             }
-            let now = format!("{}, {}", if st.net.name.is_empty() { tr("Not connected") } else { &st.net.name }, percent(st.sound.volume));
-            chunk(f, tr("Quick settings"), now, Act::Toggle(What::Quick(Quick::Main)), &mut |f| {
-                if !st.in_use.microphone.is_empty() {
-                    f.icon(g::MIC, 13.0, c.warn);
-                    f.gap(7.0);
-                }
-                if !st.in_use.camera.is_empty() {
-                    f.icon(g::CAMERA, 13.0, c.good);
-                    f.gap(7.0);
-                }
-                f.icon(net_glyph(st), 15.0, if st.net.online { c.text } else { c.dim });
-                f.gap(8.0);
-                f.icon(volume_glyph(st), 15.0, if st.sound.muted { c.dim } else { c.text });
-                if let Some(b) = &st.battery {
-                    f.gap(8.0);
-                    f.icon(battery_glyph(b), 17.0, if b.percent <= 10 && !b.plugged { c.bad } else { c.text });
-                    f.gap(3.0);
-                    f.sized(&barok_core::i18n::percent(b.percent), "88%", 12.5, 400, c.dim);
-                }
-            });
+            // With an island of their own, Wi-Fi, sound and battery are not shown twice.
+            if !st.cfg.bar.order.contains(&Island::Quick) {
+                chunk(f, tr("Quick settings"), detail(st, Island::Quick), Act::Toggle(What::Quick(Quick::Main)), &mut |f| status_icons(f, st));
+            }
             let now = barok_core::i18n::long_date(day) + ", " + &st.clock(minutes(st.now));
             chunk(f, tr("Home"), now, Act::Toggle(What::Home), &mut |f| {
                 f.text(&format!("{} {}", weekday_short(day.weekday()), day.d), 13.0, 400, c.dim);
@@ -323,6 +378,7 @@ fn island(f: &mut Flow, st: &State, ctx: Ctx, i: Island) {
     }
     f.gap(10.0);
     match i {
+        Island::Music => music(f, st),
         Island::Memory => {
             let s = &st.stats;
             let v = if s.mem_total > 0 { s.mem_used as f32 / s.mem_total as f32 } else { 0.0 };

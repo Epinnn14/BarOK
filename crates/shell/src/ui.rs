@@ -57,6 +57,7 @@ pub mod g {
     pub const DISK: char = '\u{EDA2}';
     pub const NETWORK: char = '\u{E968}';
     pub const HEADPHONES: char = '\u{E7F6}';
+    pub const MUSIC: char = '\u{EC4F}';
     pub const SPEAKER: char = '\u{E7F5}';
     pub const KEYBOARD: char = '\u{E765}';
     pub const PERSON: char = '\u{E77B}';

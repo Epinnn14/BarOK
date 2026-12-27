@@ -105,6 +105,12 @@ pub enum Island {
     Wallpaper,
     Tray,
     ShowDesktop,
+    /// Wi-Fi, sound and battery, which open the quick settings.
+    Quick,
+    /// What is playing, with its lyrics a click away.
+    Music,
+    /// Sleep, restart and shut down.
+    Power,
 }
 
 impl Island {
@@ -122,7 +128,12 @@ impl Island {
         Island::Wallpaper,
         Island::Tray,
         Island::ShowDesktop,
+        Island::Quick,
+        Island::Music,
+        Island::Power,
     ];
+    /// The order of versions before Quick, Music and Power existed, as it came out of the box.
+    pub const OLD_DEFAULT: &'static [Island] = &[Island::Disk, Island::Memory, Island::Cpu, Island::Status, Island::Pill, Island::Apps, Island::Ai];
     /// The pill and the apps are the bar itself; the rest can be switched off.
     pub fn fixed(self) -> bool {
         matches!(self, Island::Pill | Island::Apps | Island::Status)
@@ -142,6 +153,21 @@ pub struct Config {
     pub games: Games,
     pub feeds: Feeds,
     pub ai: Ai,
+    pub music: Music,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Music {
+    /// The player that the music panel opens, found by its name among the installed apps.
+    pub player: String,
+    /// Look up the words of a song on LRCLIB while the music panel is open.
+    pub lyrics: bool,
+}
+impl Default for Music {
+    fn default() -> Self {
+        Self { player: "Aeri".into(), lyrics: true }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -340,7 +366,7 @@ impl Default for Bar {
         use Island::*;
         Self {
             edge: Edge::Bottom,
-            order: vec![Disk, Memory, Cpu, Status, Pill, Apps, Ai],
+            order: vec![Quick, Cpu, Status, Music, Pill, Apps, Power],
             all_screens: true,
             apps_on: AppsOn::Everywhere,
             floating_panels: false,
@@ -435,7 +461,12 @@ impl Config {
             games: section(&t, "games"),
             feeds: section(&t, "feeds"),
             ai: section(&t, "ai"),
+            music: section(&t, "music"),
         };
+        // A file from before the music section had the bar of those days; one that was never changed gets today's.
+        if !t.contains_key("music") && c.bar.order == Island::OLD_DEFAULT {
+            c.bar.order = Bar::default().order;
+        }
         c.repair();
         c
     }
@@ -479,6 +510,19 @@ impl Config {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn an_old_bar_gets_the_new_islands_once() {
+        let old = "[bar]\norder = [\"disk\", \"memory\", \"cpu\", \"status\", \"pill\", \"apps\", \"ai\"]\n";
+        assert_eq!(Config::parse(old).bar.order, Bar::default().order);
+        let mine = Config::parse("[bar]\norder = [\"disk\", \"status\", \"pill\", \"apps\"]\n");
+        assert_eq!(mine.bar.order, [Island::Disk, Island::Status, Island::Pill, Island::Apps]);
+        // Saved by this version, so the old order was chosen.
+        assert_eq!(Config::parse(&format!("[music]\nlyrics = false\n{old}")).bar.order, Island::OLD_DEFAULT);
+        let c = Config::parse(&toml::to_string_pretty(&Config::default()).unwrap());
+        assert_eq!((c.music.player.as_str(), c.music.lyrics), ("Aeri", true));
+        assert!(!c.bar.order.contains(&Island::Memory));
+    }
+
     use super::*;
     #[test]
     fn middle_click_keeps_the_old_default_and_remembers_the_choice() {

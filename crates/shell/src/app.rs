@@ -485,6 +485,21 @@ impl App {
         crate::uia::publish(self);
     }
 
+    /// The words of what is playing, asked for only while the music panel shows them.
+    fn look_up_lyrics(&mut self) {
+        let Some(t) = &self.st.track else { return };
+        if !self.st.cfg.music.lyrics || t.title.trim().is_empty() {
+            return;
+        }
+        let key = barok_core::lyrics::key(&t.artist, &t.title);
+        if self.st.lyrics.as_ref().is_some_and(|l| l.0 == key) {
+            return;
+        }
+        jobs::lyrics(&self.link, key.clone(), t.artist.clone(), t.title.clone(), t.duration);
+        self.st.lyrics = Some((key, Words::Looking));
+        self.dirty |= topic::LYRICS;
+    }
+
     /// Start and stop whatever costs something, depending on what is on show.
     fn demand(&mut self) {
         let bar = self.visible && !self.game && self.screens.iter().any(|s| s.side == Side::Here);
@@ -511,13 +526,25 @@ impl App {
         }
         // The second hand: a running timer, or a song that is being looked at.
         let home = self.shown.panel.as_ref().is_some_and(|p| p.what == What::Home);
+        let music = self.shown.panel.as_ref().is_some_and(|p| p.what == What::Widget(Island::Music));
         let playing = self.st.track.as_ref().is_some_and(|t| t.playing);
+        if music {
+            self.look_up_lyrics();
+        }
+        // The next line of the words is due before the next second.
+        let line = match (&self.st.track, &self.st.lyrics) {
+            (Some(t), Some((_, Words::Found(barok_core::lyrics::Lyrics::Timed(l))))) if music && playing => {
+                let now = t.now();
+                barok_core::lyrics::next_change(l, now).map(|n| ((n - now) * 1000.0) as u64 + 20)
+            }
+            _ => None,
+        };
         let running = self.st.timer.as_ref().filter(|t| t.paused.is_none()).map(|t| t.left());
         if let Some(left) = running {
             let ms = left.subsec_millis() as u64 + 2;
             self.after(Tick::Second, if ms > 990 || left.is_zero() { 1 } else { ms });
-        } else if home && playing {
-            self.after(Tick::Second, 1000);
+        } else if (home || music) && playing {
+            self.after(Tick::Second, line.unwrap_or(1000).clamp(30, 1000));
         }
         // When does what the pill shows run out?
         let now = Instant::now();
@@ -556,7 +583,8 @@ impl App {
                 if self.st.timer.as_ref().is_some_and(|t| t.paused.is_none() && t.left().is_zero()) {
                     self.timer_done();
                 }
-                self.dirty |= topic::TIMER | if self.shown.panel.as_ref().is_some_and(|p| p.what == What::Home) { topic::MEDIA } else { 0 };
+                let song = self.shown.panel.as_ref().is_some_and(|p| matches!(p.what, What::Home | What::Widget(Island::Music)));
+                self.dirty |= topic::TIMER | if song { topic::MEDIA | topic::LYRICS } else { 0 };
             }
             Tick::Stats => {
                 let widget = match self.shown.panel.as_ref().map(|p| &p.what) {
@@ -1167,6 +1195,13 @@ impl App {
                 c.bar.icons.insert(id.clone(), path.clone());
             }),
             Msg::Picked(p) => self.picked(p),
+            Msg::Lyrics(key, found) => {
+                // Only for the song they were asked for: another may have started meanwhile.
+                if st.lyrics.as_ref().is_some_and(|l| l.0 == key) {
+                    st.lyrics = Some((key, found.flatten().map_or(Words::Missing, Words::Found)));
+                    self.dirty |= topic::LYRICS;
+                }
+            }
         }
     }
 
@@ -1628,14 +1663,15 @@ impl App {
         });
         let island = match &what {
             What::Widget(i) => *i,
-            What::Weather | What::Quick(_) => Island::Status,
+            What::Weather => Island::Status,
+            What::Quick(_) => crate::overlay::quick_island(&self.st),
             What::Start if self.st.cfg.bar.floating_panels => Island::Apps,
             What::Windows(_) => Island::Apps,
             _ => Island::Pill,
         };
         let from = from.or_else(|| {
             let s = self.screen(monitor)?;
-            if !self.st.cfg.bar.floating_panels || crate::overlay::panel_owner(&what).is_none() {
+            if !self.st.cfg.bar.floating_panels || crate::overlay::panel_owner(&self.st, &what).is_none() {
                 return s.island(island).or_else(|| s.island(Island::Pill));
             }
             // Keyboard shortcuts and deeper Quick settings pages use the same button as a click.
@@ -1726,6 +1762,8 @@ impl App {
             What::Update if self.st.update.release.is_none() => self.look_for_update(),
             What::Widget(Island::Wallpaper) => jobs::wallpapers(&self.link),
             What::Widget(Island::Ai) => self.after(Tick::Limits, 0),
+            // Words that could not be fetched before are asked for again.
+            What::Widget(Island::Music) if matches!(self.st.lyrics, Some((_, Words::Missing))) => self.st.lyrics = None,
             What::Widget(Island::ScreenTime) => {
                 self.st.screen_day = 0;
                 self.screen_time();

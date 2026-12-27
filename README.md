@@ -8,7 +8,8 @@
 BarOK takes the place of the taskbar, the Start menu, Alt+Tab and the quick settings. It is one native program
 written in Rust, drawn by the compositor that Windows itself uses. No browser engine, no background service, no account.
 
-> **State: 0.6, early.** BarOK is Smooth 0.6.0 under another name, with its own icon and with updates off at first. It runs, and it is
+> **State: 0.6, early.** BarOK is Smooth 0.6.0 under another name, with its own icon, a music island with lyrics, a power button
+> and updates off at first. It runs, and it is
 > careful with your taskbar, but it is young, so expect rough edges. `barok --try` starts it next to the normal taskbar and changes nothing.
 
 
@@ -151,7 +152,8 @@ time at rest comes from reading the load for the islands every two seconds, and 
 
 ## Privacy
 
-There is no telemetry and no account. Nothing talks to the network until you switch it on:
+There is no telemetry and no account. Apart from the words of songs, which are looked up only while the music panel is open and can be
+switched off, nothing talks to the network until you switch it on:
 
 | | |
 |---|---|
@@ -160,6 +162,7 @@ There is no telemetry and no account. Nothing talks to the network until you swi
 | GitHub activity | your public contributions page, once you enter a user name |
 | Calendars | the `.ics` addresses you add |
 | AI plan limits | the `https://` addresses you add, if any |
+| Lyrics | the artist and title of the song, to [LRCLIB](https://lrclib.net), only while the music panel is open; each answer is kept on your computer |
 
 Login codes are found by looking at notifications on your computer, stay there, and are never written to the disk unless you
 pin one. The clipboard list, pictures included, is a folder on your computer and nothing else. It can be switched off, and
@@ -215,6 +218,10 @@ almost all of the code are theirs; the history of their work is kept in this rep
   Smooth can sit on the same computer without touching each other's settings;
 - a new icon and mark: the bar, with the pill rising out of it;
 - looking for new versions is off at first, and new versions come only from this repository;
+- an island for music, whose panel shows the words of the song as it is sung (from [LRCLIB](https://lrclib.net)) and opens your
+  music player;
+- Wi-Fi, sound and battery on an island of their own, and the clock island with only the date and the time;
+- a power button at the end of the bar, and a bar without memory, disks and AI limits out of the box;
 - the Discord announcement and the promotional film are gone.
 
 ## Licence

@@ -345,6 +345,14 @@ pub enum Pill {
     Idle,
 }
 
+/// What was found of the words of a song.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Words {
+    Looking,
+    Found(barok_core::lyrics::Lyrics),
+    Missing,
+}
+
 pub struct State {
     pub cfg: Config,
     pub look: os::util::SystemLook,
@@ -373,6 +381,8 @@ pub struct State {
     pub track: Option<os::media::Track>,
     pub players: Vec<os::media::Player>,
     pub cover: Option<(Arc<Pixels>, Rc<Bitmap>, Option<Color>)>,
+    /// The words of the song in the music panel, and which song they belong to.
+    pub lyrics: Option<(String, Words)>,
     pub levels: [f32; os::audio::BANDS],
     pub sound: os::audio::Sound,
     pub mixer: bool,
@@ -463,6 +473,7 @@ impl State {
             track: None,
             players: vec![],
             cover: None,
+            lyrics: None,
             levels: Default::default(),
             sound: Default::default(),
             mixer: false,
@@ -606,17 +617,21 @@ impl State {
             Pill::Code
         } else if self.timer.is_some() {
             Pill::Timer
-        } else if self.track.as_ref().is_some_and(|t| t.playing) {
+        } else if self.track.as_ref().is_some_and(|t| t.playing) && !self.music_island() {
             Pill::Media
         } else if let Some((start, title)) = self.next_event() {
             Pill::Next(start, title.into())
         } else if !self.busy_agents().is_empty() {
             Pill::Agents
-        } else if self.track.is_some() {
+        } else if self.track.is_some() && !self.music_island() {
             Pill::Media
         } else {
             Pill::Idle
         }
+    }
+    /// Music has an island of its own, so the pill and the home panel leave it to that.
+    pub fn music_island(&self) -> bool {
+        self.cfg.bar.order.contains(&Island::Music)
     }
     /// T3 Code, if it is installed.
     pub fn t3(&self) -> Option<&os::apps::App> {

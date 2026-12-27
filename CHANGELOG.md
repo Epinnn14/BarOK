@@ -6,6 +6,23 @@ those who use BarOK: what they will notice, in plain words.
 BarOK starts from Smooth 0.6.0. The entries below 0.6.0 and 0.6.0 itself are Smooth's, by the Smooth contributors, with the
 name changed.
 
+## 0.6.1
+
+### New
+
+- Music has an island of its own on the bar: the cover, the title and a key to play or pause. A click opens the music panel with
+  the player, the words of the song moving along as it is sung, and a button that opens your music player (Aeri unless you name
+  another under `[music]` in `config.toml`). The home panel and the pill leave music to it. Switch the words off under
+  Settings → Bar.
+- Wi-Fi, sound and battery have an island of their own on the left, which opens the quick settings. The clock island then shows only
+  the date and the time.
+- A power button at the end of the bar: lock, sleep, sign out, restart or shut down.
+
+### Changed
+
+- Out of the box the bar is: quick settings, processor, clock, music, pill, apps and power. Memory, disks and AI limits are still
+  under Settings → Bar → Islands. A bar that was never rearranged moves to the new order by itself.
+
 ## 0.6.0
 
 ### New
