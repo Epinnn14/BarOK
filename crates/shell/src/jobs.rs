@@ -55,6 +55,7 @@ pub enum Msg {
     Towns(Vec<Town>),
     Events(Vec<Event>),
     Github(Vec<(Date, u8, u32)>),
+    Commits(Vec<barok_core::feeds::Commit>),
     Limits(Vec<Plan>, Found),
     Release(crate::update::Answer),
     /// How much of the new version is here, 0–1.
@@ -432,6 +433,36 @@ pub fn github(link: &Link, user: &str) {
         if let Ok(t) = os::web::get(&url) {
             link.send(Msg::Github(feeds::contributions(&t)));
         }
+    });
+}
+
+/// The last two weeks of commits by `author` in the git repositories of these folders, newest first.
+/// Read with `git` on this computer; nothing goes over the network.
+pub fn commits(link: &Link, folders: Vec<String>, author: String) {
+    use std::os::windows::process::CommandExt;
+    let link = link.clone();
+    thread("commits", move || {
+        let mut all = vec![];
+        let repos = folders.iter().flat_map(|f| {
+            let f = PathBuf::from(f);
+            let inside = std::fs::read_dir(&f).into_iter().flatten().flatten().map(|e| e.path());
+            std::iter::once(f.clone()).chain(inside).filter(|p| p.join(".git").exists()).collect::<Vec<_>>()
+        });
+        for repo in repos {
+            let mut git = std::process::Command::new("git");
+            git.arg("-C").arg(&repo).args(["log", "--no-merges", "--since=14 days ago", "-n", "30", "--format=%ct%x1f%s"]);
+            if !author.is_empty() {
+                git.args(["--regexp-ignore-case", &format!("--author={author}")]);
+            }
+            let out = git.stdin(std::process::Stdio::null()).stderr(std::process::Stdio::null()).creation_flags(windows::Win32::System::Threading::CREATE_NO_WINDOW.0).output();
+            if let Some(o) = out.ok().filter(|o| o.status.success()) {
+                let name = repo.file_name().map_or(String::new(), |n| n.to_string_lossy().into_owned());
+                all.extend(barok_core::feeds::git_log(&name, &String::from_utf8_lossy(&o.stdout)));
+            }
+        }
+        all.sort_by_key(|c| std::cmp::Reverse(c.at));
+        all.truncate(20);
+        link.send(Msg::Commits(all));
     });
 }
 

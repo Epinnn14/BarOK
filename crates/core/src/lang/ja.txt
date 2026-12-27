@@ -567,3 +567,7 @@ Battery at {} = バッテリー残量 {}
 Plug in the charger soon = 早めに充電器を接続してください
 Log = ログ
 What BarOK did and what went wrong, kept on this computer = BarOK が行ったことと失敗したこと。このパソコンに保存されます
+Recent commits = 最近のコミット
+No commits in the last two weeks = この2週間はコミットがありません
+Commits to private repositories count on GitHub only if your profile shows private contributions = 非公開リポジトリへのコミットは、プロフィールで非公開の貢献を表示している場合だけ GitHub に数えられます
+contribution|contributions = {} 件の貢献

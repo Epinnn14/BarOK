@@ -223,7 +223,8 @@ almost all of the code are theirs; the history of their work is kept in this rep
 - Wi-Fi, sound and battery on an island of their own, with the time the battery has left and a warning when it runs low, and
   the clock island with only the date and the time;
 - like, repeat and shuffle for Aeri in the music panel, and song titles without "(Official Video)";
-- the GitHub island of its owner, and Roblox among the games the bar steps aside for;
+- the GitHub island of its owner, whose panel also lists the latest commits in the repositories on this computer, and Roblox
+  among the games the bar steps aside for;
 - a power button at the end of the bar, and a bar without usage gauges out of the box, which hides until the pointer reaches
   the bottom of the screen or the Windows key is pressed;
 - `--install` always starts it with Windows;

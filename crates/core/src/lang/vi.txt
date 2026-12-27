@@ -568,3 +568,7 @@ Battery at {} = Pin còn {}
 Plug in the charger soon = Hãy cắm sạc sớm
 Log = Nhật ký
 What BarOK did and what went wrong, kept on this computer = Những gì BarOK đã làm và lỗi gặp phải, lưu trên máy này
+Recent commits = Commit gần đây
+No commits in the last two weeks = Không có commit nào trong hai tuần qua
+Commits to private repositories count on GitHub only if your profile shows private contributions = Commit vào kho riêng tư chỉ được tính trên GitHub nếu hồ sơ của bạn hiển thị đóng góp riêng tư
+contribution|contributions = đóng góp

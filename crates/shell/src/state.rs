@@ -427,6 +427,8 @@ pub struct State {
     pub accounts: Vec<Plan>,
     pub found: crate::jobs::Found,
     pub github: Vec<(Date, u8, u32)>,
+    /// Recent commits in the repositories on this computer, newest first.
+    pub commits: Vec<barok_core::feeds::Commit>,
     pub update: Update,
     pub wallpaper: Option<Rc<Bitmap>>,
     pub wallpapers: Vec<String>,
@@ -513,6 +515,7 @@ impl State {
             accounts: vec![],
             found: Default::default(),
             github: vec![],
+            commits: vec![],
             update: Update::default(),
             wallpaper: None,
             wallpapers: vec![],

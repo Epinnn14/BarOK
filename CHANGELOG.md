@@ -22,6 +22,9 @@ name changed.
 - Song titles from video sites lose "(Official Video)" and the like, and "Artist - Song" puts the artist where it belongs.
 - The battery says how long it will last while it is not charging, and the pill warns at 20, 10 and 5 percent.
 - The GitHub island of Epinnn14 sits next to the clock, and the bar steps aside for Roblox in full screen.
+- The GitHub panel names the months and weekdays of its grid, says the date and count of each day when pointed at, and lists
+  the last commits in the repositories of `C:\Belajar\Github Random` (read with git on this computer). A note says why commits
+  to private repositories may not count on GitHub.
 - BarOK keeps its own log, `barok.log` in its folder, opened from Settings → About: starts, updates, crashes, game mode, the
   connection to Aeri and low battery. It never writes a title, a name or an address, and keeps at most two files of 512 KB.
 

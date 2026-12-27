@@ -31,7 +31,7 @@ pub fn size(st: &State, ctx: Ctx, w: &What) -> (f32, f32) {
             Island::Network => (340.0, PAD * 2.0 + 30.0 + 150.0 + 66.0),
             Island::Disk => (330.0, PAD * 2.0 + 34.0 + st.stats.disks.len().max(1) as f32 * 72.0 + 40.0),
             Island::Ai => (404.0, (PAD * 2.0 + 34.0 + if plans(st).next().is_none() { 210.0 } else { plans_height(st) - 10.0 }).min(max).min(620.0)),
-            Island::Github => (400.0, 260.0),
+            Island::Github => (420.0, github_height(st).min(max)),
             Island::ScreenTime => (350.0, PAD * 2.0 + 40.0 + 60.0 + 118.0 + 8.0 + 6.0 * 38.0),
             Island::Wallpaper => (440.0, 460.0f32.min(max)),
             Island::Music => (MUSIC_W, music_height(st).min(max)),
@@ -485,6 +485,30 @@ fn plan(ui: &mut Ui, r: Rect, p: &Plan) {
     }
 }
 
+const WEEKS: i64 = 24;
+const DAY_LABELS: f32 = 30.0;
+const COMMIT_ROWS: usize = 6;
+const COMMIT_ROW: f32 = 40.0;
+
+/// The panel's own width, less its margins: what the grid of days is fitted to.
+fn github_cell() -> f32 {
+    (420.0 - PAD * 2.0 - DAY_LABELS + 3.0) / WEEKS as f32
+}
+/// No contributions on GitHub this week, but commits here: likely in private repositories.
+fn private_hint(st: &State) -> bool {
+    let today = st.today();
+    let week: u32 = st.github.iter().filter(|d| d.0 > today.add(-7) && d.0 <= today).map(|d| d.2).sum();
+    week == 0 && !st.commits.is_empty()
+}
+fn github_height(st: &State) -> f32 {
+    if st.cfg.feeds.github.is_empty() || st.github.is_empty() {
+        return 260.0;
+    }
+    let rows = if st.commits.is_empty() { 36.0 } else { st.commits.len().min(COMMIT_ROWS) as f32 * COMMIT_ROW };
+    let hint = if private_hint(st) { 42.0 } else { 0.0 };
+    PAD * 2.0 + 30.0 + 68.0 + 16.0 + 7.0 * github_cell() + 14.0 + 24.0 + rows + hint
+}
+
 fn github(ui: &mut Ui, mut a: Rect) {
     let (st, c) = (ui.st, ui.c);
     let user = &st.cfg.feeds.github;
@@ -503,17 +527,68 @@ fn github(ui: &mut Ui, mut a: Rect) {
         ui.text(l, rect(r.x + 13.0, r.y + 31.0, r.w - 20.0, 16.0), 11.5, 400, c.dim);
     }
     a.cut_top(12.0);
-    let weeks = 24;
-    let first = today.week_start(st.cfg.general.week_starts_monday).add(-(weeks - 1) * 7);
-    let cell = (a.w + 3.0) / weeks as f32;
+
+    // Months over the weeks they begin in, weekdays beside the rows.
+    let monday = st.cfg.general.week_starts_monday;
+    let first = today.week_start(monday).add(-(WEEKS - 1) * 7);
+    let cell = github_cell();
+    let months = a.cut_top(16.0);
+    let mut grid = a.cut_top(7.0 * cell);
+    let days = grid.cut_left(DAY_LABELS);
+    let mut shown = 0u8;
+    for w in 0..WEEKS {
+        let d = first.add(w * 7);
+        let starts = (0..7).map(|i| d.add(i)).find(|x| x.d == 1).map(|x| x.m);
+        let m = if w == 0 { Some(d.m) } else { starts };
+        if let Some(m) = m.filter(|m| *m != shown) {
+            shown = m;
+            let name: String = barok_core::i18n::month(m).chars().take(3).collect();
+            ui.text(&name, rect(grid.x + w as f32 * cell, months.y, cell * 4.0, months.h), 11.0, 400, c.faint);
+        }
+    }
+    for r in 0..7usize {
+        // Rows run Monday to Sunday, or Sunday to Saturday; Monday, Wednesday and Friday are named.
+        let wd = if monday { r } else { (r + 6) % 7 };
+        if matches!(wd, 0 | 2 | 4) {
+            ui.text(weekday_short(wd), rect(days.x, grid.y + r as f32 * cell, days.w, cell - 3.0), 10.5, 400, c.faint);
+        }
+    }
     for d in &st.github {
         let n = d.0.days() - first.days();
         if n >= 0 && d.0 <= today {
-            ui.p.fill(rect(a.x + (n / 7) as f32 * cell, a.y + (n % 7) as f32 * cell, cell - 3.0, cell - 3.0), 3.4, level_color(&c, d.1));
+            let r = rect(grid.x + (n / 7) as f32 * cell, grid.y + (n % 7) as f32 * cell, cell - 3.0, cell - 3.0);
+            ui.p.fill(r, 3.4, level_color(&c, d.1));
+            let what = format!("{}: {}", capital(&barok_core::i18n::long_date(d.0)), plural(d.2 as u64, "contribution", "contributions"));
+            let day = d.0.key();
+            let s = ui.spot(r, &what, 3.4, Act::Url(format!("https://github.com/{user}?tab=overview&from={day}&to={day}")));
+            s.tip = Some(what.clone());
+            s.glow = None;
         }
     }
-    let area = rect(a.x, a.y, a.w, 7.0 * cell);
-    ui.spot(area, tr("Open profile"), 6.0, Act::Url(format!("https://github.com/{user}"))).glow = None;
+    a.cut_top(14.0);
+
+    // What was committed here lately, newest first.
+    let head = a.cut_top(24.0);
+    ui.text(tr("Recent commits"), head, 13.0, 600, c.dim);
+    if st.commits.is_empty() {
+        ui.text(tr("No commits in the last two weeks"), a.cut_top(36.0), 12.5, 400, c.faint);
+    }
+    for commit in st.commits.iter().take(COMMIT_ROWS) {
+        let row = a.cut_top(COMMIT_ROW);
+        let mut q = row.inset(2.0, 3.0);
+        let when = super::home::ago(st, commit.at);
+        let w = ui.p.measure(&when, 11.5, 400) + 6.0;
+        ui.right(&when, rect(q.right() - w, q.y, w, 16.0), 11.5, 400, c.faint);
+        ui.text(&commit.repo, rect(q.x, q.y, q.w - w - 8.0, 16.0), 11.5, 600, c.accent);
+        q.cut_top(16.0);
+        ui.text(&commit.subject, rect(q.x, q.y, q.w, 18.0), 13.0, 400, c.text);
+        let s = ui.spot(row, &commit.subject, 8.0, Act::Url(format!("https://github.com/{user}/{}", commit.repo)));
+        s.detail = format!("{}, {}", commit.repo, when);
+    }
+    if private_hint(st) {
+        a.cut_top(6.0);
+        ui.para(tr("Commits to private repositories count on GitHub only if your profile shows private contributions"), rect(a.x, a.y, a.w, 36.0), 11.5, c.faint);
+    }
 }
 fn streak(st: &State, today: Date) -> u64 {
     let n = |d: Date| st.github.iter().find(|x| x.0 == d).map_or(0, |x| x.2);

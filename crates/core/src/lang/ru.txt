@@ -564,3 +564,7 @@ Battery at {} = Заряд батареи {}
 Plug in the charger soon = Скоро подключите зарядку
 Log = Журнал
 What BarOK did and what went wrong, kept on this computer = Что делал BarOK и что пошло не так, хранится на этом компьютере
+Recent commits = Недавние коммиты
+No commits in the last two weeks = За последние две недели коммитов нет
+Commits to private repositories count on GitHub only if your profile shows private contributions = Коммиты в приватные репозитории учитываются на GitHub, только если профиль показывает приватный вклад
+contribution|contributions = вклад|вклада|вкладов

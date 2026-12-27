@@ -566,3 +566,7 @@ Battery at {} = 배터리 {}
 Plug in the charger soon = 곧 충전기를 연결하세요
 Log = 로그
 What BarOK did and what went wrong, kept on this computer = BarOK가 한 일과 잘못된 점, 이 컴퓨터에 보관됩니다
+Recent commits = 최근 커밋
+No commits in the last two weeks = 지난 2주 동안 커밋이 없습니다
+Commits to private repositories count on GitHub only if your profile shows private contributions = 비공개 저장소 커밋은 프로필에 비공개 기여를 표시할 때만 GitHub에 집계됩니다
+contribution|contributions = 기여 {}개

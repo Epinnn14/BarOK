@@ -122,6 +122,27 @@ pub fn contributions(html: &str) -> Vec<(Date, u8, u32)> {
     out
 }
 
+/// A commit in a repository on this computer.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Commit {
+    /// The folder's name.
+    pub repo: String,
+    /// Seconds since 1970, UTC.
+    pub at: i64,
+    pub subject: String,
+}
+
+/// What `git log --format=%ct%x1f%s` printed for one repository.
+pub fn git_log(repo: &str, text: &str) -> Vec<Commit> {
+    text.lines()
+        .filter_map(|l| {
+            let (at, subject) = l.split_once('\u{1f}')?;
+            Some(Commit { repo: repo.to_string(), at: at.trim().parse().ok()?, subject: subject.trim().to_string() })
+        })
+        .filter(|c| !c.subject.is_empty())
+        .collect()
+}
+
 /// `"key" "value"` pairs anywhere in a Valve KeyValues file.
 pub fn vdf<'a>(text: &'a str, key: &str) -> Vec<&'a str> {
     text.lines()
@@ -138,6 +159,17 @@ pub fn vdf<'a>(text: &'a str, key: &str) -> Vec<&'a str> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn commits_from_git_log() {
+        let v = git_log("BarOK", "1798390000\u{1f}Keep a log of its own\n\nbad line\n1798380000\u{1f}  Up next looks like Aeri's own list \n1798370000\u{1f}\n");
+        assert_eq!(
+            v,
+            vec![
+                Commit { repo: "BarOK".into(), at: 1798390000, subject: "Keep a log of its own".into() },
+                Commit { repo: "BarOK".into(), at: 1798380000, subject: "Up next looks like Aeri's own list".into() },
+            ]
+        );
+    }
     use super::*;
     #[test]
     fn picks_a_london() {

@@ -565,3 +565,7 @@ Battery at {} = Akku bei {}
 Plug in the charger soon = Schließe bald das Ladegerät an
 Log = Protokoll
 What BarOK did and what went wrong, kept on this computer = Was BarOK getan hat und was schiefging, auf diesem Computer gespeichert
+Recent commits = Letzte Commits
+No commits in the last two weeks = Keine Commits in den letzten zwei Wochen
+Commits to private repositories count on GitHub only if your profile shows private contributions = Commits in privaten Repositorys zählen auf GitHub nur, wenn dein Profil private Beiträge zeigt
+contribution|contributions = Beitrag|Beiträge

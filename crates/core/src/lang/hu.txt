@@ -565,3 +565,7 @@ Battery at {} = Akkumulátor: {}
 Plug in the charger soon = Hamarosan csatlakoztasd a töltőt
 Log = Napló
 What BarOK did and what went wrong, kept on this computer = Mit csinált a BarOK, és mi nem sikerült, ezen a gépen tárolva
+Recent commits = Legutóbbi commitok
+No commits in the last two weeks = Az elmúlt két hétben nem volt commit
+Commits to private repositories count on GitHub only if your profile shows private contributions = A privát tárolók commitjai csak akkor számítanak a GitHubon, ha a profilod mutatja a privát hozzájárulásokat
+contribution|contributions = hozzájárulás

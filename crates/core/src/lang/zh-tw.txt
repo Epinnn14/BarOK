@@ -567,3 +567,7 @@ Battery at {} = 電池電量 {}
 Plug in the charger soon = 請盡快接上充電器
 Log = 記錄
 What BarOK did and what went wrong, kept on this computer = BarOK 做過的事和出錯的地方，保存在這台電腦上
+Recent commits = 最近的提交
+No commits in the last two weeks = 最近兩週沒有提交
+Commits to private repositories count on GitHub only if your profile shows private contributions = 只有在個人檔案顯示私人貢獻時，私人儲存庫的提交才會計入 GitHub
+contribution|contributions = {} 次貢獻

@@ -297,6 +297,8 @@ pub struct Alerts {
 
 /// The owner of this copy, whose GitHub activity the bar shows.
 pub const GITHUB: &str = "Epinnn14";
+/// Where the owner of this copy keeps the repositories.
+pub const REPOS: &str = r"C:\Belajar\Github Random";
 /// Roblox goes full screen without Windows calling it a game.
 pub const ROBLOX: &str = "RobloxPlayerBeta.exe";
 
@@ -313,6 +315,8 @@ pub struct Feeds {
     pub github: String,
     pub calendars: Vec<String>,
     pub clipboard: bool,
+    /// Folders whose git repositories the GitHub panel lists recent commits from; read on this computer only.
+    pub repos: Vec<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -418,7 +422,7 @@ impl Default for Games {
 }
 impl Default for Feeds {
     fn default() -> Self {
-        Self { github: GITHUB.into(), calendars: vec![], clipboard: true }
+        Self { github: GITHUB.into(), calendars: vec![], clipboard: true, repos: vec![REPOS.into()] }
     }
 }
 

@@ -565,3 +565,7 @@ Battery at {} = Baterie na {}
 Plug in the charger soon = Brzy připojte nabíječku
 Log = Protokol
 What BarOK did and what went wrong, kept on this computer = Co BarOK dělal a co se nepovedlo, uloženo v tomto počítači
+Recent commits = Nedávné commity
+No commits in the last two weeks = Za poslední dva týdny žádné commity
+Commits to private repositories count on GitHub only if your profile shows private contributions = Commity do soukromých repozitářů se na GitHubu počítají, jen když profil ukazuje soukromé příspěvky
+contribution|contributions = příspěvek|příspěvky|příspěvků

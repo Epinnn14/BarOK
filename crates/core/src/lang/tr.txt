@@ -567,3 +567,7 @@ Battery at {} = Pil {} seviyesinde
 Plug in the charger soon = Şarj cihazını yakında takın
 Log = Günlük
 What BarOK did and what went wrong, kept on this computer = BarOK'un yaptıkları ve ters gidenler, bu bilgisayarda saklanır
+Recent commits = Son commit'ler
+No commits in the last two weeks = Son iki haftada commit yok
+Commits to private repositories count on GitHub only if your profile shows private contributions = Özel depolara yapılan commit'ler, profiliniz özel katkıları gösteriyorsa GitHub'da sayılır
+contribution|contributions = katkı
