@@ -242,6 +242,12 @@ pub fn file(name: &str) -> PathBuf {
     util::data_dir().join(name)
 }
 
+/// The battery has just gone down past 20, 10 or 5 percent without a charger: worth a word in the pill.
+fn battery_low(before: Option<power::Battery>, after: Option<power::Battery>) -> bool {
+    let (Some(b), Some(a)) = (before, after) else { return false };
+    !a.plugged && [5u8, 10, 20].iter().any(|l| b.percent > *l && a.percent <= *l)
+}
+
 fn power_source_changed(before: Option<power::Battery>, after: Option<power::Battery>) -> bool {
     before.map(|b| (b.plugged, b.saver)) != after.map(|b| (b.plugged, b.saver))
 }
@@ -1180,7 +1186,7 @@ impl App {
             }),
             Msg::Picked(p) => self.picked(p),
             Msg::Queue(v) => {
-                st.queue = v.map_or(Queue::Off, Queue::Songs);
+                st.queue = v.map_or(Queue::Off, Queue::Live);
                 self.dirty |= topic::QUEUE;
             }
         }
@@ -1592,6 +1598,9 @@ impl App {
         if b != before {
             self.st.battery = b;
             self.dirty |= topic::POWER;
+        }
+        if let Some(now) = b.filter(|_| battery_low(before, b)) {
+            self.say(&tr("Battery at {}").replace("{}", &barok_core::i18n::percent(now.percent)), tr("Plug in the charger soon"));
         }
         power_source_changed(before, b)
     }
@@ -2310,6 +2319,17 @@ mod tests {
     }
     fn bat(percent: u8, charging: bool, plugged: bool, saver: bool, minutes: Option<u32>) -> power::Battery {
         power::Battery { percent, charging, plugged, saver, minutes }
+    }
+
+    #[test]
+    fn a_low_battery_is_told_once_per_step_down() {
+        let b = |p, plugged| Some(bat(p, false, plugged, false, None));
+        assert!(battery_low(b(21, false), b(20, false)));
+        assert!(battery_low(b(12, false), b(8, false)));
+        assert!(!battery_low(b(20, false), b(19, false)));
+        assert!(!battery_low(b(21, true), b(20, true)));
+        assert!(!battery_low(None, b(4, false)));
+        assert!(!battery_low(b(4, false), b(30, false)));
     }
 
     #[test]

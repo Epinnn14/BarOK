@@ -19,9 +19,71 @@ pub struct Upcoming {
     pub cover: Option<String>,
 }
 
-/// What comes after the song that plays, from one message of Aeri.
-pub fn up_next(json: &str) -> Option<Vec<Upcoming>> {
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Repeat {
+    #[default]
+    Off,
+    All,
+    One,
+}
+
+/// What Aeri says, apart from the position, which changes every second.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Live {
+    pub liked: bool,
+    pub shuffle: bool,
+    pub repeat: Repeat,
+    pub up_next: Vec<Upcoming>,
+}
+
+/// Something to ask of Aeri, besides playing a song of the queue.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Ask {
+    Like,
+    Shuffle,
+    Repeat,
+}
+impl Ask {
+    pub fn json(self) -> String {
+        let cmd = match self {
+            Ask::Like => "like",
+            Ask::Shuffle => "shuffle",
+            Ask::Repeat => "repeat",
+        };
+        json!({ "cmd": cmd }).to_string()
+    }
+}
+impl Live {
+    /// What Aeri will answer to `ask`, so that the button changes at once.
+    pub fn expect(&mut self, ask: Ask) {
+        match ask {
+            Ask::Like => self.liked ^= true,
+            Ask::Shuffle => self.shuffle ^= true,
+            Ask::Repeat => {
+                self.repeat = match self.repeat {
+                    Repeat::Off => Repeat::All,
+                    Repeat::All => Repeat::One,
+                    Repeat::One => Repeat::Off,
+                }
+            }
+        }
+    }
+}
+
+/// One message of Aeri: whether the song is liked, how the queue goes on, and what comes next.
+pub fn read(json: &str) -> Option<Live> {
     let v: Value = serde_json::from_str(json).ok()?;
+    let flag = |k: &str| v.get(k).and_then(|b| b.as_bool()).unwrap_or(false);
+    let repeat = match v.get("repeat").and_then(|r| r.as_str()) {
+        Some("all") => Repeat::All,
+        Some("one") => Repeat::One,
+        _ => Repeat::Off,
+    };
+    Some(Live { liked: flag("liked"), shuffle: flag("shuffle"), repeat, up_next: up_next(&v)? })
+}
+
+/// What comes after the song that plays.
+fn up_next(v: &Value) -> Option<Vec<Upcoming>> {
     let rows = v.get("up_next")?.as_array()?;
     Some(
         rows.iter()
@@ -67,13 +129,20 @@ mod tests {
             "up_next":[{"index":4,"id":"b","title":"pick up the phone","artist":"Henry Moodie","cover_url":null,"duration":185},
                        {"index":5,"id":"c","title":"Breathe","artist":"","duration":null},
                        {"index":"bad","id":"d","title":"skipped"}]}"#;
-        let v = up_next(msg).unwrap();
+        let live = read(msg).unwrap();
+        assert_eq!((live.liked, live.shuffle, live.repeat), (false, false, Repeat::Off));
+        let v = live.up_next;
         assert_eq!(v.len(), 2);
         assert_eq!(v[0], Upcoming { index: 4, id: "b".into(), title: "pick up the phone".into(), artist: "Henry Moodie".into(), duration: Some(185), cover: None });
         assert_eq!((v[1].index, v[1].duration), (5, None));
-        assert_eq!(up_next(r#"{"up_next":[]}"#), Some(vec![]));
-        assert_eq!(up_next(r#"{"title":"x"}"#), None);
-        assert_eq!(up_next("not json"), None);
+        let mut l = read(r#"{"liked":true,"shuffle":true,"repeat":"one","up_next":[]}"#).unwrap();
+        assert_eq!((l.liked, l.shuffle, l.repeat, l.up_next.len()), (true, true, Repeat::One, 0));
+        l.expect(Ask::Repeat);
+        l.expect(Ask::Like);
+        assert_eq!((l.liked, l.repeat), (false, Repeat::Off));
+        assert_eq!(read(r#"{"title":"x"}"#), None);
+        assert_eq!(read("not json"), None);
+        assert_eq!(Ask::Shuffle.json(), r#"{"cmd":"shuffle"}"#);
     }
 
     #[test]
@@ -84,7 +153,7 @@ mod tests {
         for bad in ["http://i.ytimg.com/x", "https://ytimg.com.evil.test/x", "https://evil.test/ytimg.com", "https://user@i.ytimg.com/x", "https://i.ytimg.com:444/x", "file:///C:/x"] {
             assert!(!cover_allowed(bad), "{bad}");
         }
-        let v = up_next(r#"{"up_next":[{"index":1,"id":"a","cover_url":"https://evil.test/a.jpg"},{"index":2,"id":"b","cover_url":"https://i.ytimg.com/b.jpg"}]}"#).unwrap();
+        let v = read(r#"{"up_next":[{"index":1,"id":"a","cover_url":"https://evil.test/a.jpg"},{"index":2,"id":"b","cover_url":"https://i.ytimg.com/b.jpg"}]}"#).unwrap().up_next;
         assert_eq!((v[0].cover.as_deref(), v[1].cover.as_deref()), (None, Some("https://i.ytimg.com/b.jpg")));
     }
 

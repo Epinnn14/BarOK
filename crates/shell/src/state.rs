@@ -162,6 +162,8 @@ pub enum Act {
     Jump(usize, String),
     /// Take it out of the queue, on the same terms.
     Unqueue(usize, String),
+    /// Like the song, or change how the queue goes on.
+    Aeri(barok_core::aeri::Ask),
     Admin(String),
     NewWindow(String),
     Pin(String),
@@ -357,7 +359,7 @@ pub enum Queue {
     Asking,
     /// Not running, or not letting other programs listen.
     Off,
-    Songs(Vec<barok_core::aeri::Upcoming>),
+    Live(barok_core::aeri::Live),
 }
 
 pub struct State {

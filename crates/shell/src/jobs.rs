@@ -70,7 +70,7 @@ pub enum Msg {
     /// Colour under the pointer while picking; `true` when it was clicked.
     Picked(Option<(Color, i32, i32, bool)>),
     /// What Aeri plays next; `None` when it cannot be reached.
-    Queue(Option<Vec<barok_core::aeri::Upcoming>>),
+    Queue(Option<barok_core::aeri::Live>),
 }
 
 /// A way back to the interface's thread, which it wakes up.
@@ -383,7 +383,7 @@ pub fn aeri(link: &Link) -> Watch {
                 // It speaks every second while a song plays; only a different queue is worth passing on.
                 let mut last = None;
                 while let Ok(Some(text)) = ws.receive() {
-                    if let Some(v) = barok_core::aeri::up_next(&text).filter(|v| last.as_ref() != Some(v)) {
+                    if let Some(v) = barok_core::aeri::read(&text).filter(|v| last.as_ref() != Some(v)) {
                         link.send(Msg::Queue(Some(v.clone())));
                         last = Some(v);
                     }

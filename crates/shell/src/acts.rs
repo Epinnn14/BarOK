@@ -67,6 +67,14 @@ impl App {
             Act::Launch(id) => self.launch(id, false),
             Act::Jump(index, id) => jobs::aeri_say(barok_core::aeri::jump(index, &id)),
             Act::Unqueue(index, id) => jobs::aeri_say(barok_core::aeri::remove(index, &id)),
+            Act::Aeri(ask) => {
+                // The button changes at once; Aeri's next message says how it really is.
+                if let Queue::Live(l) = &mut self.st.queue {
+                    l.expect(ask);
+                    self.dirty |= topic::QUEUE;
+                }
+                jobs::aeri_say(ask.json());
+            }
             Act::Admin(id) => self.launch(id, true),
             Act::NewWindow(id) => self.launch(id, false),
             Act::Pin(id) => {

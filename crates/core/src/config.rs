@@ -295,6 +295,11 @@ pub struct Alerts {
     pub muted: Vec<String>,
 }
 
+/// The owner of this copy, whose GitHub activity the bar shows.
+pub const GITHUB: &str = "Epinnn14";
+/// Roblox goes full screen without Windows calling it a game.
+pub const ROBLOX: &str = "RobloxPlayerBeta.exe";
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Games {
@@ -367,7 +372,7 @@ impl Default for Bar {
         use Island::*;
         Self {
             edge: Edge::Bottom,
-            order: vec![Quick, Status, Music, Pill, Apps, Power],
+            order: vec![Quick, Status, Github, Music, Pill, Apps, Power],
             all_screens: true,
             apps_on: AppsOn::Everywhere,
             floating_panels: false,
@@ -408,12 +413,12 @@ impl Default for Alerts {
 }
 impl Default for Games {
     fn default() -> Self {
-        Self { step_aside: true, exes: vec![] }
+        Self { step_aside: true, exes: vec![ROBLOX.into()] }
     }
 }
 impl Default for Feeds {
     fn default() -> Self {
-        Self { github: String::new(), calendars: vec![], clipboard: true }
+        Self { github: GITHUB.into(), calendars: vec![], clipboard: true }
     }
 }
 
@@ -433,7 +438,7 @@ impl Ai {
 }
 impl Config {
     /// The newest of BarOK's starting points. A file given an older one is moved on once, then left as the user sets it.
-    pub const SETUP: u32 = 2;
+    pub const SETUP: u32 = 3;
     /// One bad value must not throw away the whole file, so each section is read on its own.
     pub fn parse(text: &str) -> Config {
         let Ok(t) = text.parse::<toml::Table>() else { return Config::default() };
@@ -475,6 +480,19 @@ impl Config {
         if setup < 2 {
             c.bar.order.retain(|i| !matches!(i, Island::Cpu | Island::Memory));
             c.bar.hide = Hide::Always;
+        }
+        // The third: the GitHub island of the owner of this copy, and Roblox among the games the bar steps aside for.
+        if setup < 3 {
+            if !c.bar.order.contains(&Island::Github) {
+                let at = c.bar.order.iter().position(|i| *i == Island::Status).map_or(0, |i| i + 1);
+                c.bar.order.insert(at, Island::Github);
+            }
+            if c.feeds.github.trim().is_empty() {
+                c.feeds.github = GITHUB.into();
+            }
+            if !c.games.exes.iter().any(|e| e.eq_ignore_ascii_case(ROBLOX)) {
+                c.games.exes.push(ROBLOX.into());
+            }
         }
         c.general.setup = Config::SETUP;
         c.repair();
@@ -525,9 +543,9 @@ mod tests {
         let old = "[bar]\norder = [\"disk\", \"memory\", \"cpu\", \"status\", \"pill\", \"apps\", \"ai\"]\n";
         assert_eq!(Config::parse(old).bar.order, Bar::default().order);
         let mine = Config::parse("[bar]\norder = [\"disk\", \"status\", \"pill\", \"apps\"]\n");
-        assert_eq!(mine.bar.order, [Island::Disk, Island::Status, Island::Pill, Island::Apps]);
+        assert_eq!(mine.bar.order, [Island::Disk, Island::Status, Island::Github, Island::Pill, Island::Apps]);
         // Saved by this version, so the old order was chosen.
-        let kept = Config::parse(&format!("[music]\nplayer = \"Aeri\"\n[general]\nsetup = 2\n{old}"));
+        let kept = Config::parse(&format!("[music]\nplayer = \"Aeri\"\n[general]\nsetup = 3\n{old}"));
         assert_eq!(kept.bar.order, Island::OLD_DEFAULT);
         let c = Config::parse(&toml::to_string_pretty(&Config::default()).unwrap());
         assert_eq!(c.music.player, "Aeri");
@@ -540,7 +558,8 @@ mod tests {
         let before = "[music]\nplayer = \"Aeri\"\n[bar]\nhide = \"never\"\norder = [\"quick\", \"cpu\", \"status\", \"music\", \"pill\", \"apps\", \"power\"]\n";
         let c = Config::parse(before);
         assert_eq!(c.bar.order, Bar::default().order);
-        assert_eq!((c.bar.hide, c.general.setup), (Hide::Always, 2));
+        assert_eq!((c.bar.hide, c.general.setup), (Hide::Always, Config::SETUP));
+        assert_eq!((c.feeds.github.as_str(), c.games.exes.as_slice()), (GITHUB, [ROBLOX.to_string()].as_slice()));
         // Chosen again afterwards, they stay.
         let mut again = c.clone();
         again.bar.hide = Hide::Never;

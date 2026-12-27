@@ -217,10 +217,27 @@ fn up_next(ui: &mut Ui, r: Rect) {
     let mut a = r.inset(12.0, 6.0);
     let mut head = a.cut_top(NEXT_HEAD);
     head.cut_left(4.0);
-    if let Queue::Songs(v) = &st.queue {
-        let n = barok_core::i18n::plural(v.len() as u64, "song", "songs");
-        let w = ui.p.measure(&n, 12.0, 400) + 4.0;
-        ui.right(&n, head.cut_right(w + 4.0), 12.0, 400, c.faint);
+    if let Queue::Live(l) = &st.queue {
+        use barok_core::aeri::{Ask, Repeat};
+        let tint = music_color(st);
+        let keys = [
+            (Ask::Like, if l.liked { g::HEART_FILL } else { g::HEART }, l.liked, tr("Like")),
+            (Ask::Repeat, if l.repeat == Repeat::One { g::REPEAT_ONE } else { g::REPEAT }, l.repeat != Repeat::Off, tr("Repeat")),
+            (Ask::Shuffle, g::SHUFFLE, l.shuffle, tr("Shuffle")),
+        ];
+        for (ask, glyph, on, label) in keys {
+            let k = head.cut_right(34.0).center(30.0, 30.0);
+            if on {
+                ui.p.fill(k, 15.0, tint.alpha(0.18));
+            }
+            ui.p.icon(glyph, k, 15.0, if on { tint.mix(c.text, 0.25) } else { c.dim });
+            let s = ui.spot(k, label, 15.0, Act::Aeri(ask));
+            s.value = if on { 1.0 } else { 0.0 };
+        }
+        head.cut_right(6.0);
+        let title_w = ui.p.measure(tr("Up next"), 16.0, 700) + 10.0;
+        let n = barok_core::i18n::plural(l.up_next.len() as u64, "song", "songs");
+        ui.text(&n, rect(head.x + title_w, head.y + 2.0, (head.w - title_w).max(0.0), head.h), 12.0, 400, c.faint);
     }
     ui.text(tr("Up next"), head, 16.0, 700, c.text);
     let songs = match &st.queue {
@@ -234,7 +251,7 @@ fn up_next(ui: &mut Ui, r: Rect) {
             ui.para(&say, rect(a.x + 12.0, a.y + 48.0, w, h + 2.0), 12.5, c.dim);
             return;
         }
-        Queue::Songs(v) => v,
+        Queue::Live(l) => &l.up_next,
     };
     if songs.is_empty() {
         ui.center(tr("Nothing comes after this song"), a.center(a.w, 24.0), 12.5, 400, c.dim);
@@ -247,9 +264,11 @@ fn up_next(ui: &mut Ui, r: Rect) {
 /// One song to come: its cover, title, artist and length, and a key to take it out.
 fn upcoming(ui: &mut Ui, row: Rect, song: &barok_core::aeri::Upcoming) {
     let (st, c) = (ui.st, ui.c);
-    let artist = if song.artist.is_empty() { tr("Unknown artist") } else { song.artist.as_str() };
-    let s = ui.spot(row.inset(0.0, 3.0), &song.title, 10.0, Act::Jump(song.index, song.id.clone()));
-    s.detail = artist.to_string();
+    let (artist, title) = barok_core::songs::tidy(&song.artist, &song.title);
+    let title = if title.is_empty() { song.title.clone() } else { title };
+    let artist = if artist.is_empty() { tr("Unknown artist").to_string() } else { artist };
+    let s = ui.spot(row.inset(0.0, 3.0), &title, 10.0, Act::Jump(song.index, song.id.clone()));
+    s.detail = artist.clone();
     let mut q = row.inset(4.0, 6.0);
     let cover = q.cut_left(q.h).center(40.0, 40.0);
     match song.cover.as_ref().and_then(|u| st.icon(&format!("{}{u}", crate::icons::COVER))) {
@@ -267,8 +286,8 @@ fn upcoming(ui: &mut Ui, row: Rect, song: &barok_core::aeri::Upcoming) {
         ui.right(&countdown(d as i64), q.cut_right(42.0), 13.0, 600, c.dim);
     }
     q.cut_right(10.0);
-    ui.text(&song.title, rect(q.x, q.y + 1.0, q.w, 21.0), 14.0, 700, c.text);
-    ui.text(artist, rect(q.x, q.y + 21.0, q.w, 18.0), 12.5, 600, c.dim);
+    ui.text(&title, rect(q.x, q.y + 1.0, q.w, 21.0), 14.0, 700, c.text);
+    ui.text(&artist, rect(q.x, q.y + 21.0, q.w, 18.0), 12.5, 600, c.dim);
 }
 
 fn big(ui: &mut Ui, a: &mut Rect, v: f32, what: &str) {
@@ -629,8 +648,8 @@ pub fn body(ui: &mut Ui, w: &What) {
     let st = ui.st;
     let mut a = ui.p.area();
     if *w == What::Widget(Island::Music) {
-        if let Queue::Songs(v) = &st.queue {
-            for song in v {
+        if let Queue::Live(l) = &st.queue {
+            for song in &l.up_next {
                 upcoming(ui, a.cut_top(NEXT_ROW), song);
             }
         }

@@ -219,7 +219,10 @@ almost all of the code are theirs; the history of their work is kept in this rep
 - looking for new versions is off at first, and new versions come only from this repository;
 - an island for music, whose panel shows the songs that come next in [Aeri](https://github.com/grapedjuice/aeri), plays one
   of them with a click, and opens the player;
-- Wi-Fi, sound and battery on an island of their own, and the clock island with only the date and the time;
+- Wi-Fi, sound and battery on an island of their own, with the time the battery has left and a warning when it runs low, and
+  the clock island with only the date and the time;
+- like, repeat and shuffle for Aeri in the music panel, and song titles without "(Official Video)";
+- the GitHub island of its owner, and Roblox among the games the bar steps aside for;
 - a power button at the end of the bar, and a bar without usage gauges out of the box, which hides until the pointer reaches
   the bottom of the screen or the Windows key is pressed;
 - `--install` always starts it with Windows;

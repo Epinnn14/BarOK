@@ -18,10 +18,14 @@ name changed.
 - Wi-Fi, sound and battery have an island of their own on the left, which opens the quick settings. The clock island then shows only
   the date and the time.
 - A power button at the end of the bar: lock, sleep, sign out, restart or shut down.
+- Above the songs to come: like the song, repeat and shuffle, as in Aeri.
+- Song titles from video sites lose "(Official Video)" and the like, and "Artist - Song" puts the artist where it belongs.
+- The battery says how long it will last while it is not charging, and the pill warns at 20, 10 and 5 percent.
+- The GitHub island of Epinnn14 sits next to the clock, and the bar steps aside for Roblox in full screen.
 
 ### Changed
 
-- Out of the box the bar is: quick settings, clock, music, pill, apps and power. Processor, memory, disks and AI limits are still
+- Out of the box the bar is: quick settings, clock, GitHub, music, pill, apps and power. Processor, memory, disks and AI limits are still
   under Settings → Bar → Islands. A bar that was never rearranged moves to the new order by itself.
 - The bar hides until the pointer touches the bottom of the screen or the Windows key opens Start, so windows get the whole screen.
   Settings that came from 0.6.0 are moved to this once; choose otherwise under Settings → Bar and it stays.

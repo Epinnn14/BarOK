@@ -102,7 +102,16 @@ fn detail(st: &State, i: Island) -> String {
             what + &all.join(", ")
         }
         Island::ScreenTime => span(st.screen.total(Date::of(st.now))),
-        Island::Quick => format!("{}, {}", if st.net.name.is_empty() { tr("Not connected") } else { &st.net.name }, percent(st.sound.volume)),
+        Island::Quick => {
+            let mut s = format!("{}, {}", if st.net.name.is_empty() { tr("Not connected") } else { &st.net.name }, percent(st.sound.volume));
+            if let Some(b) = &st.battery {
+                s += &format!(", {}", barok_core::i18n::percent(b.percent));
+                if let Some(m) = b.minutes.filter(|_| !b.plugged) {
+                    s += &format!(" ({})", tr("{} left").replace("{}", &barok_core::i18n::span(m as i64 * 60)));
+                }
+            }
+            s
+        }
         Island::Music => st.track.as_ref().map_or(tr("Nothing is playing").to_string(), |t| if t.artist.is_empty() { t.title.clone() } else { format!("{} – {}", t.title, t.artist) }),
         _ => String::new(),
     }
@@ -284,6 +293,11 @@ fn status_icons(f: &mut Flow, st: &State) {
         f.icon(battery_glyph(b), 17.0, if b.percent <= 10 && !b.plugged { c.bad } else { c.text });
         f.gap(3.0);
         f.sized(&barok_core::i18n::percent(b.percent), "88%", 12.5, 400, c.dim);
+        // How long it lasts, while it is on its own.
+        if let Some(m) = b.minutes.filter(|_| !b.plugged) {
+            f.gap(6.0);
+            f.text(&barok_core::i18n::span(m as i64 * 60), 12.5, 400, c.faint);
+        }
     }
 }
 
@@ -311,7 +325,14 @@ fn music(f: &mut Flow, st: &State) {
         }
     });
     f.gap(9.0);
-    let title = if t.title.is_empty() { tr("Music") } else { t.title.as_str() };
+    let tidy = barok_core::songs::tidy(&t.artist, &t.title).1;
+    let title = if !tidy.is_empty() {
+        tidy.as_str()
+    } else if t.title.is_empty() {
+        tr("Music")
+    } else {
+        t.title.as_str()
+    };
     let w = (f.sh.measure(title, 13.0, 600, None).0.ceil() + 1.0).min(MUSIC_TITLE);
     f.add(w, |ui, r| ui.text(title, r, 13.0, 600, c.text));
     f.gap(8.0);
