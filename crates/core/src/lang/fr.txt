@@ -563,3 +563,5 @@ Repeat = Répéter
 Shuffle = Lecture aléatoire
 Battery at {} = Batterie à {}
 Plug in the charger soon = Branchez bientôt le chargeur
+Log = Journal
+What BarOK did and what went wrong, kept on this computer = Ce que BarOK a fait et ce qui a échoué, conservé sur cet ordinateur

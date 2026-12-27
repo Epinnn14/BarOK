@@ -562,3 +562,5 @@ Repeat = Повтор
 Shuffle = Перемешать
 Battery at {} = Заряд батареи {}
 Plug in the charger soon = Скоро подключите зарядку
+Log = Журнал
+What BarOK did and what went wrong, kept on this computer = Что делал BarOK и что пошло не так, хранится на этом компьютере

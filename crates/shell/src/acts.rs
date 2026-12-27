@@ -269,6 +269,7 @@ impl App {
             }
 
             Act::Session(s) => {
+                barok_platform::log!("{s:?} asked for");
                 self.close(false);
                 self.save();
                 match s {

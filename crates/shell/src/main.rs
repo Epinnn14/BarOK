@@ -66,15 +66,25 @@ fn main() {
         "--guard" => guard::detach(arg(1).parse().unwrap_or(0)),
         "--watch" => guard::watch(arg(1).parse().unwrap_or(0)),
         "--handover" => update::hand_over(arg(1).parse().unwrap_or(0), arg(2), &args[3.min(args.len())..]),
-        "--restore" => taskbar::restore(),
+        "--restore" => {
+            barok_platform::log!("--restore: the Windows taskbar is given back");
+            taskbar::restore()
+        }
         "--quit" => {
             // Come back only when it is gone, so that whatever follows can start a new one.
             if let Some(pid) = win::call(win::Call::Quit) {
+                barok_platform::log!("--quit: the running copy is asked to end");
                 guard::ended(pid, Duration::from_secs(10));
             }
         }
-        "--install" => end(install::install()),
-        "--uninstall" => end(install::uninstall()),
+        "--install" => {
+            barok_platform::log!("--install {}", env!("CARGO_PKG_VERSION"));
+            end(install::install())
+        }
+        "--uninstall" => {
+            barok_platform::log!("--uninstall");
+            end(install::uninstall())
+        }
         "--claude-statusline" => install::claude_line(),
         "--version" => println!("{} {}", barok_core::APP, env!("CARGO_PKG_VERSION")),
         "--help" | "-h" | "/?" => println!("{HELP}"),
@@ -98,6 +108,7 @@ fn run(trial: bool) {
     let var = |k: &str| std::env::var(k).ok();
     let screens = var("BAROK_SCREEN").map_or(0, |s| s.split(',').filter_map(|n| n.trim().parse::<u32>().ok()).filter(|n| *n < 32).fold(0, |bits, n| bits | 1 << n));
     let how = app::Run { trial, hands_off: var("BAROK_TEST").is_some(), screens };
+    barok_platform::log!("BarOK {} started{}", env!("CARGO_PKG_VERSION"), if trial { " beside the Windows taskbar (--try)" } else { "" });
     if !trial {
         // A copy that did not end properly may have left the taskbar hidden.
         taskbar::give_back(PATIENCE);
@@ -107,11 +118,13 @@ fn run(trial: bool) {
     std::panic::set_hook(Box::new(move |p| {
         let text = format!("{} {}\n{p}\n{}\n", barok_core::APP, env!("CARGO_PKG_VERSION"), std::backtrace::Backtrace::force_capture());
         let _ = std::fs::write(util::data_dir().join("crash.txt"), text);
+        barok_platform::log!("crashed: {p} (details in crash.txt)");
         before(p);
     }));
     match std::panic::catch_unwind(|| app::start(how)) {
-        Ok(Ok(())) => {}
+        Ok(Ok(())) => barok_platform::log!("ended"),
         Ok(Err(e)) => {
+            barok_platform::log!("stopped: {}", e.message());
             taskbar::give_back(PATIENCE);
             install::failed(&e);
             std::process::exit(1);

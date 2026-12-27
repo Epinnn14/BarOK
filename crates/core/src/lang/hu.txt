@@ -563,3 +563,5 @@ Repeat = Ismétlés
 Shuffle = Keverés
 Battery at {} = Akkumulátor: {}
 Plug in the charger soon = Hamarosan csatlakoztasd a töltőt
+Log = Napló
+What BarOK did and what went wrong, kept on this computer = Mit csinált a BarOK, és mi nem sikerült, ezen a gépen tárolva

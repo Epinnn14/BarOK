@@ -564,3 +564,5 @@ Repeat = 반복
 Shuffle = 셔플
 Battery at {} = 배터리 {}
 Plug in the charger soon = 곧 충전기를 연결하세요
+Log = 로그
+What BarOK did and what went wrong, kept on this computer = BarOK가 한 일과 잘못된 점, 이 컴퓨터에 보관됩니다

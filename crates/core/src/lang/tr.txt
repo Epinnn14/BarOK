@@ -565,3 +565,5 @@ Repeat = Tekrarla
 Shuffle = Karıştır
 Battery at {} = Pil {} seviyesinde
 Plug in the charger soon = Şarj cihazını yakında takın
+Log = Günlük
+What BarOK did and what went wrong, kept on this computer = BarOK'un yaptıkları ve ters gidenler, bu bilgisayarda saklanır

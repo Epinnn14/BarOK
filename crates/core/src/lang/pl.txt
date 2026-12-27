@@ -562,3 +562,5 @@ Repeat = Powtarzaj
 Shuffle = Losowo
 Battery at {} = Bateria: {}
 Plug in the charger soon = Wkrótce podłącz ładowarkę
+Log = Dziennik
+What BarOK did and what went wrong, kept on this computer = Co robił BarOK i co poszło nie tak, zapisane na tym komputerze

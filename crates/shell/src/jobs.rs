@@ -374,8 +374,15 @@ pub fn aeri(link: &Link) -> Watch {
     let (stop, socket) = (Arc::new(AtomicBool::new(false)), Arc::new(Mutex::new(None)));
     let (ended, held, link) = (stop.clone(), socket.clone(), link.clone());
     thread("aeri", move || {
+        // Told once each way, not every few seconds while Aeri is away.
+        let mut told = None;
         while !ended.load(SeqCst) {
-            if let Ok(ws) = os::socket::Socket::open(barok_core::aeri::PORT) {
+            let open = os::socket::Socket::open(barok_core::aeri::PORT);
+            if told != Some(open.is_ok()) {
+                os::log!("{}", if open.is_ok() { "Aeri: connected" } else { "Aeri: not reachable (is Stream Deck on in its settings?)" });
+                told = Some(open.is_ok());
+            }
+            if let Ok(ws) = open {
                 *held.lock().unwrap() = Some(ws.stopper());
                 if ended.load(SeqCst) {
                     ws.stopper().stop();

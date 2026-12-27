@@ -565,3 +565,5 @@ Repeat = リピート
 Shuffle = シャッフル
 Battery at {} = バッテリー残量 {}
 Plug in the charger soon = 早めに充電器を接続してください
+Log = ログ
+What BarOK did and what went wrong, kept on this computer = BarOK が行ったことと失敗したこと。このパソコンに保存されます

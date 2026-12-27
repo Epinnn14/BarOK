@@ -45,12 +45,17 @@ pub fn watch(pid: u32) {
     if !running() {
         taskbar::restore();
     }
+    let (exit, _) = code;
+    if exit != 0 {
+        barok_platform::log!("guard: BarOK ended with code {exit:#x}; the Windows taskbar is given back");
+    }
     let second = Duration::from_secs(1);
     std::thread::sleep(second * 2);
     taskbar::settle();
     // Come back after a crash, but not in circles, and not when somebody ended it on purpose.
     let (code, lived) = code;
     if (code == PANIC || code >= 0xC000_0000) && lived > 60 {
+        barok_platform::log!("guard: starting BarOK again after the crash");
         if let Ok(exe) = std::env::current_exe() {
             let _ = Command::new(exe).spawn();
         }

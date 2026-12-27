@@ -566,3 +566,5 @@ Repeat = Lặp lại
 Shuffle = Phát ngẫu nhiên
 Battery at {} = Pin còn {}
 Plug in the charger soon = Hãy cắm sạc sớm
+Log = Nhật ký
+What BarOK did and what went wrong, kept on this computer = Những gì BarOK đã làm và lỗi gặp phải, lưu trên máy này

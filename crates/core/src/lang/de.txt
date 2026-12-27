@@ -563,3 +563,5 @@ Repeat = Wiederholen
 Shuffle = Zufallswiedergabe
 Battery at {} = Akku bei {}
 Plug in the charger soon = Schließe bald das Ladegerät an
+Log = Protokoll
+What BarOK did and what went wrong, kept on this computer = Was BarOK getan hat und was schiefging, auf diesem Computer gespeichert

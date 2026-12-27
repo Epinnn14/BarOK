@@ -460,7 +460,11 @@ impl App {
             failed |= s.refresh(&self.st, self.motion, &self.shown, dirty).is_err();
         }
         // The graphics device can be taken away at any time: a driver update, a crash, sleep.
-        if failed && self.gfx.recover() {
+        let recovered = failed && self.gfx.recover();
+        if failed {
+            os::log!("drawing failed{}", if recovered { ": the graphics device was lost and is back" } else { "" });
+        }
+        if recovered {
             for s in &mut self.screens {
                 s.recover_thumbs();
             }
@@ -1148,12 +1152,14 @@ impl App {
                 }
             }
             Msg::Updated(Ok(())) => {
+                os::log!("update: the new version is in place; restarting");
                 st.update.stage = Stage::Ready;
                 self.dirty |= topic::UPDATE;
                 self.keep_timer();
                 self.quit();
             }
             Msg::Updated(Err(e)) => {
+                os::log!("update failed: {e}");
                 if self.panel() != Some(&What::Update) {
                     self.say(tr("That did not work"), &e);
                 }
@@ -1491,6 +1497,7 @@ impl App {
         let front_is_shell_overlay = self.game && !front_is_game && wins::shell_overlay(front);
         let game = step_aside_game(self.st.cfg.games.step_aside, self.game, !covered.is_empty(), front_is_game, front_is_shell_overlay);
         if game != self.game {
+            os::log!("{}", if game { "a game is in front: the bar steps aside" } else { "the game is gone: the bar is back" });
             self.game = game;
             if game {
                 self.close(false);
@@ -1600,6 +1607,7 @@ impl App {
             self.dirty |= topic::POWER;
         }
         if let Some(now) = b.filter(|_| battery_low(before, b)) {
+            os::log!("battery at {}%, not charging", now.percent);
             self.say(&tr("Battery at {}").replace("{}", &barok_core::i18n::percent(now.percent)), tr("Plug in the charger soon"));
         }
         power_source_changed(before, b)

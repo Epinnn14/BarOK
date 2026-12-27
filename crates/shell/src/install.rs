@@ -154,6 +154,7 @@ pub fn uninstall() -> Done {
 }
 
 pub fn failed(e: &Error) {
+    barok_platform::log!("failed: {}", e.message());
     if std::env::var_os("BAROK_TEST").is_some() {
         return eprintln!("{e}");
     }

@@ -66,6 +66,11 @@ impl Date {
     pub fn key(&self) -> String {
         format!("{:04}-{:02}-{:02}", self.y, self.m, self.d)
     }
+    /// `2026-12-28 09:05:07` for a moment in local seconds, as a log writes it.
+    pub fn stamp(secs: i64) -> String {
+        let t = secs.rem_euclid(DAY);
+        format!("{} {:02}:{:02}:{:02}", Self::of(secs).key(), t / 3600, t / 60 % 60, t % 60)
+    }
     pub fn parse(s: &str) -> Option<Self> {
         let mut p = s.splitn(3, '-');
         let d = Self { y: p.next()?.parse().ok()?, m: p.next()?.parse().ok()?, d: p.next()?.get(..2)?.parse().ok()? };
@@ -128,6 +133,11 @@ pub fn exact(secs: i64) -> String {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn stamps_for_the_log() {
+        assert_eq!(Date::stamp(Date::new(2026, 12, 28).at(9 * 60 + 5) + 7), "2026-12-28 09:05:07");
+        assert_eq!(Date::stamp(-1), "1969-12-31 23:59:59");
+    }
     use super::*;
     #[test]
     fn round_trips_and_weekdays() {

@@ -179,8 +179,10 @@ pub fn hand_over(pid: u32, version: &str, args: &[String]) {
         }
     });
     if ok {
+        barok_platform::log!("update: version {version} runs");
         return;
     }
+    barok_platform::log!("update: version {version} did not start; going back");
     // Its guard may still be busy with the taskbar, so the file can be renamed but not deleted.
     let _ = std::fs::remove_file(new(&exe));
     if std::fs::rename(&exe, new(&exe)).and_then(|_| std::fs::rename(&me, &exe)).is_ok() {

@@ -565,3 +565,5 @@ Repeat = 重複播放
 Shuffle = 隨機播放
 Battery at {} = 電池電量 {}
 Plug in the charger soon = 請盡快接上充電器
+Log = 記錄
+What BarOK did and what went wrong, kept on this computer = BarOK 做過的事和出錯的地方，保存在這台電腦上
