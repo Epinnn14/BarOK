@@ -122,8 +122,9 @@ target\release\barok.exe              the real thing
 target\release\barok.exe --install    copies it to your programs, with a shortcut, and starts it with Windows
 ```
 
-The first build takes a few minutes. Each push to GitHub also builds `barok.exe` under *Actions*, if you would rather download it from
-there.
+The first build takes a few minutes. If you would rather not build it, every release under
+[Releases](https://github.com/Epinnn14/BarOK/releases) has `barok.exe` for Windows 11 on x64, a zip with the licence beside it,
+and `SHA256SUMS.txt` to check both. Each push to GitHub also builds `barok.exe` under *Actions*.
 
 `--quit` ends it, and `--uninstall` (or *Installed apps* in Windows) removes it, with everything it added elsewhere. Settings, to-dos and the rest live in
 `%LOCALAPPDATA%\BarOK`; `config.toml` can be edited by hand. What BarOK did and what went wrong is in `barok.log` there

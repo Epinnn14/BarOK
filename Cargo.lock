@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "barok-compose"
-version = "0.6.1"
+version = "0.1.4"
 dependencies = [
  "barok-motion",
  "barok-shapes",
@@ -15,7 +15,7 @@ dependencies = [
 
 [[package]]
 name = "barok-core"
-version = "0.6.1"
+version = "0.1.4"
 dependencies = [
  "barok-shapes",
  "serde",
@@ -25,11 +25,11 @@ dependencies = [
 
 [[package]]
 name = "barok-motion"
-version = "0.6.1"
+version = "0.1.4"
 
 [[package]]
 name = "barok-platform"
-version = "0.6.1"
+version = "0.1.4"
 dependencies = [
  "barok-core",
  "windows",
@@ -39,14 +39,14 @@ dependencies = [
 
 [[package]]
 name = "barok-shapes"
-version = "0.6.1"
+version = "0.1.4"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "barok-shell"
-version = "0.6.1"
+version = "0.1.4"
 dependencies = [
  "barok-compose",
  "barok-core",

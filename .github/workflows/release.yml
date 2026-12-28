@@ -32,7 +32,14 @@ jobs:
       - run: cargo build --release --locked -p barok-shell
       - name: It says what it should
         run: test "$(target/release/barok.exe --version | tr -d '\r')" = "BarOK ${TAG#v}"
-      - run: mkdir out && cp target/release/barok.exe notes.md out && cd out && sha256sum -t barok.exe > SHA256SUMS.txt
+      # The program alone, which running copies update from, and a zip with the licence and the readme for a first download.
+      - name: Pack
+        run: |
+          zip="BarOK-${TAG#v}-windows-x64.zip"
+          mkdir out pack && cp target/release/barok.exe LICENSE README.md pack
+          (cd pack && 7z a -tzip "../out/$zip" barok.exe LICENSE README.md)
+          cp target/release/barok.exe notes.md out
+          cd out && sha256sum -t barok.exe "$zip" > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
           name: release
@@ -67,4 +74,4 @@ jobs:
         with:
           subject-path: out/barok.exe
       # Running copies look for a file of this name, and compare it with the sum GitHub keeps.
-      - run: gh release create "$TAG" out/barok.exe out/SHA256SUMS.txt --verify-tag --title "BarOK ${TAG#v}" --notes-file out/notes.md
+      - run: gh release create "$TAG" out/barok.exe out/BarOK-*-windows-x64.zip out/SHA256SUMS.txt --verify-tag --title "BarOK ${TAG#v}" --notes-file out/notes.md

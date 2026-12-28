@@ -3,10 +3,10 @@
 What is under a version here becomes the text of its release, and what the program shows before it updates. So it is written for
 those who use BarOK: what they will notice, in plain words.
 
-BarOK starts from Smooth 0.6.0. The entries below 0.6.0 and 0.6.0 itself are Smooth's, by the Smooth contributors, with the
-name changed.
+BarOK starts from Smooth 0.6.0 and counts its own versions from 0.1. The entries from 0.6.0 down are Smooth's, by the Smooth
+contributors, with the name changed.
 
-## 0.6.1
+## 0.1.4
 
 ### New
 
