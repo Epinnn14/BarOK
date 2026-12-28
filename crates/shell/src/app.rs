@@ -76,6 +76,8 @@ pub enum Tick {
     /// What an update has left behind can go.
     Clean,
     Save,
+    /// Sweep looks for junk on its own, a while after the laptop starts or wakes.
+    Sweep,
     Restyle,
     Display,
     Trim,
@@ -96,6 +98,8 @@ struct TrayMenu {
 const GIVE_BACK: u32 = 3;
 /// How long a login code is offered.
 const CODE: Duration = Duration::from_secs(45);
+/// How long after the laptop starts or wakes Sweep looks for junk, so that it does not slow either down.
+const SWEEP_AFTER: u64 = 45_000;
 /// How often to look for a new version, in milliseconds.
 const LOOK: u64 = 6 * 60 * 60_000;
 
@@ -363,6 +367,7 @@ impl App {
         for t in [Tick::Minute, Tick::Weather, Tick::Calendars, Tick::Github, Tick::Limits, Tick::Agents, Tick::Look] {
             a.at(t, now);
         }
+        a.later(Tick::Sweep, SWEEP_AFTER);
         a.arrived();
         if !a.st.cfg.general.welcomed && !run.hands_off {
             a.open(What::Welcome(0), None, None);
@@ -720,6 +725,9 @@ impl App {
             Tick::Clean if self.st.update.busy() => {}
             Tick::Clean => crate::update::clean(),
             Tick::Save => self.save(),
+            // Not while a game runs: reading the disk could make it stutter. It tries again later.
+            Tick::Sweep if self.game => self.later(Tick::Sweep, 10 * 60_000),
+            Tick::Sweep => self.sweep_scan(),
             Tick::Restyle => self.restyle(),
             Tick::Display => self.rebuild(),
             Tick::Trim => {
@@ -799,6 +807,7 @@ impl App {
                 for t in [Tick::Weather, Tick::Calendars, Tick::Github] {
                     self.later(t, 8000);
                 }
+                self.later(Tick::Sweep, SWEEP_AFTER);
                 let _ = self.to.net.send(net::Cmd::Refresh);
                 self.power();
                 self.refresh_power();

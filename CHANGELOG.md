@@ -16,6 +16,8 @@ contributors, with the name changed.
   npm, pip and Cargo caches, `node_modules`, Rust `target/` and more), found in your user folder. Choose what can go and it
   moves to the Recycle Bin after one more click, so it can be restored. Windows, programs and folders with keys are never
   touched, and only names and sizes are read.
+- Sweep looks for junk by itself 45 seconds after the laptop starts or wakes (later if a game is running), so the panel is
+  ready when it opens. Otherwise only *Look again* and a clean-up start it.
 - Settings → Sweep: the rings in the pill, a Sweep island for the bar, the folders to look in, and the Recycle Bin.
 
 ## 0.1.4
