@@ -711,6 +711,32 @@ impl State {
     }
 }
 
+/// What Sweep found, and what is chosen to go.
+#[derive(Default)]
+pub struct Swept {
+    pub scanning: bool,
+    pub groups: Vec<barok_core::sweep::Group>,
+    pub chosen: HashSet<barok_core::sweep::Kind>,
+    /// The kind whose folders are shown.
+    pub open: Option<barok_core::sweep::Kind>,
+    /// The Recycle Bin button asks once before it moves anything.
+    pub asking: bool,
+    pub cleaning: bool,
+    pub done: Option<os::sweep::Cleaned>,
+    /// When it last finished looking.
+    pub at: Option<Instant>,
+}
+impl Swept {
+    /// All junk that was found.
+    pub fn junk(&self) -> u64 {
+        self.groups.iter().map(|g| g.bytes).sum()
+    }
+    /// How many folders are chosen, and how big they are together.
+    pub fn picked(&self) -> (usize, u64) {
+        self.groups.iter().filter(|g| self.chosen.contains(&g.kind)).fold((0, 0), |(n, b), g| (n + g.folders.len(), b + g.bytes))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -762,31 +788,5 @@ mod tests {
         st.now = d.at(23 * 60 + 30);
         st.own = vec![own("Birthday", d.add(1).at(0))];
         assert_eq!(st.next_event(), None);
-    }
-}
-
-/// What Sweep found, and what is chosen to go.
-#[derive(Default)]
-pub struct Swept {
-    pub scanning: bool,
-    pub groups: Vec<barok_core::sweep::Group>,
-    pub chosen: HashSet<barok_core::sweep::Kind>,
-    /// The kind whose folders are shown.
-    pub open: Option<barok_core::sweep::Kind>,
-    /// The Recycle Bin button asks once before it moves anything.
-    pub asking: bool,
-    pub cleaning: bool,
-    pub done: Option<os::sweep::Cleaned>,
-    /// When it last finished looking.
-    pub at: Option<Instant>,
-}
-impl Swept {
-    /// All junk that was found.
-    pub fn junk(&self) -> u64 {
-        self.groups.iter().map(|g| g.bytes).sum()
-    }
-    /// How many folders are chosen, and how big they are together.
-    pub fn picked(&self) -> (usize, u64) {
-        self.groups.iter().filter(|g| self.chosen.contains(&g.kind)).fold((0, 0), |(n, b), g| (n + g.folders.len(), b + g.bytes))
     }
 }
