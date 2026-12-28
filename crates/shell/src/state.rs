@@ -84,11 +84,12 @@ pub enum Page {
     Keys,
     Ai,
     Feeds,
+    Sweep,
     Privacy,
     About,
 }
 impl Page {
-    pub const ALL: [Page; 11] = [Page::General, Page::Look, Page::Bar, Page::Home, Page::Search, Page::Alerts, Page::Keys, Page::Ai, Page::Feeds, Page::Privacy, Page::About];
+    pub const ALL: [Page; 12] = [Page::General, Page::Look, Page::Bar, Page::Home, Page::Search, Page::Alerts, Page::Keys, Page::Ai, Page::Feeds, Page::Sweep, Page::Privacy, Page::About];
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -111,6 +112,8 @@ pub enum Field {
     Calendar,
     /// A file or address with limits.
     Limits,
+    /// A folder Sweep looks for junk in.
+    SweepFolder,
     Name,
     Font,
     Filter,
@@ -227,6 +230,17 @@ pub enum Act {
     ScreenDay(i64),
     /// The GitHub panel shows repositories rather than commits.
     GithubRepos(bool),
+    /// Look for junk again.
+    SweepScan,
+    /// Choose a kind of junk, or leave it.
+    SweepChoose(barok_core::sweep::Kind),
+    /// Choose every kind, or none.
+    SweepEvery(bool),
+    /// Show the folders of a kind, or hide them.
+    SweepOpen(barok_core::sweep::Kind),
+    /// Ask first, then move what is chosen to the Recycle Bin.
+    SweepClean,
+    SweepCancel,
     Url(String),
     Reveal(String),
     Copy(String),
@@ -453,6 +467,7 @@ pub struct State {
     pub selected: usize,
     pub screen_day: i64,
     pub github_repos: bool,
+    pub sweep: Swept,
     pub wifi_ask: Option<String>,
     pub switch: Vec<isize>,
     pub monitor: isize,
@@ -538,6 +553,7 @@ impl State {
             selected: 0,
             screen_day: 0,
             github_repos: false,
+            sweep: Swept::default(),
             wifi_ask: None,
             switch: vec![],
             monitor: 0,
@@ -746,5 +762,31 @@ mod tests {
         st.now = d.at(23 * 60 + 30);
         st.own = vec![own("Birthday", d.add(1).at(0))];
         assert_eq!(st.next_event(), None);
+    }
+}
+
+/// What Sweep found, and what is chosen to go.
+#[derive(Default)]
+pub struct Swept {
+    pub scanning: bool,
+    pub groups: Vec<barok_core::sweep::Group>,
+    pub chosen: HashSet<barok_core::sweep::Kind>,
+    /// The kind whose folders are shown.
+    pub open: Option<barok_core::sweep::Kind>,
+    /// The Recycle Bin button asks once before it moves anything.
+    pub asking: bool,
+    pub cleaning: bool,
+    pub done: Option<os::sweep::Cleaned>,
+    /// When it last finished looking.
+    pub at: Option<Instant>,
+}
+impl Swept {
+    /// All junk that was found.
+    pub fn junk(&self) -> u64 {
+        self.groups.iter().map(|g| g.bytes).sum()
+    }
+    /// How many folders are chosen, and how big they are together.
+    pub fn picked(&self) -> (usize, u64) {
+        self.groups.iter().filter(|g| self.chosen.contains(&g.kind)).fold((0, 0), |(n, b), g| (n + g.folders.len(), b + g.bytes))
     }
 }

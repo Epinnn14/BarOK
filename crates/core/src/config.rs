@@ -111,6 +111,8 @@ pub enum Island {
     Music,
     /// Sleep, restart and shut down.
     Power,
+    /// Memory and disk C:, which open Sweep: where the space goes and the junk that can go.
+    Sweep,
 }
 
 impl Island {
@@ -131,6 +133,7 @@ impl Island {
         Island::Quick,
         Island::Music,
         Island::Power,
+        Island::Sweep,
     ];
     /// The order of versions before Quick, Music and Power existed, as it came out of the box.
     pub const OLD_DEFAULT: &'static [Island] = &[Island::Disk, Island::Memory, Island::Cpu, Island::Status, Island::Pill, Island::Apps, Island::Ai];
@@ -154,6 +157,22 @@ pub struct Config {
     pub feeds: Feeds,
     pub ai: Ai,
     pub music: Music,
+    pub sweep: Sweep,
+}
+
+/// Memory, disk and junk, as eay-sweep shows them.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Sweep {
+    /// The pill shows memory and disk C: when it has nothing else to say, and opens Sweep.
+    pub pill: bool,
+    /// Where to look for junk; empty means the user's folder.
+    pub folders: Vec<String>,
+}
+impl Default for Sweep {
+    fn default() -> Self {
+        Self { pill: true, folders: vec![] }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -474,6 +493,7 @@ impl Config {
             feeds: section(&t, "feeds"),
             ai: section(&t, "ai"),
             music: section(&t, "music"),
+            sweep: section(&t, "sweep"),
         };
         // A file from before the music section had the bar of those days; one that was never changed gets today's.
         if !t.contains_key("music") && c.bar.order == Island::OLD_DEFAULT {

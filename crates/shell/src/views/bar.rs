@@ -113,6 +113,8 @@ fn detail(st: &State, i: Island) -> String {
             s
         }
         Island::Music => st.track.as_ref().map_or(tr("Nothing is playing").to_string(), |t| if t.artist.is_empty() { t.title.clone() } else { format!("{} – {}", t.title, t.artist) }),
+        Island::Sweep => sweep_words(st),
+        Island::Pill if st.cfg.sweep.pill && st.pill() == Pill::Idle => sweep_words(st),
         _ => String::new(),
     }
 }
@@ -140,8 +142,10 @@ fn whole(st: &State, i: Island) -> Option<(String, Act)> {
             Pill::Shot => (tr("Screenshot").into(), Act::Open(What::Shot)),
             Pill::Code => (format!("{}: {}", tr("Copy"), st.code.as_ref()?.digits), Act::CopyCode),
             Pill::Media => (st.track.as_ref().map(|t| format!("{} – {}", t.title, t.artist))?, Act::Toggle(What::Home)),
+            Pill::Idle if st.cfg.sweep.pill => (tr("Sweep").to_string(), Act::Toggle(What::Widget(Island::Sweep))),
             _ => (tr("Home").to_string(), Act::Toggle(What::Home)),
         }),
+        Island::Sweep => w("Sweep"),
         Island::Memory => w("Memory"),
         Island::Cpu => w("Processor"),
         Island::Disk => w("Disks"),
@@ -194,6 +198,46 @@ pub fn limit(ai: &Ai, used: f32) -> String {
 }
 pub fn speed(v: f64) -> String {
     format!("{}{}", bytes(v as u64), tr("/s"))
+}
+
+/// The colours of memory and the disk, as eay-sweep draws its rings.
+pub const SWEEP_RAM: Color = barok_core::color::rgb(0xC98A3C);
+pub const SWEEP_DISK: Color = barok_core::color::rgb(0x3F87E0);
+
+/// How much memory is in use, 0–1.
+pub fn ram_share(st: &State) -> f32 {
+    let s = &st.stats;
+    if s.mem_total > 0 {
+        s.mem_used as f32 / s.mem_total as f32
+    } else {
+        0.0
+    }
+}
+/// The drive Windows is on, or else the first one.
+pub fn system_disk(st: &State) -> Option<&barok_platform::stats::Disk> {
+    st.stats.disks.iter().find(|d| d.letter.eq_ignore_ascii_case(&'C')).or(st.stats.disks.first())
+}
+pub fn disk_share(st: &State) -> f32 {
+    system_disk(st).map_or(0.0, |d| 1.0 - d.free as f32 / d.total.max(1) as f32)
+}
+fn sweep_words(st: &State) -> String {
+    let disk = system_disk(st).map_or(String::new(), |d| format!(", {}: {}", d.letter, percent(disk_share(st))));
+    format!("{} {}{disk}", tr("Memory"), percent(ram_share(st)))
+}
+/// Memory and disk C: as two small rings with their share.
+fn sweep_rings(f: &mut Flow, st: &State) {
+    let c = f.c;
+    let disk = system_disk(st).map_or("C:".to_string(), |d| format!("{}:", d.letter));
+    for (n, (v, col, name)) in [(ram_share(st), SWEEP_RAM, "RAM".to_string()), (disk_share(st), SWEEP_DISK, disk)].into_iter().enumerate() {
+        if n > 0 {
+            f.gap(14.0);
+        }
+        f.add(22.0, |ui, r| ui.p.ring(r.cx(), r.cy(), 9.0, 3.0, v, col, c.track));
+        f.gap(7.0);
+        f.text(&name, 12.5, 400, c.dim);
+        f.gap(5.0);
+        f.sized(&percent(v), "88%", 13.0, 600, c.text);
+    }
 }
 
 fn gauge(f: &mut Flow, v: f32, glyph: char) {
@@ -441,6 +485,7 @@ fn island(f: &mut Flow, st: &State, ctx: Ctx, i: Island) {
                 }
             }
         }
+        Island::Sweep => sweep_rings(f, st),
         Island::Network => {
             for (glyph, v) in [('↓', st.stats.down), ('↑', st.stats.up)] {
                 f.text(&glyph.to_string(), 13.0, 600, c.accent);
@@ -632,6 +677,11 @@ pub fn shot_place(st: &State) -> Option<Rect> {
 fn pill(f: &mut Flow, st: &State) {
     let c = f.c;
     match st.pill() {
+        Pill::Idle if st.cfg.sweep.pill => {
+            f.gap(16.0);
+            sweep_rings(f, st);
+            f.gap(18.0);
+        }
         Pill::Idle => {
             f.gap(18.0);
             f.add(8.0, |ui, r| ui.p.circle(r.cx(), r.cy(), 3.5, c.accent));

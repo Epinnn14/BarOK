@@ -58,6 +58,8 @@ pub fn panel_owner(st: &State, w: &What) -> Option<Island> {
     match w {
         What::Home | What::Start | What::Code | What::Clips | What::Shot | What::Update => Some(Island::Pill),
         What::Quick(_) => Some(quick_island(st)),
+        // Sweep grows out of the pill, unless it has an island of its own.
+        What::Widget(Island::Sweep) if !st.cfg.bar.order.contains(&Island::Sweep) => Some(Island::Pill),
         _ => None,
     }
 }

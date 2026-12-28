@@ -6,6 +6,18 @@ those who use BarOK: what they will notice, in plain words.
 BarOK starts from Smooth 0.6.0 and counts its own versions from 0.1. The entries from 0.6.0 down are Smooth's, by the Smooth
 contributors, with the name changed.
 
+## 0.1.5
+
+### New
+
+- Sweep, after [eay-sweep](https://github.com/Eay-Core/eay-sweep). When the pill has nothing else to say it shows memory and disk
+  C: as two small rings, where it used to say good evening next to the date. A click opens Sweep: the space on C: with how
+  much of it is junk, memory in use, and the caches and build folders that tools make again (Windows Temp, browser caches,
+  npm, pip and Cargo caches, `node_modules`, Rust `target/` and more), found in your user folder. Choose what can go and it
+  moves to the Recycle Bin after one more click, so it can be restored. Windows, programs and folders with keys are never
+  touched, and only names and sizes are read.
+- Settings → Sweep: the rings in the pill, a Sweep island for the bar, the folders to look in, and the Recycle Bin.
+
 ## 0.1.4
 
 ### New

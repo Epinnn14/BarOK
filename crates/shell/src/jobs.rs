@@ -58,6 +58,10 @@ pub enum Msg {
     Commits(Vec<barok_core::feeds::Commit>),
     /// The signed-in account through `gh`; `None` when `gh` is not there or not signed in.
     Profile(Option<Box<barok_core::github::Profile>>),
+    /// The junk Sweep found.
+    Swept(Vec<barok_core::sweep::Group>),
+    /// What moving it to the Recycle Bin did.
+    Cleaned(os::sweep::Cleaned),
     Limits(Vec<Plan>, Found),
     Release(crate::update::Answer),
     /// How much of the new version is here, 0–1.
@@ -452,6 +456,29 @@ pub fn github(link: &Link, user: &str) {
         if let Some(Ok(t)) = public.map(|u| os::web::get(&u)) {
             link.send(Msg::Github(feeds::contributions(&t)));
         }
+    });
+}
+
+/// Looks for junk in these folders, or in the user's folder when there are none. Only names and sizes are read.
+pub fn sweep_scan(link: &Link, folders: Vec<String>) {
+    let link = link.clone();
+    thread("sweep", move || {
+        let roots = barok_core::sweep::roots(if folders.is_empty() { os::sweep::default_roots() } else { folders });
+        let began = Instant::now();
+        let found = os::sweep::scan(&roots, &AtomicBool::new(false));
+        let groups = barok_core::sweep::group(found);
+        os::log!("Sweep: {} kinds of junk in {:.1} s", groups.len(), began.elapsed().as_secs_f32());
+        link.send(Msg::Swept(groups));
+    });
+}
+
+/// Moves these folders, or what is in them, to the Recycle Bin.
+pub fn sweep_clean(link: &Link, folders: Vec<(barok_core::sweep::Kind, String)>) {
+    let link = link.clone();
+    thread("sweep clean", move || {
+        let done = os::sweep::clean(&folders, &AtomicBool::new(false));
+        os::log!("Sweep: {} moved to the Recycle Bin, {} kept", done.moved, done.kept);
+        link.send(Msg::Cleaned(done));
     });
 }
 

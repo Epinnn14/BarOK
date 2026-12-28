@@ -18,6 +18,7 @@ pub mod privacy;
 pub mod socket;
 pub mod sqlite;
 pub mod stats;
+pub mod sweep;
 pub mod taskbar;
 pub mod tray;
 pub mod util;

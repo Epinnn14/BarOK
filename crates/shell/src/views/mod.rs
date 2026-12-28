@@ -6,6 +6,7 @@ pub mod menu;
 pub mod quick;
 pub mod settings;
 pub mod start;
+pub mod sweep;
 pub mod switcher;
 pub mod update;
 pub mod welcome;
@@ -43,6 +44,7 @@ pub mod topic {
     pub const UPDATE: u32 = 1 << 23;
     pub const PLAYERS: u32 = 1 << 24;
     pub const QUEUE: u32 = 1 << 25;
+    pub const SWEEP: u32 = 1 << 26;
     pub const ALL: u32 = u32::MAX;
 }
 
@@ -74,7 +76,7 @@ pub fn topics(w: &What) -> u32 {
     use barok_core::config::Island as I;
     use topic::*;
     match w {
-        What::Island(I::Pill) => PILL | MEDIA | TIMER | NOTES | ICONS | AGENDA | CLOCK | SOUND | LISTS,
+        What::Island(I::Pill) => PILL | MEDIA | TIMER | NOTES | ICONS | AGENDA | CLOCK | SOUND | LISTS | STATS,
         What::Island(I::Status) => CLOCK | NET | SOUND | POWER | WEATHER | PRIVACY,
         What::Island(I::Tray) => TRAY | ICONS,
         What::Island(I::ShowDesktop | I::Power) => 0,
@@ -82,7 +84,8 @@ pub fn topics(w: &What) -> u32 {
         What::Island(I::Music) => MEDIA | ICONS | APPS,
         What::Widget(I::Music) => MEDIA | ICONS | APPS | QUEUE | VIEW,
         What::Island(I::Apps) | What::Widget(I::Apps) => APPS | ICONS,
-        What::Island(I::Memory | I::Cpu | I::Disk | I::Network) => STATS,
+        What::Island(I::Memory | I::Cpu | I::Disk | I::Network | I::Sweep) => STATS,
+        What::Widget(I::Sweep) => STATS | SWEEP | VIEW,
         What::Widget(I::Memory | I::Cpu | I::Disk | I::Network) => STATS | ICONS,
         What::Island(I::Ai) | What::Widget(I::Ai) => LIMITS | CLOCK,
         What::Island(I::Github) | What::Widget(I::Github) => GITHUB,

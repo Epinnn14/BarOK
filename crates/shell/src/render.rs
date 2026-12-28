@@ -678,6 +678,19 @@ fn demo(dark: bool, wall: Option<&str>, accent: Option<Color>) -> State {
         stars,
         language: language.map(|(a, b)| (a.into(), b.into())),
     };
+    {
+        use barok_core::sweep::{group, Found, Kind};
+        let f = |kind, path: &str, gb: f64| Found { kind, path: path.into(), bytes: (gb * 1073741824.0) as u64 };
+        st.sweep.groups = group(vec![
+            f(Kind::RustTarget, r"C:\Users\ada\code\engine\target", 20.5),
+            f(Kind::NodeModules, r"C:\Users\ada\code\site\node_modules", 2.1),
+            f(Kind::Temp, r"C:\Users\ada\AppData\Local\Temp", 3.9),
+            f(Kind::BrowserCache, r"C:\Users\ada\AppData\Local\Google\Chrome\User Data\Default\Code Cache", 1.2),
+            f(Kind::NpmCache, r"C:\Users\ada\AppData\Local\npm-cache", 2.8),
+        ]);
+        st.sweep.chosen = st.sweep.groups.iter().map(|g| g.kind).filter(|k| k.chosen_at_first()).collect();
+        st.sweep.at = Some(Instant::now());
+    }
     st.profile = Some(barok_core::github::Profile {
         login: "ada".into(),
         name: "Ada Lovelace".into(),

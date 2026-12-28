@@ -355,6 +355,45 @@ impl App {
             Act::Wallpaper(p) => util::thread("set wallpaper", move || {
                 wallpaper::set(&p);
             }),
+            Act::SweepScan => self.sweep_scan(),
+            Act::SweepChoose(k) => {
+                let s = &mut self.st.sweep;
+                if !s.chosen.remove(&k) {
+                    s.chosen.insert(k);
+                }
+                s.asking = false;
+                self.dirty |= topic::SWEEP;
+            }
+            Act::SweepEvery(on) => {
+                let s = &mut self.st.sweep;
+                s.chosen = if on { s.groups.iter().map(|g| g.kind).collect() } else { Default::default() };
+                s.asking = false;
+                self.dirty |= topic::SWEEP;
+            }
+            Act::SweepOpen(k) => {
+                let s = &mut self.st.sweep;
+                s.open = if s.open == Some(k) { None } else { Some(k) };
+                self.dirty |= topic::SWEEP | topic::VIEW;
+            }
+            Act::SweepClean => {
+                let s = &mut self.st.sweep;
+                if s.cleaning || s.scanning || s.picked().0 == 0 {
+                    return;
+                }
+                if !s.asking {
+                    s.asking = true;
+                } else {
+                    s.asking = false;
+                    s.cleaning = true;
+                    let folders = s.groups.iter().filter(|g| s.chosen.contains(&g.kind)).flat_map(|g| g.folders.iter().map(|f| (g.kind, f.0.clone()))).collect();
+                    jobs::sweep_clean(&self.link, folders);
+                }
+                self.dirty |= topic::SWEEP | topic::VIEW;
+            }
+            Act::SweepCancel => {
+                self.st.sweep.asking = false;
+                self.dirty |= topic::SWEEP | topic::VIEW;
+            }
             Act::GithubRepos(on) => {
                 self.st.github_repos = on;
                 self.dirty |= topic::VIEW | topic::GITHUB;
@@ -620,6 +659,21 @@ impl App {
                     });
                 } else if !from.is_empty() {
                     self.say(tr("There is no such file"), &from);
+                }
+            }
+            Field::SweepFolder => {
+                let dir = text.trim().trim_matches('"').trim_end_matches('\\').to_string();
+                let dir = if dir.ends_with(':') { format!("{dir}\\") } else { dir };
+                if std::path::Path::new(&dir).is_dir() && !barok_core::sweep::protected(&dir) || dir.len() == 3 && std::path::Path::new(&dir).is_dir() {
+                    clear(self);
+                    self.set_field(None);
+                    self.set(|c| {
+                        if !c.sweep.folders.iter().any(|x| x.eq_ignore_ascii_case(&dir)) {
+                            c.sweep.folders.push(dir)
+                        }
+                    });
+                } else if !dir.is_empty() {
+                    self.say(tr("There is no such folder"), &dir);
                 }
             }
             Field::Name | Field::Font | Field::Github => self.set_field(None),

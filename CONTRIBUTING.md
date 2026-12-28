@@ -34,6 +34,9 @@ cargo test --workspace
 - Texts of the interface go through `tr("…")`. English is the key; the other languages are files in `crates/core/src/lang/`, one line each.
   A sentence with a value in it is one text with `{}`, never pieces put together, because the order of words differs.
 - New dependencies need a reason. There are few on purpose.
+- Sweep decides what is junk in `core::sweep` (with tests, after eay-sweep) and looks and cleans in `platform::sweep`. Every
+  path is classified again just before it goes, nothing is deleted for good (only `SHFileOperationW` with `FOF_ALLOWUNDO`), and
+  `off_limits` paths are not even entered.
 - The GitHub panel asks `gh api graphql` (the query is `github::QUERY` in `core`) and `gh api notifications`, so the sign-in stays
   with `gh`. Without `gh`, or signed out, it falls back to the public contributions page. Never read or store a token in BarOK.
 

@@ -28,6 +28,7 @@ fn page(p: Page) -> (char, &'static str) {
         Page::Keys => (g::KEYBOARD, tr("Shortcuts")),
         Page::Ai => (g::BOLT, tr("AI limits")),
         Page::Feeds => (g::GLOBE, tr("Weather and accounts")),
+        Page::Sweep => (g::DISK, tr("Sweep")),
         Page::Privacy => (g::SHIELD, tr("Privacy")),
         Page::About => (g::INFO, tr("About")),
     }
@@ -195,6 +196,7 @@ pub fn island_name(i: Island) -> &'static str {
         Island::Quick => tr("Quick settings"),
         Island::Music => tr("Music"),
         Island::Power => tr("Power"),
+        Island::Sweep => tr("Sweep"),
     }
 }
 
@@ -459,6 +461,31 @@ fn rows(l: &mut List, p: Page) {
             l.field(tr("Add a calendar"), tr("Private .ics address from Google, Outlook or Apple"), Field::Calendar, "https://…");
             l.section(tr("Accounts"));
             l.field("GitHub", tr("Shows public contributions of this user"), Field::Github, tr("User name"));
+        }
+        Page::Sweep => {
+            l.section(tr("On the bar"));
+            l.toggle(tr("Memory and disk in the pill"), tr("When it has nothing else to say. A click opens Sweep"), cfg.sweep.pill, |c| c.sweep.pill ^= true);
+            let on = cfg.bar.order.contains(&Island::Sweep);
+            l.switch(tr("Show this island"), "", on, Act::Set(Rc::new(move |c| if on { c.bar.order.retain(|x| *x != Island::Sweep) } else { c.bar.order.push(Island::Sweep) })));
+            l.section(tr("Junk"));
+            if cfg.sweep.folders.is_empty() {
+                let home = std::env::var("USERPROFILE").unwrap_or_default();
+                l.row(tr("Your user folder"), &home, 0.0);
+            }
+            for f in &cfg.sweep.folders {
+                let gone = f.clone();
+                l.button(f, "", tr("Remove"), Act::Set(Rc::new(move |c| c.sweep.folders.retain(|x| *x != gone))));
+            }
+            l.field(tr("Add a folder"), tr("Junk is looked for there instead of your user folder"), Field::SweepFolder, "C:\\…");
+            let found = match (&st.sweep, st.sweep.groups.is_empty()) {
+                (s, _) if s.scanning => tr("Looking for caches and build folders…").to_string(),
+                (s, false) => tr("{} reclaimable").replace("{}", &crate::ui::bytes(s.junk())),
+                _ => tr("Caches and build folders that tools make again").to_string(),
+            };
+            l.button(tr("Look for junk"), &found, tr("Look again"), Act::SweepScan);
+            l.button(tr("Recycle Bin"), tr("What Sweep moves can be restored from there"), tr("Open"), Act::Url("shell:RecycleBinFolder".into()));
+            l.section(tr("Where it comes from"));
+            l.note(tr("Sweep follows eay-sweep by EAY Corp (MIT). It reads only the names and sizes of folders, never what is in a file, and nothing leaves this PC. Windows, programs and folders with keys are never touched."));
         }
         Page::Privacy => {
             l.section(tr("What stays here"));

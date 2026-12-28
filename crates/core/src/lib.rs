@@ -20,6 +20,7 @@ pub mod search;
 pub mod songs;
 pub mod stash;
 pub mod store;
+pub mod sweep;
 pub mod tasks;
 pub mod toast;
 pub mod tray_menu;

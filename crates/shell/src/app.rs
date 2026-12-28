@@ -505,8 +505,8 @@ impl App {
             Some(What::Widget(i)) => Some(*i),
             _ => None,
         };
-        let measured = |i: &Island| matches!(i, Island::Memory | Island::Cpu | Island::Disk | Island::Network);
-        let stats = widget.is_some_and(|i| measured(&i)) || bar && self.st.cfg.bar.order.iter().any(measured);
+        let measured = |i: &Island| matches!(i, Island::Memory | Island::Cpu | Island::Disk | Island::Network | Island::Sweep);
+        let stats = widget.is_some_and(|i| measured(&i)) || bar && (self.st.cfg.bar.order.iter().any(measured) || self.st.cfg.sweep.pill);
         if stats && !self.waiting(Tick::Stats) {
             // Real numbers as soon as possible: the processor's load needs two looks.
             self.after(
@@ -587,8 +587,9 @@ impl App {
                 };
                 let bar = self.visible && !self.game && self.screens.iter().any(|s| s.side == Side::Here);
                 let disk_bar = bar && self.st.cfg.bar.order.contains(&Island::Disk);
+                let sweep = widget == Some(Island::Sweep) || bar && (self.st.cfg.sweep.pill || self.st.cfg.bar.order.contains(&Island::Sweep));
                 let ask = StatsAsk {
-                    disks: widget == Some(Island::Disk) || disk_bar,
+                    disks: widget == Some(Island::Disk) || disk_bar || sweep,
                     disk_activity: widget == Some(Island::Disk) || disk_bar && self.st.cfg.bar.disk == DiskShows::Activity,
                     top: match widget {
                         Some(Island::Memory) => Some(true),
@@ -1136,6 +1137,24 @@ impl App {
             Msg::Commits(v) => {
                 st.commits = v;
                 self.dirty |= topic::GITHUB;
+            }
+            Msg::Swept(groups) => {
+                let s = &mut st.sweep;
+                // At first the caches nobody misses are chosen; later, what was chosen stays chosen.
+                if s.at.is_none() {
+                    s.chosen = groups.iter().map(|g| g.kind).filter(|k| k.chosen_at_first()).collect();
+                } else {
+                    s.chosen.retain(|k| groups.iter().any(|g| g.kind == *k));
+                }
+                if s.open.is_some_and(|k| !groups.iter().any(|g| g.kind == k)) {
+                    s.open = None;
+                }
+                (s.groups, s.scanning, s.at) = (groups, false, Some(Instant::now()));
+                self.dirty |= topic::SWEEP | topic::VIEW;
+            }
+            Msg::Cleaned(done) => {
+                (st.sweep.cleaning, st.sweep.done) = (false, Some(done));
+                self.sweep_scan();
             }
             Msg::Profile(p) => {
                 if st.profile.is_some() != p.is_some() {
@@ -1774,6 +1793,11 @@ impl App {
             What::Update if self.st.update.release.is_none() => self.look_for_update(),
             What::Widget(Island::Wallpaper) => jobs::wallpapers(&self.link),
             What::Widget(Island::Ai) => self.after(Tick::Limits, 0),
+            What::Widget(Island::Sweep) => {
+                if self.st.sweep.at.is_none() {
+                    self.sweep_scan();
+                }
+            }
             What::Widget(Island::Github) => {
                 jobs::commits(&self.link, self.st.cfg.feeds.repos.clone(), self.st.cfg.feeds.github.clone());
                 self.later(Tick::Github, 0);
@@ -2143,6 +2167,15 @@ impl App {
         }
     }
 
+    /// Sweep looks for junk again, unless it is already looking.
+    pub fn sweep_scan(&mut self) {
+        if self.st.sweep.scanning {
+            return;
+        }
+        (self.st.sweep.scanning, self.st.sweep.asking) = (true, false);
+        jobs::sweep_scan(&self.link, self.st.cfg.sweep.folders.clone());
+        self.dirty |= topic::SWEEP | topic::VIEW;
+    }
     fn timer_done(&mut self) {
         let Some(t) = self.st.timer.take() else { return };
         unsafe {

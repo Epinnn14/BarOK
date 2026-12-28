@@ -16,7 +16,7 @@ written in Rust, drawn by the compositor that Windows itself uses. No browser en
 ## What it does
 
 **The bar** has one island per thing: apps, date and weather, memory, processor, disks, network, AI plan limits, GitHub
-activity, screen time, wallpaper. Drag islands and apps to reorder them. Icons grow under the pointer, windows show live
+activity, screen time, wallpaper, Sweep. Drag islands and apps to reorder them. Icons grow under the pointer, windows show live
 previews that can be dragged to where the window should go, a program that wants you turns amber. It appears on every
 screen, at the bottom or at the top, and always in the middle, whatever is on it. It can hide by itself, always or only
 while a window reaches it: touch the edge of the screen and it comes out from under the pointer, spreading to both
@@ -31,7 +31,8 @@ light up from the point of the click, islands rise to meet the pointer. There is
 three speeds.
 
 **The pill** in the middle shows what matters now: the music with a live sound wave, a running timer, the next event, a
-notification, a volume change, a microphone or camera in use, a login code to copy. Click it and it becomes the home panel:
+notification, a volume change, a microphone or camera in use, a login code to copy. With nothing else to say it shows memory and
+disk C:, and a click opens Sweep. Otherwise, or with a click on the date, it becomes the home panel:
 
 - player with seeking, timer and focus mode;
 - stash: the last things you copied, and files you dropped on the pill, ready to be dragged out again into any program;
@@ -164,6 +165,7 @@ There is no telemetry and no account. Nothing talks to the network until you swi
 | GitHub activity | your public contributions page, once you enter a user name; with GitHub's command line signed in, your own account through it (contributions, repositories, pull requests, issues, unread notifications) and your picture from GitHub's picture server. BarOK never sees the password or the token |
 | Calendars | the `.ics` addresses you add |
 | AI plan limits | the `https://` addresses you add, if any |
+| Sweep | nothing: it reads the names and sizes of folders on this computer, and moves only what you choose to the Recycle Bin |
 | Up next | while the music panel is open, BarOK listens to Aeri at `127.0.0.1:26540` (once *Stream Deck* is on in Aeri) and fetches the covers of the songs from YouTube's picture servers, nothing else |
 
 Login codes are found by looking at notifications on your computer, stay there, and are never written to the disk unless you
@@ -230,12 +232,15 @@ almost all of the code are theirs; the history of their work is kept in this rep
   among the games the bar steps aside for;
 - a power button at the end of the bar, and a bar without usage gauges out of the box, which hides until the pointer reaches
   the bottom of the screen or the Windows key is pressed;
+- Sweep, after [eay-sweep](https://github.com/Eay-Core/eay-sweep): memory and disk C: in the pill, and a panel with the space on
+  the disk and the caches and build folders that can go to the Recycle Bin;
 - `--install` always starts it with Windows;
 - the Discord announcement and the promotional film are gone.
 
 ## Licence
 
 The program is free software under the [GNU GPL, version 3](LICENSE), like Smooth. `motion`, `shapes` and `compose` can be used in anything, under
-MIT or Apache 2.0. Weather data by [Open-Meteo](https://open-meteo.com), CC BY 4.0.
+MIT or Apache 2.0. Weather data by [Open-Meteo](https://open-meteo.com), CC BY 4.0. What Sweep counts as junk, and its look, come
+from [eay-sweep](https://github.com/Eay-Core/eay-sweep) by EAY Corp, MIT ([licence](docs/licenses/eay-sweep-MIT.txt)).
 
 BarOK is an independent project, not affiliated with or endorsed by Microsoft. Windows is a trademark of Microsoft.
