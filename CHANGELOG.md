@@ -21,8 +21,8 @@ contributors, with the name changed.
   restart the panel shows it at once while it looks again.
 - A sidebar, like Samsung's edge panel: a small tab at the right edge of the screen opens a column of buttons for apps,
   folders, websites and things BarOK does (Sweep, screenshot, clipboard, home, settings, show desktop, Task Manager, lock).
-  The + button adds one, a right click moves or removes it, and Settings → Sidebar switches it off, moves the tab up or down
-  and lists the buttons. Win+Alt+S opens it from the keyboard (Tab and the arrow keys move between its buttons); any
+  The + button adds one, a right click moves or removes it, and Settings → Sidebar switches it off and lists the buttons. The
+  tab starts in the middle of the edge; drag it up or down to put it anywhere, and it stays there. Win+Alt+S opens it from the keyboard (Tab and the arrow keys move between its buttons); any
   other shortcut can be typed in Settings → Sidebar. It starts with Downloads, Github Random, GitHub, Sweep, screenshot and settings. Over something full
   screen the tab stays away.
 - Settings are tidied: Sidebar comes right after Bar, the islands of AI limits and Sweep are switched only in their own

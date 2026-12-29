@@ -655,3 +655,6 @@ In the home panel = Na domovském panelu
 Pill and bar = Pilulka a lišta
 Public contributions of this user, or your whole account once GitHub CLI is signed in = Veřejné příspěvky tohoto uživatele, nebo celý tvůj účet, jakmile se přihlásí GitHub CLI
 With nothing else to say, the pill opens Sweep. The home panel opens from the date, or with Win+N. = Když nemá nic jiného k zobrazení, pilulka otevře Sweep. Domovský panel se otevře z data nebo přes Win+N.
+In the middle. Drag the tab up or down along the edge to move it = Uprostřed. Záložku přesuneš tažením nahoru nebo dolů podél okraje
+Where you left it. Drag the tab up or down along the edge to move it = Tam, kde jsi ji nechal. Záložku přesuneš tažením nahoru nebo dolů podél okraje
+Back to the middle = Zpět doprostřed

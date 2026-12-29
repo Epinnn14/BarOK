@@ -656,3 +656,6 @@ In the home panel = 홈 패널
 Pill and bar = 필과 바
 Public contributions of this user, or your whole account once GitHub CLI is signed in = 이 사용자의 공개 기여, 또는 GitHub CLI에 로그인하면 계정 전체
 With nothing else to say, the pill opens Sweep. The home panel opens from the date, or with Win+N. = 달리 보여 줄 것이 없을 때 필은 Sweep을 엽니다. 홈 패널은 날짜나 Win+N으로 엽니다.
+In the middle. Drag the tab up or down along the edge to move it = 가운데. 가장자리를 따라 탭을 위아래로 끌어 옮기세요
+Where you left it. Drag the tab up or down along the edge to move it = 마지막으로 둔 곳. 가장자리를 따라 탭을 위아래로 끌어 옮기세요
+Back to the middle = 가운데로 되돌리기

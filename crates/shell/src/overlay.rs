@@ -471,7 +471,8 @@ impl Overlay {
         let side_open = panel.as_ref().is_some_and(|p| p.what == What::Side);
         let tab = st.cfg.side.on && !self.kept_off && !side_open;
         match (self.handle.as_mut(), tab) {
-            (Some(s), true) => s.update(&cx, &What::Handle, layout::handle(st, cx.ctx), dirty, motion.panel())?,
+            // Straight to where it is dragged.
+            (Some(s), true) => s.update(&cx, &What::Handle, layout::handle(st, cx.ctx), dirty, None)?,
             (None, true) => {
                 let r = layout::handle(st, cx.ctx);
                 let s = Surface::new(&cx, &self.style, size, &What::Handle, r, (1.0, 0.5))?;

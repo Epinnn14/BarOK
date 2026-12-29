@@ -486,11 +486,13 @@ fn rows(l: &mut List, p: Page) {
         }
         Page::Side => {
             l.toggle(tr("Sidebar"), tr("A small tab at the right edge of the screen opens it"), cfg.side.on, |c| c.side.on ^= true);
-            l.pick(
-                tr("Where the tab sits"),
-                "",
-                &[(tr("Top"), 0.2), (tr("Middle"), 0.4), (tr("Bottom"), 0.7)].map(|(n, v): (&str, f32)| (n, (cfg.side.at - v).abs() < 0.05, Rc::new(move |c: &mut Config| c.side.at = v) as Change)),
-            );
+            let middle = (cfg.side.at - 0.5).abs() < 0.01;
+            let sub = if middle { tr("In the middle. Drag the tab up or down along the edge to move it") } else { tr("Where you left it. Drag the tab up or down along the edge to move it") };
+            if middle {
+                l.row(tr("Where the tab sits"), sub, 0.0);
+            } else {
+                l.button(tr("Where the tab sits"), sub, tr("Back to the middle"), Act::Set(Rc::new(|c| c.side.at = 0.5)));
+            }
             let now = if cfg.side.key.is_empty() { tr("None").to_string() } else { cfg.side.key.clone() };
             l.field(tr("Keyboard shortcut"), &tr("Now: {}. Type another and press Enter; empty for none").replace("{}", &now), Field::SideKey, barok_core::shortcuts::KEY);
             if cfg.side.key != barok_core::shortcuts::KEY {

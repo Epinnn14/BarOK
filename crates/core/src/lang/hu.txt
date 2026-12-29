@@ -655,3 +655,6 @@ In the home panel = A kezdőpanelen
 Pill and bar = Kapszula és sáv
 Public contributions of this user, or your whole account once GitHub CLI is signed in = A felhasználó nyilvános hozzájárulásai, vagy az egész fiókod, ha a GitHub CLI bejelentkezett
 With nothing else to say, the pill opens Sweep. The home panel opens from the date, or with Win+N. = Ha nincs más mondanivalója, a kapszula a Sweepet nyitja meg. A kezdőpanel a dátumról vagy a Win+N billentyűvel nyílik.
+In the middle. Drag the tab up or down along the edge to move it = Középen. A fület a szél mentén fel vagy le húzva mozgathatod
+Where you left it. Drag the tab up or down along the edge to move it = Ahol hagytad. A fület a szél mentén fel vagy le húzva mozgathatod
+Back to the middle = Vissza középre

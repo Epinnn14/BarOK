@@ -657,3 +657,6 @@ In the home panel = ホーム パネル
 Pill and bar = ピルとバー
 Public contributions of this user, or your whole account once GitHub CLI is signed in = このユーザーの公開コントリビューション、または GitHub CLI にサインインしていればアカウント全体
 With nothing else to say, the pill opens Sweep. The home panel opens from the date, or with Win+N. = ほかに表示するものがないとき、ピルは Sweep を開きます。ホーム パネルは日付か Win+N で開きます。
+In the middle. Drag the tab up or down along the edge to move it = 中央。端に沿ってタブを上下にドラッグすると移動できます
+Where you left it. Drag the tab up or down along the edge to move it = 最後に置いた場所。端に沿ってタブを上下にドラッグすると移動できます
+Back to the middle = 中央に戻す

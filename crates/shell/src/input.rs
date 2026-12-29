@@ -39,6 +39,8 @@ pub enum Grab {
     /// An app being moved along the bar.
     App(String, isize),
     Island(Island),
+    /// The tab of the sidebar, moved along the edge.
+    Handle,
     /// A window hanging on the pointer by its picture.
     Window,
 }
@@ -47,6 +49,7 @@ pub enum Grab {
 const APP_DRAG: f32 = 5.0;
 const ISLAND_DRAG: f32 = 9.0;
 const TAKE_DRAG: f32 = 6.0;
+const HANDLE_DRAG: f32 = 6.0;
 /// A click on a preview may be a hurried one.
 const WINDOW_DRAG: f32 = 14.0;
 /// How far one notch of the wheel scrolls.
@@ -147,6 +150,11 @@ impl App {
                         self.grab = Grab::Island(i);
                         self.drag_island(n, i, x);
                     }
+                    (Slot::Handle, None) if (y - py).abs() > HANDLE_DRAG => {
+                        self.hide_tip();
+                        self.grab = Grab::Handle;
+                        self.drag_handle(n, y);
+                    }
                     (Slot::Pop, None) if far > WINDOW_DRAG && matches!(self.panel(), Some(What::Windows(_))) => {
                         let (place, px, py) = (*place, *px, *py);
                         let Some((Act::Window(win), r)) = self.screens[n].spot(Slot::Pop, place).map(|(s, r)| (s.act.clone(), r)) else { return };
@@ -176,8 +184,24 @@ impl App {
                 let i = *i;
                 self.drag_island(n, i, x);
             }
+            Grab::Handle => self.drag_handle(n, y),
             Grab::Window => {}
         }
+    }
+    /// The tab follows the pointer along the edge; where it is let go is kept.
+    fn drag_handle(&mut self, n: usize, y: f32) {
+        let h = self.screens[n].ctx.h;
+        let tab = crate::views::side::HANDLE.1;
+        let at = ((y - tab / 2.0) / (h - tab).max(1.0)).clamp(barok_core::config::Side::NEAREST, 1.0 - barok_core::config::Side::NEAREST);
+        if (at - self.st.cfg.side.at).abs() > 0.0005 {
+            self.st.cfg.side.at = at;
+            self.dirty |= topic::VIEW;
+        }
+    }
+    fn handle_dropped(&mut self) {
+        self.unsaved.config = true;
+        self.after(Tick::Save, 400);
+        self.dirty |= topic::VIEW;
     }
 
     /// The window on the pointer follows it, and where it would go is marked.
@@ -479,6 +503,7 @@ impl App {
                 self.shown.held = None;
                 self.dirty |= topic::VIEW;
             }
+            Grab::Handle => self.handle_dropped(),
             Grab::Window => self.drop_window(),
             _ => {}
         }
@@ -511,6 +536,7 @@ impl App {
                 self.shown.cargo = None;
                 self.dirty |= topic::VIEW;
             }
+            Grab::Handle => self.handle_dropped(),
             Grab::Text(..) => {}
         }
     }

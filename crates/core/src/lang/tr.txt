@@ -657,3 +657,6 @@ In the home panel = Ana panelde
 Pill and bar = Hap ve çubuk
 Public contributions of this user, or your whole account once GitHub CLI is signed in = Bu kullanıcının herkese açık katkıları veya GitHub CLI oturum açtığında tüm hesabınız
 With nothing else to say, the pill opens Sweep. The home panel opens from the date, or with Win+N. = Söyleyecek başka bir şeyi olmadığında hap Sweep'i açar. Ana panel tarihten veya Win+N ile açılır.
+In the middle. Drag the tab up or down along the edge to move it = Ortada. Taşımak için sekmeyi kenar boyunca yukarı veya aşağı sürükleyin
+Where you left it. Drag the tab up or down along the edge to move it = Bıraktığınız yerde. Taşımak için sekmeyi kenar boyunca yukarı veya aşağı sürükleyin
+Back to the middle = Ortaya geri al

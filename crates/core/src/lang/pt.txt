@@ -658,3 +658,6 @@ In the home panel = No painel inicial
 Pill and bar = Pílula e barra
 Public contributions of this user, or your whole account once GitHub CLI is signed in = Contribuições públicas deste usuário, ou toda a sua conta quando o GitHub CLI estiver conectado
 With nothing else to say, the pill opens Sweep. The home panel opens from the date, or with Win+N. = Quando não tem mais nada a dizer, a pílula abre o Sweep. O painel inicial abre pela data ou com Win+N.
+In the middle. Drag the tab up or down along the edge to move it = No meio. Arraste a aba para cima ou para baixo ao longo da borda para movê-la
+Where you left it. Drag the tab up or down along the edge to move it = Onde você deixou. Arraste a aba para cima ou para baixo ao longo da borda para movê-la
+Back to the middle = Voltar ao meio

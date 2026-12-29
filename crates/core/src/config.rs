@@ -172,9 +172,13 @@ pub struct Side {
     /// The keys that open it, such as `Win+Alt+S`; empty for none.
     pub key: String,
 }
+impl Side {
+    /// How close to a corner the tab may go.
+    pub const NEAREST: f32 = 0.03;
+}
 impl Default for Side {
     fn default() -> Self {
-        Self { on: true, at: 0.4, items: crate::shortcuts::first(REPOS), key: crate::shortcuts::KEY.into() }
+        Self { on: true, at: 0.5, items: crate::shortcuts::first(REPOS), key: crate::shortcuts::KEY.into() }
     }
 }
 
@@ -564,7 +568,7 @@ impl Config {
         }
         self.alerts.seconds = self.alerts.seconds.clamp(2, 60);
         self.home.focus_minutes = self.home.focus_minutes.clamp(1, 240);
-        self.side.at = if self.side.at.is_finite() { self.side.at.clamp(0.1, 0.9) } else { 0.4 };
+        self.side.at = if self.side.at.is_finite() { self.side.at.clamp(Side::NEAREST, 1.0 - Side::NEAREST) } else { 0.5 };
     }
     pub fn load(path: &Path) -> Config {
         let Some(t) = crate::store::read(path) else { return Config::default() };

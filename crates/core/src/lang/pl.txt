@@ -654,3 +654,6 @@ In the home panel = Na panelu głównym
 Pill and bar = Pigułka i pasek
 Public contributions of this user, or your whole account once GitHub CLI is signed in = Publiczny wkład tego użytkownika albo całe Twoje konto po zalogowaniu GitHub CLI
 With nothing else to say, the pill opens Sweep. The home panel opens from the date, or with Win+N. = Gdy nie ma nic innego do powiedzenia, pigułka otwiera Sweep. Panel główny otwiera się z daty lub skrótem Win+N.
+In the middle. Drag the tab up or down along the edge to move it = Na środku. Przeciągnij kartę w górę lub w dół wzdłuż krawędzi, aby ją przesunąć
+Where you left it. Drag the tab up or down along the edge to move it = Tam, gdzie ją zostawiłeś. Przeciągnij kartę w górę lub w dół wzdłuż krawędzi, aby ją przesunąć
+Back to the middle = Wróć na środek
