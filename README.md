@@ -1,48 +1,67 @@
 <p align="center"><img src="docs/images/icon.png" width="96" alt=""></p>
 <h1 align="center">BarOK</h1>
-<p align="center">A shell for Windows 11: a floating bar of glass islands, and one pill that grows into whatever you need.</p>
-<p align="center">My own copy of <a href="https://github.com/fursonek/smooth">Smooth</a>, built from source on my own computer.</p>
+<p align="center">My own shell for Windows 11: a floating bar of glass islands, a pill that grows into whatever you need,<br>and a sidebar of your own at the edge of the screen.</p>
+<p align="center">
+  <a href="https://github.com/Epinnn14/BarOK/releases/latest"><b>Download for Windows</b></a> ·
+  <a href="#what-it-does">What it does</a> ·
+  <a href="#getting-it">Getting it</a> ·
+  <a href="#privacy">Privacy</a>
+</p>
 
-![Dark theme: quick settings, home panel and Start above the bar](docs/images/dark.jpg)
+![The bar at the bottom, with memory and disk in the pill, and the sidebar open at the right edge](docs/images/bar-and-sidebar.jpg)
 
-BarOK takes the place of the taskbar, the Start menu, Alt+Tab and the quick settings. It is one native program
-written in Rust, drawn by the compositor that Windows itself uses. No browser engine, no background service, no account.
+BarOK takes the place of the taskbar, the Start menu, Alt+Tab and the quick settings. It is one native program written in
+Rust, drawn by the compositor that Windows itself uses. No browser engine, no background service, no account. It started as
+a copy of [Smooth](https://github.com/fursonek/smooth) and grew from there into something made for my own day: a laptop for
+work, school and games, where a quiet screen matters as much as having everything one click away.
 
-> **State: 0.6, early.** BarOK is Smooth 0.6.0 under another name, with its own icon, a music island with what plays next, a power button
-> and updates off at first. It runs, and it is
-> careful with your taskbar, but it is young, so expect rough edges. `barok --try` starts it next to the normal taskbar and changes nothing.
-
+> **State: 0.1.5, young.** It runs every day on my laptop and is careful with your taskbar, but it has been tried on one
+> computer, so expect rough edges. `barok --try` starts it next to the normal taskbar and changes nothing.
 
 ## What it does
 
-**The bar** has one island per thing: apps, date and weather, memory, processor, disks, network, AI plan limits, GitHub
-activity, screen time, wallpaper, Sweep. Drag islands and apps to reorder them. Icons grow under the pointer, windows show live
-previews that can be dragged to where the window should go, a program that wants you turns amber. It appears on every
-screen, at the bottom or at the top, and always in the middle, whatever is on it. It can hide by itself, always or only
-while a window reaches it: touch the edge of the screen and it comes out from under the pointer, spreading to both
-sides.
-
-Hover over a player on the bar to play, pause or skip tracks from its window preview. BarOK shows the controls the
-player offers to Windows when it can match the app to a single media session. Turn off *Settings → Home panel → Music*
-to hide these controls.
-
-**The sidebar** sits behind a small tab at the right edge of the screen, like Samsung's edge panel: a column of buttons for the
-apps, folders and websites you want at hand, and for Sweep, a screenshot, the clipboard or locking the computer. Its + button adds
-one, a right click moves or removes it, Win+Alt+S opens it from the keyboard, the tab can be dragged anywhere along the edge, and
-*Settings → Sidebar* switches it off or sets another shortcut.
-
-**It answers to the touch.** Icons give way when pressed and hop when they open something, until its window is there. Buttons
-light up from the point of the click, islands rise to meet the pointer. There is a calm style without the bounces, and
-three speeds.
+**The bar** has one island per thing: apps, date and weather, music, Wi-Fi, sound and battery, a power button, GitHub
+activity, AI plan limits, screen time, Sweep and more. Drag islands and apps to reorder them. Icons grow under the pointer,
+windows show live previews that can be dragged to where the window should go, and a program that wants you turns amber. It can
+stay, hide while a window reaches it, or hide always until the pointer touches the bottom of the screen or the Windows key is
+pressed. It appears on every screen, at the bottom or at the top.
 
 **The pill** in the middle shows what matters now: the music with a live sound wave, a running timer, the next event, a
-notification, a volume change, a microphone or camera in use, a login code to copy. With nothing else to say it shows memory and
-disk C:, and a click opens Sweep. Otherwise, or with a click on the date, it becomes the home panel:
+notification, a volume change, a microphone or camera in use, a login code to copy. With nothing else to say it shows two small
+rings, memory and disk C:, and a click opens **Sweep**.
+
+**Sweep**, after [eay-sweep](https://github.com/Eay-Core/eay-sweep), shows where the space on the disk goes and how much memory is
+in use, and finds the caches and build folders that tools make again when they need them: Windows Temp, browser caches, npm,
+pip and Cargo caches, `node_modules`, Rust `target/` and more. Choose what can go and it moves to the Recycle Bin after one more
+click, so nothing is lost for good. It looks by itself a little after the laptop starts or wakes, never while a game runs, and
+remembers what it found. Windows, programs and folders with keys are never touched, and only names and sizes are read.
+
+**The sidebar** sits behind a small tab at the edge of the screen, like Samsung's edge panel: a column of buttons for the apps,
+folders and websites you want at hand, and for Sweep, a screenshot, the clipboard, Task Manager or locking the computer. Its +
+button adds one, a right click moves or removes it, <kbd>Win</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd> opens it from the keyboard (or any
+shortcut you choose), and the tab can be dragged anywhere along the edge, or across to the other side.
+
+**The home panel** opens from the date or with <kbd>Win</kbd>+<kbd>N</kbd>:
 
 - player with seeking, timer and focus mode;
 - stash: the last things you copied, and files you dropped on the pill, ready to be dragged out again into any program;
-- to-do list, notifications, calendar. “Dentist at 3 pm tomorrow” is enough to add an event;
-- two sticky notes above the calendar, each of which can be pinned to a day, which then gets a line in its colour.
+- to-do list and notifications;
+- a calendar. “Dentist at 3 pm tomorrow” is enough to add an event, and days with something on them get a line;
+- two sticky notes above it, yellow and pink as on a corkboard. Pin one to a day and give it a time on a clock face, and that
+  day gets a line in the note's colour;
+- your Google Calendar too, once its secret iCal address is pasted in the settings; the panel offers the way there.
+
+**Reminders** come as a card at the top right of the screen, 30 minutes before an event or a note with a time (or 15, or an
+hour, or never), with *In 5 minutes* and *Dismiss*.
+
+**Music** has an island of its own: the cover, the title and a key to play or pause. Its panel shows the player and, with
+[Aeri](https://github.com/grapedjuice/aeri), the songs that come next, with like, repeat and shuffle. Song titles from video sites
+lose “(Official Video)” and the like.
+
+**GitHub** has an island with today's contributions. Its panel shows the grid of the year, the latest commits in the repositories
+on this computer and, once GitHub's own command line is signed in, the whole account: private contributions, repositories, open
+pull requests and issues, and unread notifications. Out of the box it shows my account (Epinnn14) and my repositories folder; put
+your name under *Settings → Weather and accounts*, and your folder as `repos` under `[feeds]` in `config.toml`.
 
 **What you copied** opens with <kbd>Win</kbd>+<kbd>V</kbd>: texts, links, colours, files, and pictures you can actually see.
 Type to search, arrows to choose, and <kbd>Enter</kbd> puts it right where you were typing. What you use often can be kept for good.
@@ -74,6 +93,10 @@ mode, colour picker, night light, and the icons other programs keep in the notif
 Colours follow the wallpaper. There is a dark and a light theme, keyboard control everywhere, names and values for screen readers,
 and no movement when Windows is told to show no animations.
 
+**It answers to the touch.** Icons give way when pressed and hop when they open something, until its window is there. Buttons
+light up from the point of the click, islands rise to meet the pointer. There is a calm style without the bounces, and
+three speeds.
+
 **Languages:** English, Čeština, Deutsch, Español, Français, Italiano, Magyar, Polski, Português, Tiếng Việt, Türkçe, Русский, 日本語,
 简体中文, 繁體中文 and 한국어. BarOK follows the display language of Windows, or the one you choose under *Settings → General*. A better word
 or another language is [a small change](CONTRIBUTING.md#languages).
@@ -88,6 +111,7 @@ or another language is [a small change](CONTRIBUTING.md#languages).
 | <kbd>Win</kbd>+<kbd>B</kbd> | focus the first notification-area icon in quick settings. Use the arrows to choose one and <kbd>Shift</kbd>+<kbd>F10</kbd> or the Menu key to open its menu |
 | <kbd>Win</kbd>+<kbd>V</kbd> | what you copied; <kbd>Ctrl</kbd>+<kbd>Enter</kbd> copies it without pasting, <kbd>Ctrl</kbd>+<kbd>P</kbd> keeps it, <kbd>Ctrl</kbd>+<kbd>Tab</kbd> shows only pictures, texts or files |
 | <kbd>Alt</kbd>+<kbd>Tab</kbd> | windows |
+| <kbd>Win</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd> | the sidebar; another shortcut can be set under *Settings → Sidebar* |
 | middle click on an app | new window by default. Turn on *Settings → Bar → Apps → Middle-click to close an app* to close all its windows instead |
 | drag a window's preview | move the window there, also to another screen; <kbd>Esc</kbd> puts it back |
 | right click | menu; <kbd>Shift</kbd>+right click on a notification-area icon to pin it, unpin it or end its program |
@@ -119,19 +143,27 @@ Replacing a part of the system is only acceptable if it can never leave you with
 
 ## Getting it
 
-BarOK is built from this code on your own computer, so you know exactly what runs. You need Windows 11 on x64,
-[Rust](https://rustup.rs) and the Visual Studio C++ build tools (the "Desktop development with C++" part of the installer). Then:
+You need Windows 11 on x64.
+
+**Download.** Every [release](https://github.com/Epinnn14/BarOK/releases/latest) has `barok.exe`, a zip with the licence beside it,
+and `SHA256SUMS.txt` to check both. Windows may say it does not know the program, because it is not signed; *More info → Run
+anyway* starts it. Then, in a terminal in the folder where it is:
+
+```
+barok.exe --try        beside the Windows taskbar, no keys taken
+barok.exe --install    copies it to your programs, with a shortcut, and starts it with Windows
+```
+
+**Or build it** from this code on your own computer, so you know exactly what runs. You need [Rust](https://rustup.rs) and the
+Visual Studio C++ build tools (the "Desktop development with C++" part of the installer):
 
 ```
 cargo build --release
-target\release\barok.exe --try        beside the Windows taskbar, no keys taken
-target\release\barok.exe              the real thing
-target\release\barok.exe --install    copies it to your programs, with a shortcut, and starts it with Windows
+target\release\barok.exe --try
+target\release\barok.exe --install
 ```
 
-The first build takes a few minutes. If you would rather not build it, every release under
-[Releases](https://github.com/Epinnn14/BarOK/releases) has `barok.exe` for Windows 11 on x64, a zip with the licence beside it,
-and `SHA256SUMS.txt` to check both. Each push to GitHub also builds `barok.exe` under *Actions*.
+The first build takes a few minutes. Each push to GitHub also builds `barok.exe` under *Actions*.
 
 `--quit` ends it, and `--uninstall` (or *Installed apps* in Windows) removes it, with everything it added elsewhere. Settings, to-dos and the rest live in
 `%LOCALAPPDATA%\BarOK`; `config.toml` can be edited by hand. What BarOK did and what went wrong is in `barok.log` there
@@ -171,6 +203,8 @@ There is no telemetry and no account. Nothing talks to the network until you swi
 | GitHub activity | your public contributions page, once you enter a user name; with GitHub's command line signed in, your own account through it (contributions, repositories, pull requests, issues, unread notifications) and your picture from GitHub's picture server. BarOK never sees the password or the token |
 | Calendars | the `.ics` addresses you add |
 | AI plan limits | the `https://` addresses you add, if any |
+| Notes and reminders | nothing: sticky notes, their days and times stay in `%LOCALAPPDATA%\BarOK` |
+| Sidebar | nothing: its buttons open what you put on them |
 | Sweep | nothing: it reads the names and sizes of folders on this computer, and moves only what you choose to the Recycle Bin |
 | Up next | while the music panel is open, BarOK listens to Aeri at `127.0.0.1:26540` (once *Stream Deck* is on in Aeri) and fetches the covers of the songs from YouTube's picture servers, nothing else |
 
@@ -238,7 +272,9 @@ almost all of the code are theirs; the history of their work is kept in this rep
   among the games the bar steps aside for;
 - a power button at the end of the bar, and a bar without usage gauges out of the box, which hides until the pointer reaches
   the bottom of the screen or the Windows key is pressed;
-- a sidebar at the right edge with buttons of your own for apps, folders, websites and actions;
+- a sidebar at either edge with buttons of your own for apps, folders, websites and actions, and a shortcut of your own;
+- two sticky notes for the calendar with a clock face for their time, lines under busy days, reminders at the top right of the
+  screen, and a way to Google Calendar;
 - Sweep, after [eay-sweep](https://github.com/Eay-Core/eay-sweep): memory and disk C: in the pill, and a panel with the space on
   the disk and the caches and build folders that can go to the Recycle Bin;
 - `--install` always starts it with Windows;
