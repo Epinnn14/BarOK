@@ -688,3 +688,7 @@ Reminder = 알림
 Reminders = 알림
 Right = 오른쪽
 Tomorrow = 내일
+Hour = 시
+No time = 시간 없음
+Choose the hour = 시를 고르세요
+Choose the minutes = 분을 고르세요

@@ -90,6 +90,8 @@ pub struct Todo {
 pub struct Sticky {
     pub text: String,
     pub day: Option<Date>,
+    /// Minutes after midnight on that day, if it has a time.
+    pub minutes: Option<i64>,
 }
 
 /// Always this many notes, whatever the file held.
@@ -188,7 +190,7 @@ mod tests {
     }
     #[test]
     fn always_two_notes() {
-        let one = vec![Sticky { text: "milk".into(), day: Some(Date::new(2026, 12, 31)) }];
+        let one = vec![Sticky { text: "milk".into(), day: Some(Date::new(2026, 12, 31)), minutes: Some(14 * 60 + 30) }];
         let two = stickies(one.clone());
         assert_eq!(two.len(), STICKIES);
         assert_eq!(two[0], one[0]);

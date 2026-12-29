@@ -687,3 +687,7 @@ Reminder = Rappel
 Reminders = Rappels
 Right = Droite
 Tomorrow = Demain
+Hour = Heure
+No time = Sans heure
+Choose the hour = Choisissez l’heure
+Choose the minutes = Choisissez les minutes

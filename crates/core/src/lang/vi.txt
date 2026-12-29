@@ -690,3 +690,7 @@ Reminder = Lời nhắc
 Reminders = Lời nhắc
 Right = Phải
 Tomorrow = Ngày mai
+Hour = Giờ
+No time = Không có giờ
+Choose the hour = Chọn giờ
+Choose the minutes = Chọn phút

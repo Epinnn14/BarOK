@@ -147,7 +147,7 @@ fn items(st: &State, monitor: isize, m: &Menu) -> Vec<Option<Item>> {
                         _ => short(d),
                     };
                     let glyph = if pinned == Some(d) { g::CHECK } else { g::CALENDAR };
-                    i(glyph, &name, Act::StickyDay(*k, Some(d)))
+                    i(glyph, &name, Act::Clock(*k, d, None))
                 })
                 .collect();
             if pinned.is_some() {
@@ -156,6 +156,7 @@ fn items(st: &State, monitor: isize, m: &Menu) -> Vec<Option<Item>> {
             }
             v
         }
+        Menu::Clock(..) => vec![],
         Menu::Power => vec![
             i(g::LOCK, tr("Lock"), Act::Session(Session::Lock)),
             i(g::MOON, tr("Sleep"), Act::Session(Session::Sleep)),
@@ -203,6 +204,9 @@ fn items(st: &State, monitor: isize, m: &Menu) -> Vec<Option<Item>> {
 }
 
 pub fn size(st: &State, sh: &Shared, ctx: Ctx, m: &Menu) -> (f32, f32) {
+    if let Menu::Clock(..) = m {
+        return super::clock::SIZE;
+    }
     let v = items(st, ctx.monitor, m);
     let w = v.iter().flatten().map(|i| sh.measure(&i.label, 13.0, if i.glyph == QUESTION { 600 } else { 400 }, None).0 - if i.glyph == QUESTION { 28.0 } else { 0.0 });
     let w = w.fold(120.0, f32::max).min(320.0);
@@ -210,6 +214,9 @@ pub fn size(st: &State, sh: &Shared, ctx: Ctx, m: &Menu) -> (f32, f32) {
 }
 
 pub fn draw(ui: &mut Ui, m: &Menu) {
+    if let Menu::Clock(note, day, hour) = m {
+        return super::clock::draw(ui, *note, *day, *hour);
+    }
     let c = ui.c;
     let mut a = ui.p.area().inset(7.0, 7.0);
     for i in items(ui.st, ui.ctx.monitor, m) {

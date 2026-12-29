@@ -687,3 +687,7 @@ Reminder = Erinnerung
 Reminders = Erinnerungen
 Right = Rechts
 Tomorrow = Morgen
+Hour = Stunde
+No time = Ohne Uhrzeit
+Choose the hour = Stunde wählen
+Choose the minutes = Minuten wählen

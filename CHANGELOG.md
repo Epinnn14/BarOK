@@ -27,7 +27,8 @@ contributors, with the name changed.
   screen the tab stays away.
 - Two sticky notes above the calendar in the home panel, yellow and pink as on a corkboard. Write on them, and pin one to
   a day from its menu (today, the next days or the day chosen in the calendar): that day gets a line in the note's colour,
-  and the note shows in its list. Days with events get a line
+  and the note shows in its list. Then a clock face asks for the time: the hour on two rings (1–12 outside, 13–00 inside),
+  then the minutes in fives; *No time* keeps the day alone. A note with a time is reminded like an event. Days with events get a line
   instead of dots. Settings → Home panel switches the notes off.
 - Reminders: 30 minutes before an event (or 15, or an hour, or never, in Settings → Notifications) a card comes at the top
   right of the main screen, with *In 5 minutes* and *Dismiss*. It covers events from calendars, own events with a time and

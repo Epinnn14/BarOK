@@ -687,3 +687,7 @@ Reminder = Emlékeztető
 Reminders = Emlékeztetők
 Right = Jobb
 Tomorrow = Holnap
+Hour = Óra
+No time = Időpont nélkül
+Choose the hour = Válaszd ki az órát
+Choose the minutes = Válaszd ki a percet

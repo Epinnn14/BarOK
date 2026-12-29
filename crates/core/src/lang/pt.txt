@@ -690,3 +690,7 @@ Reminder = Lembrete
 Reminders = Lembretes
 Right = Direita
 Tomorrow = Amanhã
+Hour = Hora
+No time = Sem horário
+Choose the hour = Escolha a hora
+Choose the minutes = Escolha os minutos

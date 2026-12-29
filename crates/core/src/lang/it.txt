@@ -686,3 +686,7 @@ Reminder = Promemoria
 Reminders = Promemoria
 Right = Destra
 Tomorrow = Domani
+Hour = Ora
+No time = Senza orario
+Choose the hour = Scegli l'ora
+Choose the minutes = Scegli i minuti

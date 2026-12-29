@@ -687,3 +687,7 @@ Reminder = Připomínka
 Reminders = Připomínky
 Right = Vpravo
 Tomorrow = Zítra
+Hour = Hodina
+No time = Bez času
+Choose the hour = Vyber hodinu
+Choose the minutes = Vyber minuty

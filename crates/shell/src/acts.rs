@@ -33,8 +33,8 @@ impl App {
         }
     }
     pub fn act(&mut self, a: Act, at: At) {
-        // A menu is gone once something was chosen from it.
-        if at.slot == Slot::Menu {
+        // A menu is gone once something was chosen from it; the clock face turns from hours to minutes in place.
+        if at.slot == Slot::Menu && !matches!(a, Act::Clock(..)) {
             self.close_menu();
         }
         match a {
@@ -380,9 +380,36 @@ impl App {
                 }
                 self.act(act, at);
             }
+            Act::Clock(i, day, hour) => {
+                if hour.is_none() {
+                    if let Some(s) = self.st.stickies.get_mut(i) {
+                        s.day = Some(day);
+                        self.unsaved.stickies = true;
+                        self.after(Tick::Save, 400);
+                    }
+                    self.st.day = day;
+                }
+                match self.shown.menu.as_mut() {
+                    Some(m) => m.what = What::Menu(Menu::Clock(i, day, hour)),
+                    None => self.open_menu(What::Menu(Menu::Clock(i, day, hour)), at.monitor, at.x, at.y),
+                }
+                self.dirty |= topic::AGENDA | topic::VIEW;
+            }
+            Act::ClockSet(i, day, minutes) => {
+                if let Some(s) = self.st.stickies.get_mut(i) {
+                    (s.day, s.minutes) = (Some(day), minutes);
+                    self.unsaved.stickies = true;
+                    self.after(Tick::Save, 400);
+                }
+                self.st.day = day;
+                self.dirty |= topic::AGENDA | topic::VIEW;
+            }
             Act::StickyDay(i, day) => {
                 if let Some(s) = self.st.stickies.get_mut(i) {
                     s.day = day;
+                    if day.is_none() {
+                        s.minutes = None;
+                    }
                     self.unsaved.stickies = true;
                     self.after(Tick::Save, 400);
                     if let Some(d) = day {
@@ -403,6 +430,9 @@ impl App {
                 let day = self.st.day;
                 if let Some(s) = self.st.stickies.get_mut(i) {
                     s.day = if s.day == Some(day) { None } else { Some(day) };
+                    if s.day.is_none() {
+                        s.minutes = None;
+                    }
                     self.unsaved.stickies = true;
                     self.after(Tick::Save, 400);
                     self.dirty |= topic::AGENDA | topic::VIEW;

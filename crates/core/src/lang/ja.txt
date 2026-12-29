@@ -689,3 +689,7 @@ Reminder = リマインダー
 Reminders = リマインダー
 Right = 右
 Tomorrow = 明日
+Hour = 時
+No time = 時刻なし
+Choose the hour = 時を選択
+Choose the minutes = 分を選択

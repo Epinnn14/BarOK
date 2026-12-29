@@ -689,3 +689,7 @@ Reminder = Hatırlatma
 Reminders = Hatırlatmalar
 Right = Sağ
 Tomorrow = Yarın
+Hour = Saat
+No time = Saatsiz
+Choose the hour = Saati seçin
+Choose the minutes = Dakikayı seçin

@@ -689,3 +689,7 @@ Reminder = Recordatorio
 Reminders = Recordatorios
 Right = Derecha
 Tomorrow = Mañana
+Hour = Hora
+No time = Sin hora
+Choose the hour = Elige la hora
+Choose the minutes = Elige los minutos

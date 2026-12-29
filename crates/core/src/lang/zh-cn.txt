@@ -689,3 +689,7 @@ Reminder = 提醒
 Reminders = 提醒
 Right = 右
 Tomorrow = 明天
+Hour = 小时
+No time = 不设时间
+Choose the hour = 选择小时
+Choose the minutes = 选择分钟

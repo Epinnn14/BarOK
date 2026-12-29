@@ -81,6 +81,8 @@ pub enum Menu {
     Side(usize),
     /// The days a sticky note can be pinned to.
     Sticky(usize),
+    /// A clock face to choose the time of a note on a day: the hour first, then (with the hour) the minutes.
+    Clock(usize, Date, Option<u8>),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -264,6 +266,10 @@ pub enum Act {
     StickyPin(usize),
     /// Pin a sticky note to this day, or to none.
     StickyDay(usize, Option<Date>),
+    /// The note goes on this day, and its clock face shows the hours, or with an hour the minutes.
+    Clock(usize, Date, Option<u8>),
+    /// The note's day and time are chosen; no time keeps the day alone.
+    ClockSet(usize, Date, Option<i64>),
     /// The reminder goes: for five minutes (true), or for good.
     Remind(bool),
     /// Do what a button of the sidebar is for.
@@ -765,7 +771,9 @@ impl State {
         if self.cfg.home.stickies {
             for s in &self.stickies {
                 let Some(day) = s.day else { continue };
-                if let Some(e) = barok_core::quickadd::parse(&s.text, day, day).filter(|e| e.minutes.is_some()) {
+                if let Some(m) = s.minutes {
+                    v.push((day.at(m), if s.text.trim().is_empty() { "Note".to_string() } else { s.text.trim().to_string() }));
+                } else if let Some(e) = barok_core::quickadd::parse(&s.text, day, day).filter(|e| e.minutes.is_some()) {
                     v.push((day.at(e.minutes.unwrap_or(0)), e.title));
                 }
             }

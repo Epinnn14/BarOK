@@ -186,7 +186,13 @@ fn stickies(ui: &mut Ui, a: Rect) {
             ui.p.unclip();
         }
         let (label, tip) = match s.day {
-            Some(d) => (short(d), tr("Choose another day, or take it off")),
+            Some(d) => (
+                match s.minutes {
+                    Some(m) => format!("{} · {}", short(d), clock(m, st.h24())),
+                    None => short(d),
+                },
+                tr("Choose another day, or take it off"),
+            ),
             None => (tr("Pin to a day").to_string(), tr("Choose the day it belongs to")),
         };
         let w = ui.p.measure(&label, 11.5, 600) + 24.0;
@@ -506,7 +512,8 @@ fn calendar(ui: &mut Ui, mut a: Rect) {
         ui.p.fill(r, 11.0, c.card);
         ui.p.fill(rect(r.x + 7.0, r.y + 8.0, 3.0, r.h - 16.0), 1.5, note_color(i));
         r.cut_left(18.0);
-        ui.text(tr("Note"), r.cut_left(62.0), 12.5, 600, c.dim);
+        let when = st.stickies.get(i).and_then(|s| s.minutes).map_or(tr("Note").to_string(), |m| clock(m, st.h24()));
+        ui.text(&when, r.cut_left(62.0), 12.5, 600, c.dim);
         ui.icon_button(r.cut_right(32.0).center(26.0, 26.0), g::CLOSE, tr("Take it off this day"), Act::StickyPin(i));
         let text = st.draft(Field::Sticky(i as u8)).trim().to_string();
         if text.is_empty() {

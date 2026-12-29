@@ -686,3 +686,7 @@ Reminder = Напоминание
 Reminders = Напоминания
 Right = Справа
 Tomorrow = Завтра
+Hour = Час
+No time = Без времени
+Choose the hour = Выберите час
+Choose the minutes = Выберите минуты

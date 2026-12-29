@@ -686,3 +686,7 @@ Reminder = Przypomnienie
 Reminders = Przypomnienia
 Right = Prawa
 Tomorrow = Jutro
+Hour = Godzina
+No time = Bez godziny
+Choose the hour = Wybierz godzinę
+Choose the minutes = Wybierz minuty
