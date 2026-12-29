@@ -158,6 +158,22 @@ pub struct Config {
     pub ai: Ai,
     pub music: Music,
     pub sweep: Sweep,
+    pub side: Side,
+}
+
+/// The sidebar at the right edge of the screen.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Side {
+    pub on: bool,
+    /// Where its handle sits along the edge, 0 at the top to 1 at the bottom.
+    pub at: f32,
+    pub items: Vec<crate::shortcuts::Shortcut>,
+}
+impl Default for Side {
+    fn default() -> Self {
+        Self { on: true, at: 0.4, items: crate::shortcuts::first(REPOS) }
+    }
 }
 
 /// Memory, disk and junk, as eay-sweep shows them.
@@ -494,6 +510,7 @@ impl Config {
             ai: section(&t, "ai"),
             music: section(&t, "music"),
             sweep: section(&t, "sweep"),
+            side: section(&t, "side"),
         };
         // A file from before the music section had the bar of those days; one that was never changed gets today's.
         if !t.contains_key("music") && c.bar.order == Island::OLD_DEFAULT {
@@ -545,6 +562,7 @@ impl Config {
         }
         self.alerts.seconds = self.alerts.seconds.clamp(2, 60);
         self.home.focus_minutes = self.home.focus_minutes.clamp(1, 240);
+        self.side.at = if self.side.at.is_finite() { self.side.at.clamp(0.1, 0.9) } else { 0.4 };
     }
     pub fn load(path: &Path) -> Config {
         let Some(t) = crate::store::read(path) else { return Config::default() };

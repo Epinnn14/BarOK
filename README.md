@@ -26,6 +26,10 @@ Hover over a player on the bar to play, pause or skip tracks from its window pre
 player offers to Windows when it can match the app to a single media session. Turn off *Settings → Home panel → Music*
 to hide these controls.
 
+**The sidebar** sits behind a small tab at the right edge of the screen, like Samsung's edge panel: a column of buttons for the
+apps, folders and websites you want at hand, and for Sweep, a screenshot, the clipboard or locking the computer. Its + button adds
+one, a right click moves or removes it, and *Settings → Sidebar* switches it off or moves the tab.
+
 **It answers to the touch.** Icons give way when pressed and hop when they open something, until its window is there. Buttons
 light up from the point of the click, islands rise to meet the pointer. There is a calm style without the bounces, and
 three speeds.
@@ -232,6 +236,7 @@ almost all of the code are theirs; the history of their work is kept in this rep
   among the games the bar steps aside for;
 - a power button at the end of the bar, and a bar without usage gauges out of the box, which hides until the pointer reaches
   the bottom of the screen or the Windows key is pressed;
+- a sidebar at the right edge with buttons of your own for apps, folders, websites and actions;
 - Sweep, after [eay-sweep](https://github.com/Eay-Core/eay-sweep): memory and disk C: in the pill, and a panel with the space on
   the disk and the caches and build folders that can go to the Recycle Bin;
 - `--install` always starts it with Windows;

@@ -113,6 +113,20 @@ fn items(st: &State, monitor: isize, m: &Menu) -> Vec<Option<Item>> {
             v.extend(barok_core::i18n::locales().iter().map(|l| line(l.code, l.name())));
             v
         }
+        Menu::Side(k) => {
+            let last = st.cfg.side.items.len().saturating_sub(1);
+            let mut v = vec![];
+            if *k > 0 {
+                v.push(i(g::UP, tr("Move up"), Act::SideMove(*k, -1)));
+            }
+            if *k < last {
+                v.push(i(g::DOWN, tr("Move down"), Act::SideMove(*k, 1)));
+            }
+            v.push(i(g::SETTINGS, tr("Edit"), Act::Open(What::Settings(Page::Side))));
+            v.push(None);
+            v.push(bad(g::DELETE, tr("Remove"), Act::SideRemove(*k)));
+            v
+        }
         Menu::Power => vec![
             i(g::LOCK, tr("Lock"), Act::Session(Session::Lock)),
             i(g::MOON, tr("Sleep"), Act::Session(Session::Sleep)),

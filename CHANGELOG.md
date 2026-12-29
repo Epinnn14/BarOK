@@ -18,6 +18,11 @@ contributors, with the name changed.
   touched, and only names and sizes are read.
 - Sweep looks for junk by itself 45 seconds after the laptop starts or wakes (later if a game is running), so the panel is
   ready when it opens. Otherwise only *Look again* and a clean-up start it.
+- A sidebar, like Samsung's edge panel: a small tab at the right edge of the screen opens a column of buttons for apps,
+  folders, websites and things BarOK does (Sweep, screenshot, clipboard, home, settings, show desktop, Task Manager, lock).
+  The + button adds one, a right click moves or removes it, and Settings → Sidebar switches it off, moves the tab up or down
+  and lists the buttons. It starts with Downloads, Github Random, GitHub, Sweep, screenshot and settings. Over something full
+  screen the tab stays away.
 - Settings → Sweep: the rings in the pill, a Sweep island for the bar, the folders to look in, and the Recycle Bin.
 
 ## 0.1.4

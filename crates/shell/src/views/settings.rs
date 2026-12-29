@@ -29,6 +29,7 @@ fn page(p: Page) -> (char, &'static str) {
         Page::Ai => (g::BOLT, tr("AI limits")),
         Page::Feeds => (g::GLOBE, tr("Weather and accounts")),
         Page::Sweep => (g::DISK, tr("Sweep")),
+        Page::Side => (g::PIN, tr("Sidebar")),
         Page::Privacy => (g::SHIELD, tr("Privacy")),
         Page::About => (g::INFO, tr("About")),
     }
@@ -160,6 +161,15 @@ impl List<'_, '_, '_> {
             if let Some(s) = self.ui.out.spots.last_mut() {
                 s.detail = title.into();
             }
+        }
+    }
+    /// A row with small buttons at its end.
+    fn tools(&mut self, title: &str, sub: &str, buttons: &[(char, &str, Act)]) {
+        let w = buttons.len() as f32 * 36.0;
+        let Some(q) = self.row(title, sub, w) else { return };
+        for (n, (glyph, label, act)) in buttons.iter().enumerate() {
+            let r = rect(q.right() - w + n as f32 * 36.0 + 2.0, q.cy() - 16.0, 32.0, 32.0);
+            self.ui.icon_button(r, *glyph, label, act.clone()).detail = title.into();
         }
     }
     fn note(&mut self, s: &str) {
@@ -461,6 +471,35 @@ fn rows(l: &mut List, p: Page) {
             l.field(tr("Add a calendar"), tr("Private .ics address from Google, Outlook or Apple"), Field::Calendar, "https://…");
             l.section(tr("Accounts"));
             l.field("GitHub", tr("Shows public contributions of this user"), Field::Github, tr("User name"));
+        }
+        Page::Side => {
+            l.toggle(tr("Sidebar"), tr("A small tab at the right edge of the screen opens it"), cfg.side.on, |c| c.side.on ^= true);
+            l.pick(
+                tr("Where the tab sits"),
+                "",
+                &[(tr("Top"), 0.2), (tr("Middle"), 0.4), (tr("Bottom"), 0.7)].map(|(n, v): (&str, f32)| (n, (cfg.side.at - v).abs() < 0.05, Rc::new(move |c: &mut Config| c.side.at = v) as Change)),
+            );
+            l.section(tr("Buttons"));
+            let last = cfg.side.items.len().saturating_sub(1);
+            for (k, s) in cfg.side.items.iter().enumerate() {
+                let kind = match s.kind {
+                    barok_core::shortcuts::Kind::App => tr("App"),
+                    barok_core::shortcuts::Kind::Folder => tr("Folder"),
+                    barok_core::shortcuts::Kind::Web => tr("Website"),
+                    barok_core::shortcuts::Kind::Action => tr("Action"),
+                };
+                let mut b = vec![];
+                if k > 0 {
+                    b.push((g::UP, tr("Move up"), Act::SideMove(k, -1)));
+                }
+                if k < last {
+                    b.push((g::DOWN, tr("Move down"), Act::SideMove(k, 1)));
+                }
+                b.push((g::DELETE, tr("Remove"), Act::SideRemove(k)));
+                l.tools(&super::side::name(st, s), kind, &b);
+            }
+            l.button(tr("Add a button"), tr("Apps, folders, websites and actions"), tr("Add"), Act::SideTab(Some(barok_core::shortcuts::Kind::App)));
+            l.note(tr("In the sidebar itself, the + button adds and a right click on a button moves or removes it."));
         }
         Page::Sweep => {
             l.section(tr("On the bar"));

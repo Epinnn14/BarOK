@@ -1233,6 +1233,10 @@ impl App {
                 c.bar.icons.insert(id.clone(), path.clone());
             }),
             Msg::Picked(p) => self.picked(p),
+            Msg::SideFolder(path) => {
+                let name = barok_core::shortcuts::folder_name(&path);
+                self.side_add(barok_core::shortcuts::Shortcut::new(barok_core::shortcuts::Kind::Folder, path, name));
+            }
             Msg::Queue(v) => {
                 st.queue = v.map_or(Queue::Off, Queue::Live);
                 self.dirty |= topic::QUEUE;
@@ -1839,6 +1843,9 @@ impl App {
         if p.what == What::Switcher {
             self.clear_switch();
         }
+        if p.what == What::Side {
+            self.st.side_tab = None;
+        }
         self.commit_field();
         self.set_field(None);
         self.forget_password();
@@ -2176,6 +2183,16 @@ impl App {
         }
     }
 
+    /// Puts a button in the sidebar, unless it is there already, and shows the buttons again.
+    pub fn side_add(&mut self, s: barok_core::shortcuts::Shortcut) {
+        self.st.side_tab = None;
+        self.set(move |c| {
+            if !c.side.items.iter().any(|x| x.same(&s)) {
+                c.side.items.push(s.clone());
+            }
+        });
+        self.dirty |= topic::VIEW;
+    }
     /// Sweep looks for junk again, unless it is already looking.
     pub fn sweep_scan(&mut self) {
         if self.st.sweep.scanning {

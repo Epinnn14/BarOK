@@ -62,6 +62,8 @@ pub enum Msg {
     Swept(Vec<barok_core::sweep::Group>),
     /// What moving it to the Recycle Bin did.
     Cleaned(os::sweep::Cleaned),
+    /// A folder was chosen for the sidebar.
+    SideFolder(String),
     Limits(Vec<Plan>, Found),
     Release(crate::update::Answer),
     /// How much of the new version is here, 0–1.
@@ -667,6 +669,16 @@ pub fn wallpaper(link: &Link, main: (i32, i32), screens: Vec<(isize, i32, i32, i
             })
             .collect();
         link.send(Msg::Wallpaper(small, accent, blurred));
+    });
+}
+
+/// Let the user choose a folder for the sidebar.
+pub fn choose_folder(link: &Link) {
+    let link = link.clone();
+    thread("folder", move || {
+        if let Some(p) = crate::pick::folder() {
+            link.send(Msg::SideFolder(p));
+        }
     });
 }
 

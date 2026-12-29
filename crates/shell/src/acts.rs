@@ -355,6 +355,52 @@ impl App {
             Act::Wallpaper(p) => util::thread("set wallpaper", move || {
                 wallpaper::set(&p);
             }),
+            Act::Shortcut(s) => {
+                use barok_core::shortcuts::Kind as Of;
+                let act = match s.kind {
+                    Of::App => Act::App(s.target),
+                    Of::Folder => Act::Url(crate::views::side::place(&s.target)),
+                    Of::Web if s.target.starts_with("https://") => Act::Url(s.target),
+                    Of::Web => Act::None,
+                    Of::Action => match s.target.as_str() {
+                        "sweep" => Act::Open(What::Widget(barok_core::config::Island::Sweep)),
+                        "screenshot" => Act::Url("ms-screenclip:".into()),
+                        "clipboard" => Act::Open(What::Clips),
+                        "home" => Act::Open(What::Home),
+                        "settings" => Act::Open(What::Settings(Page::General)),
+                        "desktop" => Act::ShowDesktop,
+                        "taskmgr" => Act::Url("taskmgr.exe".into()),
+                        "lock" => Act::Session(Session::Lock),
+                        _ => Act::None,
+                    },
+                };
+                // The sidebar has done its part.
+                if matches!(act, Act::App(_)) {
+                    self.close(false);
+                }
+                self.act(act, at);
+            }
+            Act::SideAdd(s) => self.side_add(s),
+            Act::SideRemove(k) => {
+                self.set(move |c| {
+                    if k < c.side.items.len() {
+                        c.side.items.remove(k);
+                    }
+                });
+                self.dirty |= topic::VIEW;
+            }
+            Act::SideMove(k, by) => {
+                self.set(move |c| barok_core::shortcuts::shift(&mut c.side.items, k, by));
+                self.dirty |= topic::VIEW;
+            }
+            Act::SideTab(t) => {
+                self.st.side_tab = t;
+                if self.panel() != Some(&What::Side) {
+                    self.open(What::Side, Some(at.monitor), None);
+                }
+                self.dirty |= topic::VIEW | topic::EDIT;
+            }
+            Act::SideFolder => jobs::choose_folder(&self.link),
             Act::SweepScan => self.sweep_scan(),
             Act::SweepChoose(k) => {
                 let s = &mut self.st.sweep;
@@ -661,6 +707,23 @@ impl App {
                     self.say(tr("There is no such file"), &from);
                 }
             }
+            Field::SideApp => {
+                let q = text.to_lowercase();
+                let first = self.st.apps.iter().filter(|x| x.name.to_lowercase().contains(&q)).min_by_key(|x| (!x.name.to_lowercase().starts_with(&q), x.name.to_lowercase())).map(|x| x.id.clone());
+                if let Some(id) = first.filter(|_| !q.is_empty()) {
+                    clear(self);
+                    self.side_add(barok_core::shortcuts::Shortcut::new(barok_core::shortcuts::Kind::App, id, ""));
+                }
+            }
+            Field::SideWeb => match barok_core::shortcuts::web_address(&text) {
+                Some(url) => {
+                    clear(self);
+                    let name = barok_core::shortcuts::web_name(&url);
+                    self.side_add(barok_core::shortcuts::Shortcut::new(barok_core::shortcuts::Kind::Web, url, name));
+                }
+                None if !text.is_empty() => self.say(tr("Only addresses that start with https:// work"), &text),
+                None => {}
+            },
             Field::SweepFolder => {
                 let dir = text.trim().trim_matches('"').trim_end_matches('\\').to_string();
                 let dir = if dir.ends_with(':') { format!("{dir}\\") } else { dir };

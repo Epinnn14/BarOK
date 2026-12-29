@@ -136,6 +136,8 @@ pub enum Slot {
     Sheet,
     Pop,
     Bar(Island),
+    /// The tab of the sidebar.
+    Handle,
 }
 
 pub struct Overlay {
@@ -166,6 +168,8 @@ pub struct Overlay {
     sheet: Option<Surface>,
     menu: Option<Surface>,
     tip: Option<Surface>,
+    /// The tab at the right edge that opens the sidebar.
+    handle: Option<Surface>,
     /// The picture under the pointer, and the outline and the shade of the place the window goes to.
     cargo: Option<Surface>,
     target: Option<[Frame; 2]>,
@@ -234,6 +238,7 @@ impl Overlay {
             sheet: None,
             menu: None,
             tip: None,
+            handle: None,
             cargo: None,
             target: None,
             leaving: vec![],
@@ -283,7 +288,7 @@ impl Overlay {
         };
         self.style = GlassStyle::new(&self.gfx, backdrop, self.scale, Self::shadow(st))?;
         let cx = Cx { gfx: &self.gfx, st, motion, ctx: self.ctx, scale: self.scale, lens: &self.lens };
-        for s in self.bar.iter_mut().map(|b| &mut b.1).chain([&mut self.pop, &mut self.sheet, &mut self.menu, &mut self.tip, &mut self.cargo].into_iter().flatten()) {
+        for s in self.bar.iter_mut().map(|b| &mut b.1).chain([&mut self.pop, &mut self.sheet, &mut self.menu, &mut self.tip, &mut self.handle, &mut self.cargo].into_iter().flatten()) {
             s.redo(&cx, &self.style)?;
         }
         self.target = None;
@@ -423,6 +428,7 @@ impl Overlay {
             match &p.what {
                 w if in_the_middle(w) => layout::middle(cx.ctx, s),
                 What::Menu(_) => layout::at(st, cx.ctx, p.from.x, p.from.y, s),
+                What::Side => layout::side(st, cx.ctx, s),
                 // Magnified apps reach above the bar.
                 What::Tip(_) => layout::above(st, cx.ctx, p.from, s, if apps.is_some_and(|a| a.contains(p.from.cx(), p.from.cy())) { 19.0 } else { 9.0 }),
                 w if st.cfg.bar.floating_panels && panel_owner(st, w).is_some() => layout::popover(st, cx.ctx, p.from, s),
@@ -445,6 +451,7 @@ impl Overlay {
                     self.panels.Children()?.InsertAtTop(&s.glass.root)?;
                     let at = match &p.what {
                         What::Menu(_) => (p.from.x, p.from.y),
+                        What::Side => (r.right(), r.cy()),
                         _ if anchor == (0.5, 0.5) => (r.cx(), r.cy()),
                         _ => (p.from.cx(), if bottom { r.bottom() } else { r.y }),
                     };
@@ -458,6 +465,33 @@ impl Overlay {
                     self.leaving.push((s, None));
                 }
                 (None, None) => {}
+            }
+        }
+        // The tab of the sidebar, unless the sidebar is out or something is full screen.
+        let side_open = panel.as_ref().is_some_and(|p| p.what == What::Side);
+        let tab = st.cfg.side.on && !self.kept_off && !side_open;
+        match (self.handle.as_mut(), tab) {
+            (Some(s), true) => s.update(&cx, &What::Handle, layout::handle(st, cx.ctx), dirty, motion.panel())?,
+            (None, true) => {
+                let r = layout::handle(st, cx.ctx);
+                let s = Surface::new(&cx, &self.style, size, &What::Handle, r, (1.0, 0.5))?;
+                self.panels.Children()?.InsertAtTop(&s.glass.root)?;
+                s.glass.pop_in((r.right() * self.scale, r.cy() * self.scale), motion.popover())?;
+                self.handle = Some(s);
+            }
+            (Some(_), false) => {
+                let s = self.handle.take().unwrap();
+                s.glass.pop_out(motion.popover().mul_f32(0.6))?;
+                self.leaving.push((s, None));
+            }
+            (None, false) => {}
+        }
+        if self.side == Side::Gone {
+            if self.stays(st) {
+                self.hide_at = None;
+                win::visible(self.show, true);
+            } else if self.hide_at.is_none() {
+                self.hide_at = Some(Instant::now() + motion.popover());
             }
         }
         self.haul(st, motion, shown.cargo.as_ref(), dirty)?;
@@ -613,6 +647,11 @@ impl Overlay {
             let r = px(r, k);
             v.push((r.x as i32, r.y as i32, r.right() as i32, r.bottom() as i32, 0));
         }
+        if let Some(h) = self.handle.as_ref().filter(|_| !self.kept_off) {
+            // From the tab to the edge, which is easy to hit.
+            let r = px(rect(h.rect.x - 4.0, h.rect.y, self.ctx.w - h.rect.x + 4.0, h.rect.h), k);
+            v.push((r.x as i32, r.y as i32, r.right() as i32, r.bottom() as i32, 0));
+        }
         for s in self.bar.iter().filter(|b| self.side.shows(b.0)).map(|b| &b.1).chain([&self.pop, &self.sheet, &self.menu].into_iter().flatten()) {
             let r = px(s.rect, k);
             v.push((r.x as i32, r.y as i32, r.right() as i32, r.bottom() as i32, (views::radius(&s.what, s.rect.h) * k) as i32));
@@ -665,6 +704,7 @@ impl Overlay {
             Slot::Menu => self.menu.as_ref(),
             Slot::Sheet => self.sheet.as_ref(),
             Slot::Pop => self.pop.as_ref(),
+            Slot::Handle => self.handle.as_ref(),
             Slot::Bar(i) => self.bar.iter().find(|b| b.0 == i).map(|b| &b.1),
         }
     }
@@ -675,6 +715,7 @@ impl Overlay {
             Slot::Menu => self.menu.as_mut(),
             Slot::Sheet => self.sheet.as_mut(),
             Slot::Pop => self.pop.as_mut(),
+            Slot::Handle => self.handle.as_mut(),
             Slot::Bar(i) => self.bar.iter_mut().find(|b| b.0 == i).map(|b| &mut b.1),
         }?;
         Some(f(&cx, surface))
@@ -685,8 +726,14 @@ impl Overlay {
         // An open panel covers its neighbours.
         let (open, rest): (Vec<_>, Vec<_>) = self.bar.iter().filter(|b| self.side.shows(b.0)).partition(|b| !matches!(b.1.what, What::Island(_)));
         slots.extend(open.into_iter().chain(rest).map(|b| Slot::Bar(b.0)));
+        slots.push(Slot::Handle);
         slots.into_iter().find_map(|s| {
             let f = self.surface(s)?;
+            if s == Slot::Handle {
+                // The tab answers all the way to the edge.
+                let inside = !self.kept_off && x >= f.rect.x - 4.0 && y >= f.rect.y && y <= f.rect.bottom();
+                return inside.then(|| (s, f.page.hit((x - f.rect.x).clamp(0.0, f.rect.w - 1.0), y - f.rect.y)));
+            }
             let below = || {
                 let What::Island(i) = f.what else { return None };
                 self.to_the_edge(st, i, f.rect).contains(x, y).then(|| ((x - f.rect.x).min(f.rect.w - 1.0), f.rect.h / 2.0))
@@ -773,7 +820,7 @@ impl Overlay {
             self.alone = alone;
         }
         let time = self.carry(st, motion, from, |i| Some(side.shows(i)).filter(|on| *on != was.shows(i)));
-        if side == Side::Gone {
+        if side == Side::Gone && !self.stays(st) {
             // Gone from the screen altogether, so the system can hand it to the video or the game.
             self.hide_at = Some(Instant::now() + time + Duration::from_millis(60));
             if !self.kept_off {
@@ -783,6 +830,10 @@ impl Overlay {
             self.wake();
         }
         self.mask(st);
+    }
+    /// The tab of the sidebar keeps the screen's window out while the bar is away; never over something full screen.
+    fn stays(&self, st: &State) -> bool {
+        st.cfg.side.on && !self.kept_off
     }
     fn wake(&mut self) {
         self.hide_at = None;
@@ -804,7 +855,9 @@ impl Overlay {
         }
         if self.side == Side::Gone {
             self.wake();
-            self.hide_at = Some(Instant::now() + time);
+            if !self.stays(st) {
+                self.hide_at = Some(Instant::now() + time);
+            }
         }
         let _ = self.touch.at(x * self.scale, if st.cfg.bar.edge == Edge::Bottom { self.m.h as f32 } else { 0.0 }, time);
     }
@@ -932,7 +985,7 @@ impl Overlay {
         next
     }
     pub fn raise(&self) {
-        if self.side != Side::Gone {
+        if self.side != Side::Gone || self.handle.is_some() && !self.kept_off {
             win::raise(self.show);
             win::raise(self.input);
         } else if !self.kept_off {

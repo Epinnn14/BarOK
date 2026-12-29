@@ -45,6 +45,10 @@ pub enum What {
     Tip(String),
     Settings(Page),
     Welcome(u8),
+    /// The sidebar at the right edge.
+    Side,
+    /// The little tab at the edge that opens it.
+    Handle,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -71,6 +75,8 @@ pub enum Menu {
     Stash(u64),
     /// A program that may have nothing but its icon in the notification area.
     Tray(Option<u32>, String),
+    /// A button of the sidebar, by its place.
+    Side(usize),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -85,11 +91,12 @@ pub enum Page {
     Ai,
     Feeds,
     Sweep,
+    Side,
     Privacy,
     About,
 }
 impl Page {
-    pub const ALL: [Page; 12] = [Page::General, Page::Look, Page::Bar, Page::Home, Page::Search, Page::Alerts, Page::Keys, Page::Ai, Page::Feeds, Page::Sweep, Page::Privacy, Page::About];
+    pub const ALL: [Page; 13] = [Page::General, Page::Look, Page::Bar, Page::Home, Page::Search, Page::Alerts, Page::Keys, Page::Ai, Page::Feeds, Page::Sweep, Page::Side, Page::Privacy, Page::About];
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -114,6 +121,10 @@ pub enum Field {
     Limits,
     /// A folder Sweep looks for junk in.
     SweepFolder,
+    /// Finds an app to put in the sidebar.
+    SideApp,
+    /// A website to put in the sidebar.
+    SideWeb,
     Name,
     Font,
     Filter,
@@ -241,6 +252,17 @@ pub enum Act {
     /// Ask first, then move what is chosen to the Recycle Bin.
     SweepClean,
     SweepCancel,
+    /// Do what a button of the sidebar is for.
+    Shortcut(barok_core::shortcuts::Shortcut),
+    /// Put a button in the sidebar, unless it is there already.
+    SideAdd(barok_core::shortcuts::Shortcut),
+    SideRemove(usize),
+    /// Move a button up or down by so many places.
+    SideMove(usize, isize),
+    /// Show what can be added, of this kind, or the buttons again.
+    SideTab(Option<barok_core::shortcuts::Kind>),
+    /// Choose a folder with the dialog of Windows.
+    SideFolder,
     Url(String),
     Reveal(String),
     Copy(String),
@@ -468,6 +490,8 @@ pub struct State {
     pub screen_day: i64,
     pub github_repos: bool,
     pub sweep: Swept,
+    /// What the sidebar offers to add, if it is adding.
+    pub side_tab: Option<barok_core::shortcuts::Kind>,
     pub wifi_ask: Option<String>,
     pub switch: Vec<isize>,
     pub monitor: isize,
@@ -554,6 +578,7 @@ impl State {
             screen_day: 0,
             github_repos: false,
             sweep: Swept::default(),
+            side_tab: None,
             wifi_ask: None,
             switch: vec![],
             monitor: 0,
