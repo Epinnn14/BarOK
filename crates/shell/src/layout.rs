@@ -106,14 +106,22 @@ pub fn at(st: &State, ctx: Ctx, x: f32, y: f32, s: (f32, f32)) -> Rect {
 /// The tab of the sidebar, at the right edge.
 pub fn handle(st: &State, ctx: Ctx) -> Rect {
     let (w, h) = crate::views::side::HANDLE;
-    rect(ctx.w - w - 2.0, ((ctx.h - h) * st.cfg.side.at).round(), w, h)
+    let x = if st.cfg.side.left { 2.0 } else { ctx.w - w - 2.0 };
+    rect(x, ((ctx.h - h) * st.cfg.side.at).round(), w, h)
 }
 /// The sidebar, beside its tab and clear of the bar.
 pub fn side(st: &State, ctx: Ctx, s: (f32, f32)) -> Rect {
     let tab = handle(st, ctx);
     let (top, bottom) = if st.cfg.bar.edge == Edge::Bottom { (MARGIN, ctx.h - STRIP) } else { (STRIP, ctx.h - MARGIN) };
     let y = (tab.cy() - s.1 / 2.0).clamp(top, (bottom - s.1).max(top));
-    rect((ctx.w - MARGIN - s.0).round(), y.round(), s.0, s.1.min(bottom - top))
+    let x = if st.cfg.side.left { MARGIN } else { ctx.w - MARGIN - s.0 };
+    rect(x.round(), y.round(), s.0, s.1.min(bottom - top))
+}
+/// The reminder, at the top right, clear of the bar and of the sidebar's tab.
+pub fn reminder(st: &State, ctx: Ctx, s: (f32, f32)) -> Rect {
+    let tab = if st.cfg.side.on && !st.cfg.side.left { crate::views::side::HANDLE.0 + 8.0 } else { 0.0 };
+    let top = if st.cfg.bar.edge == Edge::Top { STRIP } else { MARGIN } + 4.0;
+    rect((ctx.w - MARGIN - tab - s.0).round(), top, s.0, s.1)
 }
 pub fn middle(ctx: Ctx, s: (f32, f32)) -> Rect {
     rect(((ctx.w - s.0) / 2.0).round(), ((ctx.h - s.1) / 2.0 - 12.0).max(MARGIN).round(), s.0, s.1)

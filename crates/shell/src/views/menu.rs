@@ -127,6 +127,35 @@ fn items(st: &State, monitor: isize, m: &Menu) -> Vec<Option<Item>> {
             v.push(bad(g::DELETE, tr("Remove"), Act::SideRemove(*k)));
             v
         }
+        Menu::Sticky(k) => {
+            let today = st.today();
+            let short = |d: barok_core::date::Date| {
+                let m: String = barok_core::i18n::month(d.m).chars().take(3).collect();
+                format!("{} {} {m}", barok_core::i18n::weekday_short(d.weekday()).trim_end_matches('.'), d.d)
+            };
+            let pinned = st.stickies.get(*k).and_then(|s| s.day);
+            let mut days: Vec<barok_core::date::Date> = (0..7).map(|n| today.add(n)).collect();
+            if !days.contains(&st.day) {
+                days.push(st.day);
+            }
+            let mut v: Vec<_> = days
+                .into_iter()
+                .map(|d| {
+                    let name = match d.days() - today.days() {
+                        0 => format!("{} · {}", tr("Today"), short(d)),
+                        1 => format!("{} · {}", tr("Tomorrow"), short(d)),
+                        _ => short(d),
+                    };
+                    let glyph = if pinned == Some(d) { g::CHECK } else { g::CALENDAR };
+                    i(glyph, &name, Act::StickyDay(*k, Some(d)))
+                })
+                .collect();
+            if pinned.is_some() {
+                v.push(None);
+                v.push(i(g::UNPIN, tr("Take it off this day"), Act::StickyDay(*k, None)));
+            }
+            v
+        }
         Menu::Power => vec![
             i(g::LOCK, tr("Lock"), Act::Session(Session::Lock)),
             i(g::MOON, tr("Sleep"), Act::Session(Session::Sleep)),

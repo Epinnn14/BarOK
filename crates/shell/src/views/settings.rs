@@ -342,6 +342,12 @@ fn rows(l: &mut List, p: Page) {
             l.pick(tr("For how long"), "", picks!(cfg.alerts.seconds, alerts.seconds; tr("4 s") => 4, tr("6 s") => 6, tr("10 s") => 10, tr("20 s") => 20));
             l.toggle(tr("Offer login codes"), tr("A code from a message is one click from the clipboard"), cfg.alerts.codes, |c| c.alerts.codes ^= true);
             l.toggle(tr("Screenshots"), tr("They wait in the pill for a moment, to be dragged where you need them"), cfg.alerts.shots, |c| c.alerts.shots ^= true);
+            l.section(tr("Reminders"));
+            l.pick(
+                tr("Before events"),
+                tr("A card at the top right of the screen, for events and notes with a time"),
+                picks!(cfg.alerts.remind, alerts.remind; tr("Off") => 0, tr("15 min") => 15, tr("30 min") => 30, tr("1 hour") => 60),
+            );
             l.section("T3 Code");
             l.pick(
                 tr("Agents"),
@@ -495,6 +501,7 @@ fn rows(l: &mut List, p: Page) {
         }
         Page::Side => {
             l.toggle(tr("Sidebar"), tr("A small tab at the right edge of the screen opens it"), cfg.side.on, |c| c.side.on ^= true);
+            l.pick(tr("Edge"), tr("Or drag the tab across the screen"), picks!(cfg.side.left, side.left; tr("Left") => true, tr("Right") => false));
             let middle = (cfg.side.at - 0.5).abs() < 0.01;
             let sub = if middle { tr("In the middle. Drag the tab up or down along the edge to move it") } else { tr("Where you left it. Drag the tab up or down along the edge to move it") };
             if middle {

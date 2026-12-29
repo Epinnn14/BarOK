@@ -4,6 +4,7 @@ pub mod clips;
 pub mod home;
 pub mod menu;
 pub mod quick;
+pub mod remind;
 pub mod settings;
 pub mod side;
 pub mod start;
@@ -55,6 +56,7 @@ pub fn title(st: &State, w: &What) -> String {
     match w {
         What::Home => tr("Home").into(),
         What::Side | What::Handle => tr("Sidebar").into(),
+        What::Reminder => tr("Reminder").into(),
         What::Start => tr("Start").into(),
         What::Code => tr("Login code").into(),
         What::Clips => tr("Clipboard").into(),
@@ -105,6 +107,7 @@ pub fn topics(w: &What) -> u32 {
         What::Weather => WEATHER,
         What::Side => APPS | ICONS | EDIT | VIEW,
         What::Handle => VIEW,
+        What::Reminder => CLOCK | AGENDA | VIEW,
         What::Windows(_) => APPS | ICONS | PLAYERS | MEDIA,
         What::Carried(_) => APPS | ICONS,
         What::Menu(_) => VIEW,
@@ -185,6 +188,7 @@ pub fn size(st: &State, sh: &Shared, ctx: Ctx, w: &What) -> (f32, f32) {
         What::Welcome(_) => welcome::SIZE,
         What::Side => side::size(st, ctx),
         What::Handle => side::HANDLE,
+        What::Reminder => remind::SIZE,
     }
 }
 
@@ -206,6 +210,7 @@ pub fn radius(w: &What, h: f32) -> f32 {
         What::Tip(_) => 11.0,
         What::Handle => side::HANDLE.0 / 2.0,
         What::Side => 24.0,
+        What::Reminder => 20.0,
         What::Widget(_) | What::Weather | What::Windows(_) => 24.0,
         _ => 28.0,
     }
@@ -236,6 +241,7 @@ pub fn draw(ui: &mut Ui, w: &What) {
         What::Welcome(n) => welcome::draw(ui, *n),
         What::Side => side::draw(ui),
         What::Handle => side::handle(ui),
+        What::Reminder => remind::draw(ui),
     }
 }
 

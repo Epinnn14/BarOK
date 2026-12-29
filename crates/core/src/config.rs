@@ -171,6 +171,8 @@ pub struct Side {
     pub items: Vec<crate::shortcuts::Shortcut>,
     /// The keys that open it, such as `Win+Alt+S`; empty for none.
     pub key: String,
+    /// At the left edge of the screen instead of the right.
+    pub left: bool,
 }
 impl Side {
     /// How close to a corner the tab may go.
@@ -178,7 +180,7 @@ impl Side {
 }
 impl Default for Side {
     fn default() -> Self {
-        Self { on: true, at: 0.5, items: crate::shortcuts::first(REPOS), key: crate::shortcuts::KEY.into() }
+        Self { on: true, at: 0.5, items: crate::shortcuts::first(REPOS), key: crate::shortcuts::KEY.into(), left: false }
     }
 }
 
@@ -336,6 +338,8 @@ pub struct Alerts {
     /// Screenshots wait in the pill for a moment, to be dragged somewhere.
     pub shots: bool,
     pub muted: Vec<String>,
+    /// Minutes before an event that a reminder comes, at the top right of the screen; 0 for none.
+    pub remind: u32,
 }
 
 /// The owner of this copy, whose GitHub activity the bar shows.
@@ -455,7 +459,7 @@ impl Default for SearchCfg {
 }
 impl Default for Alerts {
     fn default() -> Self {
-        Self { do_not_disturb: false, in_pill: true, codes: true, seconds: 6, agents: Agents::Off, shots: true, muted: vec![] }
+        Self { do_not_disturb: false, in_pill: true, codes: true, seconds: 6, agents: Agents::Off, shots: true, muted: vec![], remind: 30 }
     }
 }
 impl Default for Games {

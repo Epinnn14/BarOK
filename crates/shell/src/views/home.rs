@@ -186,17 +186,17 @@ fn stickies(ui: &mut Ui, a: Rect) {
             ui.p.unclip();
         }
         let (label, tip) = match s.day {
-            Some(d) if d == st.day => (short(d), tr("Take it off this day")),
-            Some(d) => (short(d), tr("Pin to the chosen day instead")),
-            None => (tr("Pin to {}").replace("{}", &short(st.day)), tr("Pin to the chosen day")),
+            Some(d) => (short(d), tr("Choose another day, or take it off")),
+            None => (tr("Pin to a day").to_string(), tr("Choose the day it belongs to")),
         };
         let w = ui.p.measure(&label, 11.5, 600) + 24.0;
         let chip = rect(foot.x - 2.0, foot.y, w.min(foot.w), foot.h);
         let ink = if s.day.is_some() { col } else { c.dim };
         ui.p.icon(g::PIN, rect(chip.x + 2.0, chip.y, 14.0, chip.h), 10.0, ink);
         ui.text(&label, rect(chip.x + 19.0, chip.y, chip.w - 19.0, chip.h), 11.5, 600, ink);
-        let sp = ui.spot(chip.inset(-4.0, -3.0), &label, 8.0, Act::StickyPin(i));
+        let sp = ui.spot(chip.inset(-4.0, -3.0), &label, 8.0, Act::Open(What::Menu(Menu::Sticky(i))));
         sp.tip = Some(tip.into());
+        sp.alt = Act::StickyPin(i);
     }
 }
 

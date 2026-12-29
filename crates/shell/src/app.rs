@@ -584,6 +584,7 @@ impl App {
             Tick::Minute => {
                 self.st.now = util::local_now();
                 self.dirty |= topic::CLOCK | topic::AGENDA;
+                self.remind();
                 self.power();
                 self.screen_time();
                 self.after(Tick::Minute, (60 - self.st.now.rem_euclid(60)) as u64 * 1000 + 20);
@@ -2195,6 +2196,29 @@ impl App {
         }
     }
 
+    /// A reminder for what starts soon, one at a time; and the one on show goes once its event is well under way.
+    pub fn remind(&mut self) {
+        let now = self.st.now;
+        if self.st.reminder.as_ref().is_some_and(|r| r.start + 10 * 60 < now) {
+            self.st.reminder = None;
+            self.dirty |= topic::VIEW;
+        }
+        if self.st.reminder.is_some() {
+            return;
+        }
+        if let Some(k) = self.st.snoozed.iter().position(|(_, until)| *until <= now) {
+            self.st.reminder = Some(self.st.snoozed.remove(k).0);
+            self.dirty |= topic::VIEW;
+            return;
+        }
+        let lead = self.st.cfg.alerts.remind as i64 * 60;
+        if let Some(s) = barok_core::remind::due(&self.st.timed(), now, lead, &self.st.told).into_iter().next() {
+            os::log!("a reminder: something starts in {} min", barok_core::remind::minutes_left(s.start, now));
+            self.st.told.insert(s.key.clone());
+            self.st.reminder = Some(s);
+            self.dirty |= topic::VIEW;
+        }
+    }
     /// Puts a button in the sidebar, unless it is there already, and shows the buttons again.
     pub fn side_add(&mut self, s: barok_core::shortcuts::Shortcut) {
         self.st.side_tab = None;

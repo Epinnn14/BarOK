@@ -26,8 +26,13 @@ contributors, with the name changed.
   other shortcut can be typed in Settings → Sidebar. It starts with Downloads, Github Random, GitHub, Sweep, screenshot and settings. Over something full
   screen the tab stays away.
 - Two sticky notes above the calendar in the home panel, yellow and pink as on a corkboard. Write on them, and pin one to
-  the chosen day: that day gets a line in the note's colour, and the note shows in its list. Days with events get a line
+  a day from its menu (today, the next days or the day chosen in the calendar): that day gets a line in the note's colour,
+  and the note shows in its list. Days with events get a line
   instead of dots. Settings → Home panel switches the notes off.
+- Reminders: 30 minutes before an event (or 15, or an hour, or never, in Settings → Notifications) a card comes at the top
+  right of the main screen, with *In 5 minutes* and *Dismiss*. It covers events from calendars, own events with a time and
+  sticky notes pinned to a day whose text has a time, such as "meeting 14:00".
+- The sidebar's tab can be dragged across the screen to the left edge, and back; Settings → Sidebar has the same choice.
 - Google Calendar is one step away: the home panel offers to connect it, and Settings → Weather and accounts opens the
   page of Google Calendar where its secret iCal address is, to paste below.
 - Settings are tidied: Sidebar comes right after Bar, the islands of AI limits and Sweep are switched only in their own

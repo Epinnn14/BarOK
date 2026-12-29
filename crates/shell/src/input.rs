@@ -150,10 +150,10 @@ impl App {
                         self.grab = Grab::Island(i);
                         self.drag_island(n, i, x);
                     }
-                    (Slot::Handle, None) if (y - py).abs() > HANDLE_DRAG => {
+                    (Slot::Handle, None) if far > HANDLE_DRAG => {
                         self.hide_tip();
                         self.grab = Grab::Handle;
-                        self.drag_handle(n, y);
+                        self.drag_handle(n, x, y);
                     }
                     (Slot::Pop, None) if far > WINDOW_DRAG && matches!(self.panel(), Some(What::Windows(_))) => {
                         let (place, px, py) = (*place, *px, *py);
@@ -184,13 +184,18 @@ impl App {
                 let i = *i;
                 self.drag_island(n, i, x);
             }
-            Grab::Handle => self.drag_handle(n, y),
+            Grab::Handle => self.drag_handle(n, x, y),
             Grab::Window => {}
         }
     }
-    /// The tab follows the pointer along the edge; where it is let go is kept.
-    fn drag_handle(&mut self, n: usize, y: f32) {
-        let h = self.screens[n].ctx.h;
+    /// The tab follows the pointer along the edge, and goes to the other edge past the middle; where it is let go is kept.
+    fn drag_handle(&mut self, n: usize, x: f32, y: f32) {
+        let (w, h) = (self.screens[n].ctx.w, self.screens[n].ctx.h);
+        let left = x < w / 2.0;
+        if left != self.st.cfg.side.left {
+            self.st.cfg.side.left = left;
+            self.dirty |= topic::VIEW;
+        }
         let tab = crate::views::side::HANDLE.1;
         let at = ((y - tab / 2.0) / (h - tab).max(1.0)).clamp(barok_core::config::Side::NEAREST, 1.0 - barok_core::config::Side::NEAREST);
         if (at - self.st.cfg.side.at).abs() > 0.0005 {

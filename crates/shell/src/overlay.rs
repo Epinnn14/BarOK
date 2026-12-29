@@ -138,6 +138,8 @@ pub enum Slot {
     Bar(Island),
     /// The tab of the sidebar.
     Handle,
+    /// What starts soon.
+    Reminder,
 }
 
 pub struct Overlay {
@@ -170,6 +172,8 @@ pub struct Overlay {
     tip: Option<Surface>,
     /// The tab at the right edge that opens the sidebar.
     handle: Option<Surface>,
+    /// A reminder, on the main screen only.
+    reminder: Option<Surface>,
     /// The picture under the pointer, and the outline and the shade of the place the window goes to.
     cargo: Option<Surface>,
     target: Option<[Frame; 2]>,
@@ -239,6 +243,7 @@ impl Overlay {
             menu: None,
             tip: None,
             handle: None,
+            reminder: None,
             cargo: None,
             target: None,
             leaving: vec![],
@@ -288,7 +293,9 @@ impl Overlay {
         };
         self.style = GlassStyle::new(&self.gfx, backdrop, self.scale, Self::shadow(st))?;
         let cx = Cx { gfx: &self.gfx, st, motion, ctx: self.ctx, scale: self.scale, lens: &self.lens };
-        for s in self.bar.iter_mut().map(|b| &mut b.1).chain([&mut self.pop, &mut self.sheet, &mut self.menu, &mut self.tip, &mut self.handle, &mut self.cargo].into_iter().flatten()) {
+        for s in
+            self.bar.iter_mut().map(|b| &mut b.1).chain([&mut self.pop, &mut self.sheet, &mut self.menu, &mut self.tip, &mut self.handle, &mut self.reminder, &mut self.cargo].into_iter().flatten())
+        {
             s.redo(&cx, &self.style)?;
         }
         self.target = None;
@@ -451,6 +458,7 @@ impl Overlay {
                     self.panels.Children()?.InsertAtTop(&s.glass.root)?;
                     let at = match &p.what {
                         What::Menu(_) => (p.from.x, p.from.y),
+                        What::Side if st.cfg.side.left => (r.x, r.cy()),
                         What::Side => (r.right(), r.cy()),
                         _ if anchor == (0.5, 0.5) => (r.cx(), r.cy()),
                         _ => (p.from.cx(), if bottom { r.bottom() } else { r.y }),
@@ -475,13 +483,33 @@ impl Overlay {
             (Some(s), true) => s.update(&cx, &What::Handle, layout::handle(st, cx.ctx), dirty, None)?,
             (None, true) => {
                 let r = layout::handle(st, cx.ctx);
-                let s = Surface::new(&cx, &self.style, size, &What::Handle, r, (1.0, 0.5))?;
+                let left = st.cfg.side.left;
+                let s = Surface::new(&cx, &self.style, size, &What::Handle, r, (if left { 0.0 } else { 1.0 }, 0.5))?;
                 self.panels.Children()?.InsertAtTop(&s.glass.root)?;
-                s.glass.pop_in((r.right() * self.scale, r.cy() * self.scale), motion.popover())?;
+                s.glass.pop_in((if left { r.x } else { r.right() } * self.scale, r.cy() * self.scale), motion.popover())?;
                 self.handle = Some(s);
             }
             (Some(_), false) => {
                 let s = self.handle.take().unwrap();
+                s.glass.pop_out(motion.popover().mul_f32(0.6))?;
+                self.leaving.push((s, None));
+            }
+            (None, false) => {}
+        }
+        // A reminder, on the main screen.
+        let remind = st.reminder.is_some() && self.m.primary && !self.kept_off;
+        let size_r = views::size(st, &sh, cx.ctx, &What::Reminder);
+        match (self.reminder.as_mut(), remind) {
+            (Some(s), true) => s.update(&cx, &What::Reminder, layout::reminder(st, cx.ctx, size_r), dirty, motion.panel())?,
+            (None, true) => {
+                let r = layout::reminder(st, cx.ctx, size_r);
+                let s = Surface::new(&cx, &self.style, size, &What::Reminder, r, (1.0, 0.0))?;
+                self.panels.Children()?.InsertAtTop(&s.glass.root)?;
+                s.glass.pop_in((r.right() * self.scale, r.y * self.scale), motion.popover())?;
+                self.reminder = Some(s);
+            }
+            (Some(_), false) => {
+                let s = self.reminder.take().unwrap();
                 s.glass.pop_out(motion.popover().mul_f32(0.6))?;
                 self.leaving.push((s, None));
             }
@@ -650,8 +678,13 @@ impl Overlay {
         }
         if let Some(h) = self.handle.as_ref().filter(|_| !self.kept_off) {
             // From the tab to the edge, which is easy to hit.
-            let r = px(rect(h.rect.x - 4.0, h.rect.y, self.ctx.w - h.rect.x + 4.0, h.rect.h), k);
+            let r = if st.cfg.side.left { rect(0.0, h.rect.y, h.rect.right() + 4.0, h.rect.h) } else { rect(h.rect.x - 4.0, h.rect.y, self.ctx.w - h.rect.x + 4.0, h.rect.h) };
+            let r = px(r, k);
             v.push((r.x as i32, r.y as i32, r.right() as i32, r.bottom() as i32, 0));
+        }
+        if let Some(s) = &self.reminder {
+            let r = px(s.rect, k);
+            v.push((r.x as i32, r.y as i32, r.right() as i32, r.bottom() as i32, (views::radius(&s.what, s.rect.h) * k) as i32));
         }
         for s in self.bar.iter().filter(|b| self.side.shows(b.0)).map(|b| &b.1).chain([&self.pop, &self.sheet, &self.menu].into_iter().flatten()) {
             let r = px(s.rect, k);
@@ -706,6 +739,7 @@ impl Overlay {
             Slot::Sheet => self.sheet.as_ref(),
             Slot::Pop => self.pop.as_ref(),
             Slot::Handle => self.handle.as_ref(),
+            Slot::Reminder => self.reminder.as_ref(),
             Slot::Bar(i) => self.bar.iter().find(|b| b.0 == i).map(|b| &b.1),
         }
     }
@@ -717,6 +751,7 @@ impl Overlay {
             Slot::Sheet => self.sheet.as_mut(),
             Slot::Pop => self.pop.as_mut(),
             Slot::Handle => self.handle.as_mut(),
+            Slot::Reminder => self.reminder.as_mut(),
             Slot::Bar(i) => self.bar.iter_mut().find(|b| b.0 == i).map(|b| &mut b.1),
         }?;
         Some(f(&cx, surface))
@@ -727,12 +762,14 @@ impl Overlay {
         // An open panel covers its neighbours.
         let (open, rest): (Vec<_>, Vec<_>) = self.bar.iter().filter(|b| self.side.shows(b.0)).partition(|b| !matches!(b.1.what, What::Island(_)));
         slots.extend(open.into_iter().chain(rest).map(|b| Slot::Bar(b.0)));
+        slots.push(Slot::Reminder);
         slots.push(Slot::Handle);
         slots.into_iter().find_map(|s| {
             let f = self.surface(s)?;
             if s == Slot::Handle {
                 // The tab answers all the way to the edge.
-                let inside = !self.kept_off && x >= f.rect.x - 4.0 && y >= f.rect.y && y <= f.rect.bottom();
+                let across = if st.cfg.side.left { x <= f.rect.right() + 4.0 } else { x >= f.rect.x - 4.0 };
+                let inside = !self.kept_off && across && y >= f.rect.y && y <= f.rect.bottom();
                 return inside.then(|| (s, f.page.hit((x - f.rect.x).clamp(0.0, f.rect.w - 1.0), y - f.rect.y)));
             }
             let below = || {
@@ -834,7 +871,7 @@ impl Overlay {
     }
     /// The tab of the sidebar keeps the screen's window out while the bar is away; never over something full screen.
     fn stays(&self, st: &State) -> bool {
-        st.cfg.side.on && !self.kept_off
+        !self.kept_off && (st.cfg.side.on || st.reminder.is_some() && self.m.primary)
     }
     fn wake(&mut self) {
         self.hide_at = None;
@@ -986,7 +1023,7 @@ impl Overlay {
         next
     }
     pub fn raise(&self) {
-        if self.side != Side::Gone || self.handle.is_some() && !self.kept_off {
+        if self.side != Side::Gone || (self.handle.is_some() || self.reminder.is_some()) && !self.kept_off {
             win::raise(self.show);
             win::raise(self.input);
         } else if !self.kept_off {

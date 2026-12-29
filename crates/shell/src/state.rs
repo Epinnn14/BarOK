@@ -49,6 +49,8 @@ pub enum What {
     Side,
     /// The little tab at the edge that opens it.
     Handle,
+    /// An event starts soon: a card at the top right of the main screen.
+    Reminder,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -77,6 +79,8 @@ pub enum Menu {
     Tray(Option<u32>, String),
     /// A button of the sidebar, by its place.
     Side(usize),
+    /// The days a sticky note can be pinned to.
+    Sticky(usize),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -258,6 +262,10 @@ pub enum Act {
     SweepCancel,
     /// Pin a sticky note to the chosen day, or take it off that day.
     StickyPin(usize),
+    /// Pin a sticky note to this day, or to none.
+    StickyDay(usize, Option<Date>),
+    /// The reminder goes: for five minutes (true), or for good.
+    Remind(bool),
     /// Do what a button of the sidebar is for.
     Shortcut(barok_core::shortcuts::Shortcut),
     /// Put a button in the sidebar, unless it is there already.
@@ -468,6 +476,12 @@ pub struct State {
     pub todos: Vec<Todo>,
     /// The two sticky notes of the home panel.
     pub stickies: Vec<Sticky>,
+    /// What starts soon, on show at the top right.
+    pub reminder: Option<barok_core::remind::Soon>,
+    /// Reminders already given, so each comes once.
+    pub told: HashSet<String>,
+    /// Reminders put off, and until when.
+    pub snoozed: Vec<(barok_core::remind::Soon, i64)>,
     pub stash: Stash,
     pub screen: ScreenTime,
     pub accounts: Vec<Plan>,
@@ -563,6 +577,9 @@ impl State {
             own: vec![],
             todos: vec![],
             stickies: barok_core::store::stickies(vec![]),
+            reminder: None,
+            told: HashSet::new(),
+            snoozed: vec![],
             stash: Default::default(),
             screen: Default::default(),
             accounts: vec![],
@@ -738,6 +755,21 @@ impl State {
             .collect();
         v.extend(self.own.iter().enumerate().filter(|(_, e)| e.start >= a && e.start < b).map(|(i, e)| (e.start, e.start, e.title.clone(), String::new(), Some(i))));
         v.sort_by(|a, b| a.0.cmp(&b.0).then(a.2.cmp(&b.2)));
+        v
+    }
+    /// Everything with a start time: events that are not all day, own events with a time, and notes pinned to a day
+    /// whose text names a time.
+    pub fn timed(&self) -> Vec<(i64, String)> {
+        let mut v: Vec<(i64, String)> = self.events.iter().filter(|e| !e.all_day).map(|e| (e.start, e.title.clone())).collect();
+        v.extend(self.own.iter().filter(|e| minutes(e.start) != 0).map(|e| (e.start, e.title.clone())));
+        if self.cfg.home.stickies {
+            for s in &self.stickies {
+                let Some(day) = s.day else { continue };
+                if let Some(e) = barok_core::quickadd::parse(&s.text, day, day).filter(|e| e.minutes.is_some()) {
+                    v.push((day.at(e.minutes.unwrap_or(0)), e.title));
+                }
+            }
+        }
         v
     }
     pub fn unread(&self) -> usize {

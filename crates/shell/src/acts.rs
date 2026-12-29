@@ -380,6 +380,25 @@ impl App {
                 }
                 self.act(act, at);
             }
+            Act::StickyDay(i, day) => {
+                if let Some(s) = self.st.stickies.get_mut(i) {
+                    s.day = day;
+                    self.unsaved.stickies = true;
+                    self.after(Tick::Save, 400);
+                    if let Some(d) = day {
+                        self.st.day = d;
+                    }
+                    self.dirty |= topic::AGENDA | topic::VIEW;
+                }
+            }
+            Act::Remind(later) => {
+                if let Some(s) = self.st.reminder.take() {
+                    if later {
+                        self.st.snoozed.push((s, self.st.now + 5 * 60));
+                    }
+                    self.dirty |= topic::VIEW;
+                }
+            }
             Act::StickyPin(i) => {
                 let day = self.st.day;
                 if let Some(s) = self.st.stickies.get_mut(i) {
