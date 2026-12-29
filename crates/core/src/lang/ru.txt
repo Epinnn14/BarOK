@@ -657,3 +657,14 @@ With nothing else to say, the pill opens Sweep. The home panel opens from the da
 In the middle. Drag the tab up or down along the edge to move it = Посередине. Перетащите вкладку вверх или вниз вдоль края, чтобы переместить её
 Where you left it. Drag the tab up or down along the edge to move it = Там, где вы её оставили. Перетащите вкладку вверх или вниз вдоль края, чтобы переместить её
 Back to the middle = Вернуть в середину
+Connect Google Calendar = Подключить Google Календарь
+Empty note = Пустая заметка
+In its settings, copy “Secret address in iCal format” and paste it below. Its events then show in the home panel = В его настройках скопируйте «Закрытый адрес в формате iCal» и вставьте ниже. Его события появятся на главной панели
+Note = Заметка
+Pin to the chosen day = Прикрепить к выбранному дню
+Pin to the chosen day instead = Прикрепить лучше к выбранному дню
+Pin to {} = Прикрепить к {}
+Sticky notes = Стикеры
+Take it off this day = Открепить от этого дня
+Two notes above the calendar, each can be pinned to a day = Две заметки над календарём, каждую можно прикрепить ко дню
+Write a note = Напишите заметку

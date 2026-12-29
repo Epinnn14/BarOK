@@ -661,3 +661,14 @@ With nothing else to say, the pill opens Sweep. The home panel opens from the da
 In the middle. Drag the tab up or down along the edge to move it = No meio. Arraste a aba para cima ou para baixo ao longo da borda para movê-la
 Where you left it. Drag the tab up or down along the edge to move it = Onde você deixou. Arraste a aba para cima ou para baixo ao longo da borda para movê-la
 Back to the middle = Voltar ao meio
+Connect Google Calendar = Conectar Google Agenda
+Empty note = Nota vazia
+In its settings, copy “Secret address in iCal format” and paste it below. Its events then show in the home panel = Nas configurações dele, copie o “Endereço secreto no formato iCal” e cole abaixo. Os eventos aparecerão no painel inicial
+Note = Nota
+Pin to the chosen day = Fixar no dia escolhido
+Pin to the chosen day instead = Fixar no dia escolhido em vez disso
+Pin to {} = Fixar em {}
+Sticky notes = Notas adesivas
+Take it off this day = Tirar deste dia
+Two notes above the calendar, each can be pinned to a day = Duas notas acima do calendário, cada uma pode ser fixada em um dia
+Write a note = Escreva uma nota

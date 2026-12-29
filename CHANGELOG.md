@@ -25,6 +25,11 @@ contributors, with the name changed.
   tab starts in the middle of the edge; drag it up or down to put it anywhere, and it stays there. Win+Alt+S opens it from the keyboard (Tab and the arrow keys move between its buttons); any
   other shortcut can be typed in Settings → Sidebar. It starts with Downloads, Github Random, GitHub, Sweep, screenshot and settings. Over something full
   screen the tab stays away.
+- Two sticky notes above the calendar in the home panel, yellow and pink as on a corkboard. Write on them, and pin one to
+  the chosen day: that day gets a line in the note's colour, and the note shows in its list. Days with events get a line
+  instead of dots. Settings → Home panel switches the notes off.
+- Google Calendar is one step away: the home panel offers to connect it, and Settings → Weather and accounts opens the
+  page of Google Calendar where its secret iCal address is, to paste below.
 - Settings are tidied: Sidebar comes right after Bar, the islands of AI limits and Sweep are switched only in their own
   pages, the home panel page says that the pill opens Sweep, and the sidebar's shortcut is in the list of all shortcuts.
 - Settings → Sweep: the rings in the pill, a Sweep island for the bar, the folders to look in, and the Recycle Bin.

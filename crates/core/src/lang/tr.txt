@@ -660,3 +660,14 @@ With nothing else to say, the pill opens Sweep. The home panel opens from the da
 In the middle. Drag the tab up or down along the edge to move it = Ortada. Taşımak için sekmeyi kenar boyunca yukarı veya aşağı sürükleyin
 Where you left it. Drag the tab up or down along the edge to move it = Bıraktığınız yerde. Taşımak için sekmeyi kenar boyunca yukarı veya aşağı sürükleyin
 Back to the middle = Ortaya geri al
+Connect Google Calendar = Google Takvim'i bağla
+Empty note = Boş not
+In its settings, copy “Secret address in iCal format” and paste it below. Its events then show in the home panel = Ayarlarında “iCal biçiminde gizli adres”i kopyalayıp aşağıya yapıştırın. Etkinlikleri ana panelde görünür
+Note = Not
+Pin to the chosen day = Seçili güne iliştir
+Pin to the chosen day instead = Bunun yerine seçili güne iliştir
+Pin to {} = {} tarihine iliştir
+Sticky notes = Yapışkan notlar
+Take it off this day = Bu günden kaldır
+Two notes above the calendar, each can be pinned to a day = Takvimin üstünde iki not, her biri bir güne iliştirilebilir
+Write a note = Bir not yazın

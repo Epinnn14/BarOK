@@ -41,7 +41,8 @@ disk C:, and a click opens Sweep. Otherwise, or with a click on the date, it bec
 
 - player with seeking, timer and focus mode;
 - stash: the last things you copied, and files you dropped on the pill, ready to be dragged out again into any program;
-- to-do list, notifications, calendar. “Dentist at 3 pm tomorrow” is enough to add an event.
+- to-do list, notifications, calendar. “Dentist at 3 pm tomorrow” is enough to add an event;
+- two sticky notes above the calendar, each of which can be pinned to a day, which then gets a line in its colour.
 
 **What you copied** opens with <kbd>Win</kbd>+<kbd>V</kbd>: texts, links, colours, files, and pictures you can actually see.
 Type to search, arrows to choose, and <kbd>Enter</kbd> puts it right where you were typing. What you use often can be kept for good.

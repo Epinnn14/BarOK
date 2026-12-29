@@ -9,7 +9,7 @@ use barok_core::feeds::{Town, Weather};
 use barok_core::ics::Event;
 use barok_core::release::{Release, Version};
 use barok_core::stash::{Sort, Stash};
-use barok_core::store::{OwnEvent, ScreenTime, Todo};
+use barok_core::store::{OwnEvent, ScreenTime, Sticky, Todo};
 use barok_core::tasks::Task;
 use barok_core::usage::Plan;
 use barok_platform as os;
@@ -127,6 +127,8 @@ pub enum Field {
     SideWeb,
     /// The keys that open the sidebar.
     SideKey,
+    /// One of the sticky notes.
+    Sticky(u8),
     Name,
     Font,
     Filter,
@@ -254,6 +256,8 @@ pub enum Act {
     /// Ask first, then move what is chosen to the Recycle Bin.
     SweepClean,
     SweepCancel,
+    /// Pin a sticky note to the chosen day, or take it off that day.
+    StickyPin(usize),
     /// Do what a button of the sidebar is for.
     Shortcut(barok_core::shortcuts::Shortcut),
     /// Put a button in the sidebar, unless it is there already.
@@ -462,6 +466,8 @@ pub struct State {
     pub events: Vec<Event>,
     pub own: Vec<OwnEvent>,
     pub todos: Vec<Todo>,
+    /// The two sticky notes of the home panel.
+    pub stickies: Vec<Sticky>,
     pub stash: Stash,
     pub screen: ScreenTime,
     pub accounts: Vec<Plan>,
@@ -556,6 +562,7 @@ impl State {
             events: vec![],
             own: vec![],
             todos: vec![],
+            stickies: barok_core::store::stickies(vec![]),
             stash: Default::default(),
             screen: Default::default(),
             accounts: vec![],

@@ -659,3 +659,14 @@ With nothing else to say, the pill opens Sweep. The home panel opens from the da
 In the middle. Drag the tab up or down along the edge to move it = 가운데. 가장자리를 따라 탭을 위아래로 끌어 옮기세요
 Where you left it. Drag the tab up or down along the edge to move it = 마지막으로 둔 곳. 가장자리를 따라 탭을 위아래로 끌어 옮기세요
 Back to the middle = 가운데로 되돌리기
+Connect Google Calendar = Google 캘린더 연결
+Empty note = 빈 메모
+In its settings, copy “Secret address in iCal format” and paste it below. Its events then show in the home panel = 설정에서 'iCal 형식의 비공개 주소'를 복사해 아래에 붙여 넣으세요. 일정이 홈 패널에 표시됩니다
+Note = 메모
+Pin to the chosen day = 선택한 날에 고정
+Pin to the chosen day instead = 대신 선택한 날에 고정
+Pin to {} = {}에 고정
+Sticky notes = 스티커 메모
+Take it off this day = 이 날에서 떼기
+Two notes above the calendar, each can be pinned to a day = 캘린더 위의 메모 두 장, 각각 날짜에 고정할 수 있습니다
+Write a note = 메모 쓰기

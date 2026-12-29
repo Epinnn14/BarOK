@@ -660,3 +660,14 @@ With nothing else to say, the pill opens Sweep. The home panel opens from the da
 In the middle. Drag the tab up or down along the edge to move it = 在中间。沿边缘上下拖动标签即可移动
 Where you left it. Drag the tab up or down along the edge to move it = 在你放下的位置。沿边缘上下拖动标签即可移动
 Back to the middle = 回到中间
+Connect Google Calendar = 连接 Google 日历
+Empty note = 空便签
+In its settings, copy “Secret address in iCal format” and paste it below. Its events then show in the home panel = 在其设置中复制“iCal 格式的私密地址”并粘贴到下方，其活动就会显示在主面板中
+Note = 便签
+Pin to the chosen day = 固定到所选日期
+Pin to the chosen day instead = 改为固定到所选日期
+Pin to {} = 固定到 {}
+Sticky notes = 便签纸
+Take it off this day = 从这一天取下
+Two notes above the calendar, each can be pinned to a day = 日历上方的两张便签，每张都可固定到某一天
+Write a note = 写点什么

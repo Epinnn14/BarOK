@@ -660,3 +660,14 @@ With nothing else to say, the pill opens Sweep. The home panel opens from the da
 In the middle. Drag the tab up or down along the edge to move it = 中央。端に沿ってタブを上下にドラッグすると移動できます
 Where you left it. Drag the tab up or down along the edge to move it = 最後に置いた場所。端に沿ってタブを上下にドラッグすると移動できます
 Back to the middle = 中央に戻す
+Connect Google Calendar = Google カレンダーに接続
+Empty note = 空のメモ
+In its settings, copy “Secret address in iCal format” and paste it below. Its events then show in the home panel = 設定で「iCal 形式の非公開 URL」をコピーして下に貼り付けます。予定がホーム パネルに表示されます
+Note = メモ
+Pin to the chosen day = 選択した日にピン留め
+Pin to the chosen day instead = 選択した日にピン留めし直す
+Pin to {} = {} にピン留め
+Sticky notes = 付箋
+Take it off this day = この日から外す
+Two notes above the calendar, each can be pinned to a day = カレンダーの上の 2 枚のメモ。それぞれ日付にピン留めできます
+Write a note = メモを書く

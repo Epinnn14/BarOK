@@ -84,6 +84,21 @@ pub struct Todo {
     pub day: Date,
 }
 
+/// A sticky note of the home panel, pinned to a day or to none.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Sticky {
+    pub text: String,
+    pub day: Option<Date>,
+}
+
+/// Always this many notes, whatever the file held.
+pub const STICKIES: usize = 2;
+pub fn stickies(mut v: Vec<Sticky>) -> Vec<Sticky> {
+    v.resize(STICKIES, Sticky::default());
+    v
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct OwnEvent {
     pub title: String,
@@ -170,6 +185,16 @@ mod tests {
         }
         let _ = std::fs::remove_file(&p);
         let _ = std::fs::remove_file(&bad);
+    }
+    #[test]
+    fn always_two_notes() {
+        let one = vec![Sticky { text: "milk".into(), day: Some(Date::new(2026, 12, 31)) }];
+        let two = stickies(one.clone());
+        assert_eq!(two.len(), STICKIES);
+        assert_eq!(two[0], one[0]);
+        assert_eq!(stickies(vec![Sticky::default(); 5]).len(), STICKIES);
+        let back: Vec<Sticky> = serde_json::from_str(&serde_json::to_string(&two).unwrap()).unwrap();
+        assert_eq!(back, two);
     }
     #[test]
     fn screen_time() {

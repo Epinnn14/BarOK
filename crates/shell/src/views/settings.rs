@@ -315,6 +315,9 @@ fn rows(l: &mut List, p: Page) {
             l.toggle(tr("To do"), "", cfg.home.todo, |c| c.home.todo ^= true);
             l.toggle(tr("Notifications"), "", cfg.home.notifications, |c| c.home.notifications ^= true);
             l.toggle(tr("Calendar"), "", cfg.home.calendar, |c| c.home.calendar ^= true);
+            if cfg.home.calendar {
+                l.toggle(tr("Sticky notes"), tr("Two notes above the calendar, each can be pinned to a day"), cfg.home.stickies, |c| c.home.stickies ^= true);
+            }
             l.section(tr("Focus"));
             l.pick(tr("Length"), "", picks!(cfg.home.focus_minutes, home.focus_minutes; "15" => 15, "25" => 25, "45" => 45, "60" => 60, "90" => 90));
         }
@@ -468,6 +471,12 @@ fn rows(l: &mut List, p: Page) {
             }
             l.pick(tr("Units"), "", picks!(cfg.weather.units, weather.units; "°C" => Units::Celsius, "°F" => Units::Fahrenheit));
             l.section(tr("Calendars"));
+            l.button(
+                "Google Calendar",
+                tr("In its settings, copy “Secret address in iCal format” and paste it below. Its events then show in the home panel"),
+                tr("Open"),
+                Act::Url("https://calendar.google.com/calendar/u/0/r/settings".into()),
+            );
             for (i, u) in cfg.feeds.calendars.iter().enumerate() {
                 l.button(
                     &short_url(u),

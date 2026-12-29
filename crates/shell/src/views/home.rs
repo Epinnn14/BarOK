@@ -11,6 +11,27 @@ use barok_core::{rect, Rect};
 const W: f32 = 456.0;
 const PAD: f32 = 18.0;
 const LIST: f32 = 186.0;
+const STICKY_H: f32 = 84.0;
+/// The two notes: yellow and pink, as on a corkboard.
+const NOTE: [u32; 2] = [0xF2C94C, 0xF2879B];
+/// Below the calendar, for whoever has not connected one yet.
+const CONNECT_H: f32 = 32.0;
+
+fn note_color(i: usize) -> barok_core::color::Color {
+    barok_core::color::rgb(NOTE[i % NOTE.len()])
+}
+/// `31 Dec`.
+fn short(d: barok_core::date::Date) -> String {
+    let m: String = barok_core::i18n::month(d.m).chars().take(3).collect();
+    format!("{} {m}", d.d)
+}
+/// The notes pinned to this day, by their place.
+fn pinned(st: &State, day: barok_core::date::Date) -> Vec<usize> {
+    if !st.cfg.home.stickies {
+        return vec![];
+    }
+    st.stickies.iter().enumerate().filter(|(_, s)| s.day == Some(day)).map(|(i, _)| i).collect()
+}
 
 fn tabs(st: &State) -> Vec<Tab> {
     let h = &st.cfg.home;
@@ -30,7 +51,7 @@ fn weeks(st: &State) -> usize {
     ((first.days() - start.days()) as usize + first.month_len() as usize).div_ceil(7)
 }
 fn agenda_height(st: &State) -> f32 {
-    let n = st.agenda(st.day).len();
+    let n = st.agenda(st.day).len() + pinned(st, st.day).len();
     if n == 0 {
         40.0
     } else {
@@ -49,6 +70,12 @@ pub fn size(st: &State, ctx: Ctx) -> (f32, f32) {
     }
     if tab(st).is_some() {
         y += 36.0 + 10.0 + LIST + 10.0;
+    }
+    if h.calendar && h.stickies {
+        y += STICKY_H + 10.0;
+    }
+    if h.calendar && st.cfg.feeds.calendars.is_empty() {
+        y += CONNECT_H;
     }
     if h.calendar {
         y += 34.0 + 22.0 + weeks(st) as f32 * 40.0 + 8.0 + agenda_height(st) + 8.0 + 40.0 + PAD - 4.0;
@@ -123,8 +150,53 @@ pub fn draw(ui: &mut Ui) {
             ui.out.body = Some((list, rows as f32 * row_height(on) + extra));
         }
     }
+    if h.calendar && h.stickies {
+        stickies(ui, a.cut_top(STICKY_H));
+        a.cut_top(10.0);
+    }
     if h.calendar {
         calendar(ui, a);
+    }
+}
+
+/// Two notes to write on, each of which can be pinned to the chosen day.
+fn stickies(ui: &mut Ui, a: Rect) {
+    let (st, c) = (ui.st, ui.c);
+    for (i, r) in a.columns(barok_core::store::STICKIES, 10.0).into_iter().enumerate() {
+        let Some(s) = st.stickies.get(i) else { break };
+        let col = note_color(i);
+        ui.p.fill(r, 12.0, c.card.mix(col, if c.dark { 0.16 } else { 0.32 }));
+        // A strip of tape holds it up.
+        ui.p.fill(rect(r.cx() - 16.0, r.y + 4.0, 32.0, 4.0), 2.0, col);
+        let mut q = r.inset(12.0, 12.0);
+        let foot = q.cut_bottom(18.0);
+        let f = Field::Sticky(i as u8);
+        let hint = tr("Write a note");
+        let text = st.draft(f).to_string();
+        let sp = ui.spot(q, hint, 8.0, Act::Field(f));
+        sp.role = Role::Field;
+        sp.glow = None;
+        if st.field == Some(f) {
+            ui.edit(rect(q.x, q.y, q.w, 20.0), f, hint, 12.5);
+        } else if text.trim().is_empty() {
+            ui.text(hint, rect(q.x, q.y, q.w, 20.0), 12.5, 400, c.faint);
+        } else {
+            ui.p.clip(q);
+            ui.para(&text, q, 12.5, c.text);
+            ui.p.unclip();
+        }
+        let (label, tip) = match s.day {
+            Some(d) if d == st.day => (short(d), tr("Take it off this day")),
+            Some(d) => (short(d), tr("Pin to the chosen day instead")),
+            None => (tr("Pin to {}").replace("{}", &short(st.day)), tr("Pin to the chosen day")),
+        };
+        let w = ui.p.measure(&label, 11.5, 600) + 24.0;
+        let chip = rect(foot.x - 2.0, foot.y, w.min(foot.w), foot.h);
+        let ink = if s.day.is_some() { col } else { c.dim };
+        ui.p.icon(g::PIN, rect(chip.x + 2.0, chip.y, 14.0, chip.h), 10.0, ink);
+        ui.text(&label, rect(chip.x + 19.0, chip.y, chip.w - 19.0, chip.h), 11.5, 600, ink);
+        let sp = ui.spot(chip.inset(-4.0, -3.0), &label, 8.0, Act::StickyPin(i));
+        sp.tip = Some(tip.into());
     }
 }
 
@@ -387,16 +459,24 @@ fn calendar(ui: &mut Ui, mut a: Rect) {
                 c.text
             };
             ui.center(&d.d.to_string(), rect(q.x, q.y - 1.0, q.w, q.h - 4.0), 13.5, 600, col);
-            for k in 0..st.agenda(d).len().min(3) {
-                let n = st.agenda(d).len().min(3) as f32;
-                ui.p.circle(q.cx() + (k as f32 - (n - 1.0) / 2.0) * 5.0, q.bottom() - 6.5, 1.7, if on { c.on_accent } else { c.accent });
+            // A line under the day for its events, and one in the colour of each note pinned to it.
+            let mut marks = vec![];
+            if !st.agenda(d).is_empty() {
+                marks.push(if on { c.on_accent } else { c.accent });
+            }
+            marks.extend(pinned(st, d).into_iter().map(note_color));
+            let w = if marks.len() == 1 { 14.0 } else { 8.0 };
+            let all = marks.len() as f32 * (w + 3.0) - 3.0;
+            for (k, col) in marks.into_iter().enumerate() {
+                ui.p.fill(rect(q.cx() - all / 2.0 + k as f32 * (w + 3.0), q.bottom() - 7.0, w, 2.5), 1.25, col);
             }
             ui.spot(q, &long_date(d), 12.0, Act::Day(d)).role = Role::Radio(on);
         }
     }
     a.cut_top(8.0);
     let list = st.agenda(st.day);
-    if list.is_empty() {
+    let notes = pinned(st, st.day);
+    if list.is_empty() && notes.is_empty() {
         ui.text(tr("Nothing planned"), a.cut_top(40.0).inset(4.0, 0.0), 13.0, 400, c.dim);
     }
     for (i, (start, end, title, place, own)) in list.iter().take(4).enumerate() {
@@ -420,7 +500,28 @@ fn calendar(ui: &mut Ui, mut a: Rect) {
             ui.text(place, rect(r.x + w + 10.0, r.y, r.w - w - 18.0, r.h), 12.0, 400, c.faint);
         }
     }
+    // The notes pinned to this day, after its events, as long as there is room.
+    for i in notes.into_iter().take(4usize.saturating_sub(list.len())) {
+        let mut r = a.cut_top(40.0).inset(0.0, 2.0);
+        ui.p.fill(r, 11.0, c.card);
+        ui.p.fill(rect(r.x + 7.0, r.y + 8.0, 3.0, r.h - 16.0), 1.5, note_color(i));
+        r.cut_left(18.0);
+        ui.text(tr("Note"), r.cut_left(62.0), 12.5, 600, c.dim);
+        ui.icon_button(r.cut_right(32.0).center(26.0, 26.0), g::CLOSE, tr("Take it off this day"), Act::StickyPin(i));
+        let text = st.draft(Field::Sticky(i as u8)).trim().to_string();
+        if text.is_empty() {
+            ui.text(tr("Empty note"), r, 13.0, 400, c.faint);
+        } else {
+            ui.text(&text, r, 13.0, 400, c.text);
+        }
+    }
     a.cut_top(8.0);
     let hint = if st.day == today { tr("Add to today: lunch 13:00") } else { tr("Add to this day: lunch 13:00") };
     ui.field(a.cut_top(40.0), Field::Agenda, hint, Some(g::ADD), 13.0);
+    if st.cfg.feeds.calendars.is_empty() {
+        let r = a.cut_top(CONNECT_H).cut_bottom(26.0);
+        let label = tr("Connect Google Calendar");
+        let w = ui.p.measure(label, 13.0, 600) + 44.0;
+        ui.button(r.center(w, 26.0), Some(g::CALENDAR), label, Kind::Quiet, Act::Open(What::Settings(Page::Feeds)));
+    }
 }

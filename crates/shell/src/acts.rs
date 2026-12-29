@@ -380,6 +380,15 @@ impl App {
                 }
                 self.act(act, at);
             }
+            Act::StickyPin(i) => {
+                let day = self.st.day;
+                if let Some(s) = self.st.stickies.get_mut(i) {
+                    s.day = if s.day == Some(day) { None } else { Some(day) };
+                    self.unsaved.stickies = true;
+                    self.after(Tick::Save, 400);
+                    self.dirty |= topic::AGENDA | topic::VIEW;
+                }
+            }
             Act::SideAdd(s) => self.side_add(s),
             Act::SideRemove(k) => {
                 self.set(move |c| {
@@ -754,7 +763,7 @@ impl App {
                     self.say(tr("There is no such folder"), &dir);
                 }
             }
-            Field::Name | Field::Font | Field::Github => self.set_field(None),
+            Field::Name | Field::Font | Field::Github | Field::Sticky(_) => self.set_field(None),
         }
     }
     /// Fields that hold a setting take effect when they are left.
@@ -763,6 +772,13 @@ impl App {
         let t = self.st.draft(f).trim().to_string();
         match f {
             Field::Name => self.set(|c| c.general.name = t),
+            Field::Sticky(i) => {
+                if let Some(s) = self.st.stickies.get_mut(i as usize).filter(|s| s.text != t) {
+                    s.text = t;
+                    self.unsaved.stickies = true;
+                    self.after(Tick::Save, 400);
+                }
+            }
             Field::Font => self.set(|c| c.look.font = t),
             Field::Github => {
                 // A pasted address of the profile is fine too.

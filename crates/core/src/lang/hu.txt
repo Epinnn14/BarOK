@@ -658,3 +658,14 @@ With nothing else to say, the pill opens Sweep. The home panel opens from the da
 In the middle. Drag the tab up or down along the edge to move it = Középen. A fület a szél mentén fel vagy le húzva mozgathatod
 Where you left it. Drag the tab up or down along the edge to move it = Ahol hagytad. A fület a szél mentén fel vagy le húzva mozgathatod
 Back to the middle = Vissza középre
+Connect Google Calendar = Google Naptár csatlakoztatása
+Empty note = Üres jegyzet
+In its settings, copy “Secret address in iCal format” and paste it below. Its events then show in the home panel = A beállításaiban másold ki a „Titkos cím iCal formátumban” címet, és illeszd be lent. Az eseményei ezután megjelennek a kezdőpanelen
+Note = Jegyzet
+Pin to the chosen day = Kitűzés a kiválasztott napra
+Pin to the chosen day instead = Inkább a kiválasztott napra
+Pin to {} = Kitűzés: {}
+Sticky notes = Öntapadós jegyzetek
+Take it off this day = Levétel erről a napról
+Two notes above the calendar, each can be pinned to a day = Két jegyzet a naptár fölött, mindegyik kitűzhető egy napra
+Write a note = Írj egy jegyzetet

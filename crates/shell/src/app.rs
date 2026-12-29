@@ -98,6 +98,8 @@ struct TrayMenu {
 const GIVE_BACK: u32 = 3;
 /// How long a login code is offered.
 const CODE: Duration = Duration::from_secs(45);
+/// The sticky notes of the home panel, in the data folder.
+const STICKIES: &str = "stickies.json";
 /// How long after the laptop starts or wakes Sweep looks for junk, so that it does not slow either down.
 const SWEEP_AFTER: u64 = 45_000;
 /// How often to look for a new version, in milliseconds.
@@ -109,6 +111,7 @@ pub struct Unsaved {
     pub config: bool,
     pub todos: bool,
     pub own: bool,
+    pub stickies: bool,
     pub stash: bool,
     pub screen: bool,
 }
@@ -270,6 +273,11 @@ impl App {
         st.user = util::user_name();
         st.todos = store::load(&file("todos.json"));
         st.own = store::load(&file("events.json"));
+        st.stickies = store::stickies(store::load(&file(STICKIES)));
+        // The notes are edited where they are shown, so their text waits in the fields.
+        for (i, s) in st.stickies.iter().enumerate() {
+            st.drafts.insert(Field::Sticky(i as u8), barok_core::edit::TextBox::new(&s.text));
+        }
         st.stash = store::load(&file("stash.json"));
         st.screen = store::load(&file("screen.json"));
         st.battery = power::battery();
@@ -2314,6 +2322,9 @@ impl App {
         }
         if u.own {
             ok &= store::save(&file("events.json"), &st.own).is_ok();
+        }
+        if u.stickies {
+            ok &= store::save(&file(STICKIES), &st.stickies).is_ok();
         }
         if u.stash {
             ok &= store::save(&file("stash.json"), &st.stash).is_ok();

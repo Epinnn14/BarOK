@@ -661,3 +661,14 @@ With nothing else to say, the pill opens Sweep. The home panel opens from the da
 In the middle. Drag the tab up or down along the edge to move it = Ở giữa. Kéo thẻ lên hoặc xuống dọc cạnh để di chuyển
 Where you left it. Drag the tab up or down along the edge to move it = Ở chỗ bạn để. Kéo thẻ lên hoặc xuống dọc cạnh để di chuyển
 Back to the middle = Về giữa
+Connect Google Calendar = Kết nối Google Lịch
+Empty note = Ghi chú trống
+In its settings, copy “Secret address in iCal format” and paste it below. Its events then show in the home panel = Trong cài đặt, sao chép “Địa chỉ bí mật ở định dạng iCal” rồi dán vào bên dưới. Sự kiện sẽ hiện trong bảng chính
+Note = Ghi chú
+Pin to the chosen day = Ghim vào ngày đã chọn
+Pin to the chosen day instead = Ghim vào ngày đã chọn thay vào đó
+Pin to {} = Ghim vào {}
+Sticky notes = Ghi chú dán
+Take it off this day = Gỡ khỏi ngày này
+Two notes above the calendar, each can be pinned to a day = Hai ghi chú phía trên lịch, mỗi cái có thể ghim vào một ngày
+Write a note = Viết ghi chú

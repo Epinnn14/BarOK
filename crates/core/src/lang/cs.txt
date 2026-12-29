@@ -658,3 +658,14 @@ With nothing else to say, the pill opens Sweep. The home panel opens from the da
 In the middle. Drag the tab up or down along the edge to move it = Uprostřed. Záložku přesuneš tažením nahoru nebo dolů podél okraje
 Where you left it. Drag the tab up or down along the edge to move it = Tam, kde jsi ji nechal. Záložku přesuneš tažením nahoru nebo dolů podél okraje
 Back to the middle = Zpět doprostřed
+Connect Google Calendar = Připojit Kalendář Google
+Empty note = Prázdná poznámka
+In its settings, copy “Secret address in iCal format” and paste it below. Its events then show in the home panel = V jeho nastavení zkopíruj „Tajná adresa ve formátu iCal“ a vlož ji níže. Jeho události se pak zobrazí na domovském panelu
+Note = Poznámka
+Pin to the chosen day = Připnout k vybranému dni
+Pin to the chosen day instead = Připnout raději k vybranému dni
+Pin to {} = Připnout na {}
+Sticky notes = Lepicí poznámky
+Take it off this day = Odepnout z tohoto dne
+Two notes above the calendar, each can be pinned to a day = Dvě poznámky nad kalendářem, každou lze připnout ke dni
+Write a note = Napiš poznámku
