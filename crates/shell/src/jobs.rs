@@ -469,9 +469,19 @@ pub fn sweep_scan(link: &Link, folders: Vec<String>) {
         let began = Instant::now();
         let found = os::sweep::scan(&roots, &AtomicBool::new(false));
         let groups = barok_core::sweep::group(found);
+        // Kept for the next start, so the panel is not empty while it looks again.
+        let _ = std::fs::write(data_dir().join(SWEPT), barok_core::sweep::save(&groups));
         os::log!("Sweep: {} kinds of junk in {:.1} s", groups.len(), began.elapsed().as_secs_f32());
         link.send(Msg::Swept(groups));
     });
+}
+
+/// What Sweep found last, in the data folder.
+pub const SWEPT: &str = "sweep.json";
+
+/// What Sweep found the last time BarOK ran.
+pub fn swept() -> Vec<barok_core::sweep::Group> {
+    std::fs::read_to_string(data_dir().join(SWEPT)).map_or_else(|_| vec![], |t| barok_core::sweep::load(&t))
 }
 
 /// Moves these folders, or what is in them, to the Recycle Bin.

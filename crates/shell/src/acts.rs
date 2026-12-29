@@ -715,6 +715,21 @@ impl App {
                     self.side_add(barok_core::shortcuts::Shortcut::new(barok_core::shortcuts::Kind::App, id, ""));
                 }
             }
+            Field::SideKey => {
+                let chord = barok_core::shortcuts::Chord::parse(&text);
+                match chord {
+                    Some(c) => {
+                        clear(self);
+                        self.set_field(None);
+                        self.set(move |cfg| cfg.side.key = c.name());
+                    }
+                    None if text.is_empty() => {
+                        self.set_field(None);
+                        self.set(|cfg| cfg.side.key.clear());
+                    }
+                    None => self.say(tr("That is not a shortcut"), tr("Like Win+Alt+S: Win, Ctrl or Alt, and a letter, digit or F-key")),
+                }
+            }
             Field::SideWeb => match barok_core::shortcuts::web_address(&text) {
                 Some(url) => {
                     clear(self);

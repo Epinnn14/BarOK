@@ -30,6 +30,8 @@ pub enum Key {
     SwitchDone,
     /// A key pressed while the switcher is open.
     SwitchKey(u16),
+    /// The keys chosen for the sidebar.
+    Side,
     VolumeUp,
     VolumeDown,
     Mute,
@@ -44,6 +46,8 @@ pub static ALT_TAB: AtomicBool = AtomicBool::new(false);
 pub static VOLUME: AtomicBool = AtomicBool::new(false);
 pub static CLIPS: AtomicBool = AtomicBool::new(false);
 pub static NOTES: AtomicBool = AtomicBool::new(false);
+/// The keys of the sidebar, as `barok_core::shortcuts::Chord` packs them; 0 for none.
+pub static SIDE: AtomicU32 = AtomicU32::new(0);
 /// Set by the shell while the window switcher is open.
 pub static SWITCHING: AtomicBool = AtomicBool::new(false);
 static THREAD: AtomicU32 = AtomicU32::new(0);
@@ -114,6 +118,8 @@ struct On {
     volume: bool,
     clips: bool,
     notes: bool,
+    /// See [`SIDE`].
+    side: u32,
     switching: bool,
     /// Windows refuses the keys we would slip in. Some games see to that, even while they are minimised. Then the only
     /// way to keep its Start menu closed is not to tell it about Win at all.
@@ -241,6 +247,16 @@ impl Machine {
             }
             _ => {}
         }
+        if on.side != 0 && vk == (on.side & 0xffff) as u16 {
+            let ctrl = self.down[VK_LCONTROL.0 as usize] || self.down[VK_RCONTROL.0 as usize];
+            let want = |bit: u32| on.side & bit != 0;
+            if self.win == want(1 << 16) && ctrl == want(1 << 17) && self.alt == want(1 << 18) && self.shift == want(1 << 19) {
+                // Windows must not take the release of Win or Alt for a press of its own.
+                self.kept |= self.win;
+                self.alt_kept |= self.alt;
+                return Verdict { swallow: true, mask: self.win && down && !was, key: (down && !was).then_some(Key::Side) };
+            }
+        }
         if on.volume && !self.win {
             let k = match v {
                 VK_VOLUME_UP => Some(Key::VolumeUp),
@@ -352,6 +368,7 @@ unsafe extern "system" fn hook(code: i32, w: WPARAM, l: LPARAM) -> LRESULT {
                     volume: VOLUME.load(Relaxed),
                     clips: CLIPS.load(Relaxed),
                     notes: NOTES.load(Relaxed),
+                    side: SIDE.load(Relaxed),
                     switching: SWITCHING.load(Relaxed),
                     // Tried out before it matters: once Windows has seen Win it is too late.
                     deaf: down && matches!(VIRTUAL_KEY(k.vkCode as u16), VK_LWIN | VK_RWIN) && !mask_key(),
@@ -436,7 +453,7 @@ pub fn stop() {
 #[cfg(test)]
 mod tests {
     use super::*;
-    const ALL: On = On { win_only: false, win: true, alt_tab: true, volume: true, clips: true, notes: true, switching: false, deaf: false };
+    const ALL: On = On { win_only: false, win: true, alt_tab: true, volume: true, clips: true, notes: true, side: 0, switching: false, deaf: false };
     fn run(m: &mut Machine, on: &On, keys: &[(u16, bool)]) -> Vec<Verdict> {
         keys.iter().map(|k| m.step(k.0, k.1, on, 0, false)).collect()
     }
@@ -459,7 +476,7 @@ mod tests {
     }
     #[test]
     fn game_mode_keeps_win_combinations_native() {
-        let on = On { win_only: true, win: false, alt_tab: false, volume: false, clips: false, notes: false, switching: false, deaf: false };
+        let on = On { win_only: true, win: false, alt_tab: false, volume: false, clips: false, notes: false, side: 0, switching: false, deaf: false };
         for win in [LWIN, VK_RWIN.0] {
             let press = [(win, true), (win, false)];
             assert_eq!(run(&mut Machine::default(), &on, &press)[1], Verdict { swallow: false, mask: true, key: Some(Key::Win) });
@@ -508,7 +525,7 @@ mod tests {
     #[test]
     fn game_switcher_works_with_or_without_start() {
         for win_only in [false, true] {
-            let on = On { win_only, win: false, alt_tab: true, volume: false, clips: false, notes: false, switching: false, deaf: false };
+            let on = On { win_only, win: false, alt_tab: true, volume: false, clips: false, notes: false, side: 0, switching: false, deaf: false };
             let mut m = Machine::default();
             let start = run(&mut m, &on, &[(ALT, true), (TAB, true)]);
             assert_eq!(start[1], Verdict { swallow: true, mask: false, key: Some(Key::Switch(false)) });
@@ -736,5 +753,20 @@ mod tests {
         let off = On { win: false, alt_tab: false, volume: false, clips: false, notes: false, ..ALL };
         let v = run(&mut Machine::default(), &off, &[(LWIN, true), (0x31, true), (0x56, true), (LWIN, false), (ALT, true), (TAB, true), (ALT, false), (VK_VOLUME_UP.0, true)]);
         assert!(v.iter().all(|v| *v == Verdict::default()));
+    }
+    #[test]
+    fn the_keys_of_the_sidebar_are_ours() {
+        // Win+Alt+S, as barok_core::shortcuts packs it.
+        let on = On { side: 1 << 16 | 1 << 18 | VK_S.0 as u32, ..ALL };
+        let v = run(&mut Machine::default(), &on, &[(LWIN, true), (ALT, true), (VK_S.0, true), (VK_S.0, true), (VK_S.0, false), (ALT, false), (LWIN, false)]);
+        assert_eq!(v[2], Verdict { swallow: true, mask: true, key: Some(Key::Side) });
+        // Held down, it does not open and close again and again.
+        assert_eq!(v[3].key, None);
+        assert!(v[4].swallow);
+        // Alt is let go without the menu of the window in front opening.
+        assert!(v[5].mask);
+        // Without Alt it is someone else's shortcut.
+        let w = run(&mut Machine::default(), &on, &[(LWIN, true), (VK_S.0, true), (VK_S.0, false), (LWIN, false)]);
+        assert!(w.iter().all(|v| v.key != Some(Key::Side)));
     }
 }

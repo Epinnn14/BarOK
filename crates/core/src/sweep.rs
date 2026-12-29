@@ -5,7 +5,7 @@
 //! either separator and in any case, as Windows does.
 
 /// A kind of folder that is safe to clean.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, serde::Serialize, serde::Deserialize)]
 pub enum Kind {
     // The dependencies and build output of one project.
     NodeModules,
@@ -193,7 +193,7 @@ pub struct Found {
 }
 
 /// All folders of one kind.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Group {
     pub kind: Kind,
     pub folders: Vec<(String, u64)>,
@@ -217,6 +217,15 @@ pub fn group(found: Vec<Found>) -> Vec<Group> {
     }
     groups.sort_by(|a, b| b.bytes.cmp(&a.bytes).then(a.kind.cmp(&b.kind)));
     groups
+}
+
+/// What was found, to be kept on the disk until the next look.
+pub fn save(groups: &[Group]) -> String {
+    serde_json::to_string(groups).unwrap_or_default()
+}
+/// What was kept; nothing if it cannot be read, as after a change of this format.
+pub fn load(text: &str) -> Vec<Group> {
+    serde_json::from_str(text).unwrap_or_default()
 }
 
 /// The roots to look in, without those inside another one.
@@ -309,6 +318,13 @@ mod tests {
         assert_eq!((g[0].kind, g[0].bytes), (Kind::Temp, 20));
         assert_eq!(g[1].folders, vec![("b".to_string(), 9), ("a".to_string(), 5)]);
         assert_eq!(g[1].bytes, 14);
+    }
+
+    #[test]
+    fn what_was_found_is_kept() {
+        let g = group(vec![Found { kind: Kind::RustTarget, path: r"C:\p\target".into(), bytes: 7 }]);
+        assert_eq!(load(&save(&g)), g);
+        assert!(load("not json").is_empty() && load("").is_empty());
     }
 
     #[test]

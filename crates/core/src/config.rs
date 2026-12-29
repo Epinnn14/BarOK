@@ -169,10 +169,12 @@ pub struct Side {
     /// Where its handle sits along the edge, 0 at the top to 1 at the bottom.
     pub at: f32,
     pub items: Vec<crate::shortcuts::Shortcut>,
+    /// The keys that open it, such as `Win+Alt+S`; empty for none.
+    pub key: String,
 }
 impl Default for Side {
     fn default() -> Self {
-        Self { on: true, at: 0.4, items: crate::shortcuts::first(REPOS) }
+        Self { on: true, at: 0.4, items: crate::shortcuts::first(REPOS), key: crate::shortcuts::KEY.into() }
     }
 }
 

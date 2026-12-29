@@ -101,6 +101,72 @@ pub fn shift(list: &mut [Shortcut], from: usize, by: isize) {
     }
 }
 
+/// The keys that open the sidebar at first.
+pub const KEY: &str = "Win+Alt+S";
+
+/// A key with the modifiers held with it, as the keyboard hook compares it: the virtual key in the low 16 bits, then Win,
+/// Ctrl, Alt and Shift. 0 is no key at all.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Chord(pub u32);
+
+impl Chord {
+    pub const WIN: u32 = 1 << 16;
+    pub const CTRL: u32 = 1 << 17;
+    pub const ALT: u32 = 1 << 18;
+    pub const SHIFT: u32 = 1 << 19;
+
+    /// `Win+Alt+S`, `ctrl + shift + f2`… At least Win, Ctrl or Alt, and one letter, digit or F-key; empty is none.
+    pub fn parse(s: &str) -> Option<Chord> {
+        let mut bits = 0u32;
+        let mut key = None;
+        for part in s.split('+').map(|p| p.trim().to_ascii_lowercase()) {
+            let bit = match part.as_str() {
+                "win" | "windows" | "super" => Chord::WIN,
+                "ctrl" | "control" => Chord::CTRL,
+                "alt" => Chord::ALT,
+                "shift" => Chord::SHIFT,
+                _ => 0,
+            };
+            if bit != 0 {
+                bits |= bit;
+                continue;
+            }
+            if key.is_some() {
+                return None;
+            }
+            let b = part.as_bytes();
+            key = Some(match b {
+                [c @ b'a'..=b'z'] => (c - b'a' + b'A') as u32,
+                [c @ b'0'..=b'9'] => *c as u32,
+                [b'f', ..] => match part[1..].parse::<u32>() {
+                    Ok(n @ 1..=24) => 0x6F + n,
+                    _ => return None,
+                },
+                _ => return None,
+            });
+        }
+        let key = key?;
+        (bits & (Chord::WIN | Chord::CTRL | Chord::ALT) != 0).then_some(Chord(bits | key))
+    }
+    pub fn key(self) -> u16 {
+        (self.0 & 0xffff) as u16
+    }
+    pub fn has(self, bit: u32) -> bool {
+        self.0 & bit != 0
+    }
+    /// The way people write it: `Win+Ctrl+Alt+Shift+S`.
+    pub fn name(self) -> String {
+        let mut parts: Vec<String> =
+            [(Chord::WIN, "Win"), (Chord::CTRL, "Ctrl"), (Chord::ALT, "Alt"), (Chord::SHIFT, "Shift")].iter().filter(|(b, _)| self.has(*b)).map(|(_, n)| n.to_string()).collect();
+        let k = self.key() as u32;
+        parts.push(match k {
+            0x70..=0x87 => format!("F{}", k - 0x6F),
+            _ => char::from_u32(k).map(String::from).unwrap_or_default(),
+        });
+        parts.join("+")
+    }
+}
+
 /// What a new sidebar holds.
 pub fn first(repos: &str) -> Vec<Shortcut> {
     vec![
@@ -138,6 +204,19 @@ mod tests {
         assert_eq!(folder_name(r"D:\"), "D:");
         assert_eq!(action_name("sweep"), "Sweep");
         assert!(ACTIONS.iter().all(|a| !action_name(a).is_empty()));
+    }
+
+    #[test]
+    fn keys_people_type() {
+        let c = Chord::parse(KEY).unwrap();
+        assert_eq!(c, Chord(Chord::WIN | Chord::ALT | 0x53));
+        assert_eq!(c.name(), "Win+Alt+S");
+        assert_eq!(Chord::parse(" ctrl + shift + f2 ").map(|c| c.name()).as_deref(), Some("Ctrl+Shift+F2"));
+        assert_eq!(Chord::parse("Alt+1").map(|c| c.key()), Some(0x31));
+        // Shift alone, two keys, unknown keys and nothing at all are not shortcuts.
+        for bad in ["Shift+S", "S", "Win+S+D", "Win+Space", "Win+F25", "Ctrl+Alt", ""] {
+            assert_eq!(Chord::parse(bad), None, "{bad}");
+        }
     }
 
     #[test]

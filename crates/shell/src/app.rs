@@ -367,6 +367,8 @@ impl App {
         for t in [Tick::Minute, Tick::Weather, Tick::Calendars, Tick::Github, Tick::Limits, Tick::Agents, Tick::Look] {
             a.at(t, now);
         }
+        a.st.sweep.groups = jobs::swept();
+        a.st.sweep.chosen = a.st.sweep.groups.iter().map(|g| g.kind).filter(|k| k.chosen_at_first()).collect();
         a.later(Tick::Sweep, SWEEP_AFTER);
         a.arrived();
         if !a.st.cfg.general.welcomed && !run.hands_off {
@@ -1150,7 +1152,7 @@ impl App {
             Msg::Swept(groups) => {
                 let s = &mut st.sweep;
                 // At first the caches nobody misses are chosen; later, what was chosen stays chosen.
-                if s.at.is_none() {
+                if s.at.is_none() && s.chosen.is_empty() {
                     s.chosen = groups.iter().map(|g| g.kind).filter(|k| k.chosen_at_first()).collect();
                 } else {
                     s.chosen.retain(|k| groups.iter().any(|g| g.kind == *k));
@@ -1393,7 +1395,9 @@ impl App {
         let clips = g.clips_key && self.st.cfg.feeds.clipboard;
         keys::CLIPS.store(on && clips, Relaxed);
         keys::NOTES.store(on && self.st.cfg.home.notifications, Relaxed);
-        if win_only || alt_tab || on && (g.win_key || g.media_keys || clips) {
+        let side = self.st.cfg.side.on.then(|| barok_core::shortcuts::Chord::parse(&self.st.cfg.side.key)).flatten().map_or(0, |c| c.0);
+        keys::SIDE.store(if on { side } else { 0 }, Relaxed);
+        if win_only || alt_tab || on && (g.win_key || g.media_keys || clips || side != 0) {
             keys::start(self.link.post(Msg::Key));
         } else {
             keys::stop();
@@ -2250,6 +2254,8 @@ impl App {
         if g(&was) != g(&now) {
             self.take_over();
             self.look_around();
+        } else if (&was.side.key, was.side.on) != (&now.side.key, now.side.on) {
+            self.take_keys();
         }
         if !now.alerts.shots || !now.feeds.clipboard {
             self.drop_shot();

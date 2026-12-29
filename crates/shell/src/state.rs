@@ -125,6 +125,8 @@ pub enum Field {
     SideApp,
     /// A website to put in the sidebar.
     SideWeb,
+    /// The keys that open the sidebar.
+    SideKey,
     Name,
     Font,
     Filter,

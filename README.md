@@ -28,7 +28,8 @@ to hide these controls.
 
 **The sidebar** sits behind a small tab at the right edge of the screen, like Samsung's edge panel: a column of buttons for the
 apps, folders and websites you want at hand, and for Sweep, a screenshot, the clipboard or locking the computer. Its + button adds
-one, a right click moves or removes it, and *Settings → Sidebar* switches it off or moves the tab.
+one, a right click moves or removes it, Win+Alt+S opens it from the keyboard, and *Settings → Sidebar* switches it off, moves
+the tab or sets another shortcut.
 
 **It answers to the touch.** Icons give way when pressed and hop when they open something, until its window is there. Buttons
 light up from the point of the click, islands rise to meet the pointer. There is a calm style without the bounces, and

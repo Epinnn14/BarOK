@@ -479,6 +479,11 @@ fn rows(l: &mut List, p: Page) {
                 "",
                 &[(tr("Top"), 0.2), (tr("Middle"), 0.4), (tr("Bottom"), 0.7)].map(|(n, v): (&str, f32)| (n, (cfg.side.at - v).abs() < 0.05, Rc::new(move |c: &mut Config| c.side.at = v) as Change)),
             );
+            let now = if cfg.side.key.is_empty() { tr("None").to_string() } else { cfg.side.key.clone() };
+            l.field(tr("Keyboard shortcut"), &tr("Now: {}. Type another and press Enter; empty for none").replace("{}", &now), Field::SideKey, barok_core::shortcuts::KEY);
+            if cfg.side.key != barok_core::shortcuts::KEY {
+                l.button(tr("Back to Win+Alt+S"), "", tr("Reset"), Act::Set(Rc::new(|c| c.side.key = barok_core::shortcuts::KEY.into())));
+            }
             l.section(tr("Buttons"));
             let last = cfg.side.items.len().saturating_sub(1);
             for (k, s) in cfg.side.items.iter().enumerate() {
