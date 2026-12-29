@@ -275,9 +275,10 @@ fn rows(l: &mut List, p: Page) {
                 Hide::Always => l.note(tr("The pill still comes out for notifications, codes and the volume.")),
             }
             l.section(tr("Islands"));
-            l.note(tr("Drag islands along the bar to arrange them."));
+            l.note(tr("Drag islands along the bar to arrange them. AI limits and Sweep are switched on in their own pages."));
             l.button(tr("Tray icons"), "", tr("Choose"), Act::Open(What::Quick(Quick::Tray)));
-            for i in Island::ALL.iter().copied().filter(|i| !i.fixed() && *i != Island::Tray) {
+            // Islands with a page of their own are switched there, so nothing is in two places.
+            for i in Island::ALL.iter().copied().filter(|i| !i.fixed() && !matches!(i, Island::Tray | Island::Ai | Island::Sweep)) {
                 let on = cfg.bar.order.contains(&i);
                 l.switch(island_name(i), "", on, Act::Set(Rc::new(move |c| if on { c.bar.order.retain(|x| *x != i) } else { c.bar.order.push(i) })));
             }
@@ -302,7 +303,12 @@ fn rows(l: &mut List, p: Page) {
             }
         }
         Page::Home => {
-            l.section(tr("What the pill opens"));
+            if cfg.sweep.pill {
+                l.note(tr("With nothing else to say, the pill opens Sweep. The home panel opens from the date, or with Win+N."));
+                l.section(tr("In the home panel"));
+            } else {
+                l.section(tr("What the pill opens"));
+            }
             l.toggle(tr("Music"), "", cfg.home.media, |c| c.home.media ^= true);
             l.toggle(tr("Timer and focus"), "", cfg.home.timer, |c| c.home.timer ^= true);
             l.toggle(tr("Stash"), tr("Remembers what you copied"), cfg.home.stash, |c| c.home.stash ^= true);
@@ -361,6 +367,8 @@ fn rows(l: &mut List, p: Page) {
                 |c| c.general.clips_key ^= true,
             );
             l.section(tr("All shortcuts"));
+            // Set in the page of the sidebar; listed here with the others.
+            let side_key = barok_core::shortcuts::Chord::parse(&cfg.side.key).filter(|_| cfg.side.on).map_or(String::new(), |c| c.name().replace('+', " + "));
             for (k, t) in [
                 ("Win", tr("Start and search")),
                 ("Win + 1…9", tr("Open or switch to an app on the bar")),
@@ -371,9 +379,13 @@ fn rows(l: &mut List, p: Page) {
                 ("Win + V", tr("What you copied")),
                 ("Win + Ctrl + V", tr("Sound")),
                 ("Alt + Tab", tr("Switch windows")),
+                (side_key.as_str(), tr("Sidebar")),
                 ("Ctrl + ↵", tr("Open a result as administrator")),
                 ("Esc", tr("Close")),
             ] {
+                if k.is_empty() {
+                    continue;
+                }
                 if let Some(q) = l.row(t, "", 190.0) {
                     let w = l.ui.p.measure(k, 12.5, 600) + 20.0;
                     let r = rect(q.right() - w, q.cy() - 13.0, w, 26.0);
@@ -470,7 +482,7 @@ fn rows(l: &mut List, p: Page) {
             }
             l.field(tr("Add a calendar"), tr("Private .ics address from Google, Outlook or Apple"), Field::Calendar, "https://…");
             l.section(tr("Accounts"));
-            l.field("GitHub", tr("Shows public contributions of this user"), Field::Github, tr("User name"));
+            l.field("GitHub", tr("Public contributions of this user, or your whole account once GitHub CLI is signed in"), Field::Github, tr("User name"));
         }
         Page::Side => {
             l.toggle(tr("Sidebar"), tr("A small tab at the right edge of the screen opens it"), cfg.side.on, |c| c.side.on ^= true);
@@ -507,7 +519,7 @@ fn rows(l: &mut List, p: Page) {
             l.note(tr("In the sidebar itself, the + button adds and a right click on a button moves or removes it."));
         }
         Page::Sweep => {
-            l.section(tr("On the bar"));
+            l.section(tr("Pill and bar"));
             l.toggle(tr("Memory and disk in the pill"), tr("When it has nothing else to say. A click opens Sweep"), cfg.sweep.pill, |c| c.sweep.pill ^= true);
             let on = cfg.bar.order.contains(&Island::Sweep);
             l.switch(tr("Show this island"), "", on, Act::Set(Rc::new(move |c| if on { c.bar.order.retain(|x| *x != Island::Sweep) } else { c.bar.order.push(Island::Sweep) })));
@@ -537,7 +549,7 @@ fn rows(l: &mut List, p: Page) {
             l.note(tr("Login codes are forgotten when BarOK closes, unless you pin one. Notifications are only read while the home panel, the pill or login codes need them."));
             l.toggle(tr("Remember what I copy"), tr("Passwords from password managers are always skipped"), cfg.feeds.clipboard, |c| c.feeds.clipboard ^= true);
             l.section(tr("What goes online"));
-            l.note(tr("GitHub is asked for new versions, unless you switch that off. The rest only if you switch it on: weather (Open-Meteo), calendars at the addresses you add, public contributions from GitHub. Web searches open in your browser."));
+            l.note(tr("GitHub is asked for new versions, unless you switch that off. The rest only if you switch it on: weather (Open-Meteo), calendars at the addresses you add, public contributions from GitHub, or your account through GitHub CLI once it is signed in. Sweep reads only names and sizes on this PC. Web searches open in your browser."));
             l.button(tr("Your data"), "", tr("Open folder"), Act::Url(barok_platform::util::data_dir().to_string_lossy().into_owned()));
         }
         Page::About => {
