@@ -712,3 +712,4 @@ Steam game = Trò chơi Steam
 not installed = chưa cài
 Microphones = Micro
 Close (Delete); right click or Shift+Delete closes the whole app = Đóng (Delete); nhấp chuột phải hoặc Shift+Delete để đóng cả ứng dụng
+Clear everything (pinned ones stay) = Xóa tất cả (mục đã ghim vẫn giữ)

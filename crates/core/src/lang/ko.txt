@@ -710,3 +710,4 @@ Steam game = Steam 게임
 not installed = 설치 안 됨
 Microphones = 마이크
 Close (Delete); right click or Shift+Delete closes the whole app = 닫기 (Delete). 오른쪽 클릭 또는 Shift+Delete로 앱 전체를 닫습니다
+Clear everything (pinned ones stay) = 모두 지우기 (고정된 항목은 남음)

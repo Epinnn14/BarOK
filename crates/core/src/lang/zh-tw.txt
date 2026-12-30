@@ -711,3 +711,4 @@ Steam game = Steam 遊戲
 not installed = 未安裝
 Microphones = 麥克風
 Close (Delete); right click or Shift+Delete closes the whole app = 關閉 (Delete)；按右鍵或 Shift+Delete 關閉整個應用程式
+Clear everything (pinned ones stay) = 全部清除（已釘選的保留）

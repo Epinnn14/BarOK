@@ -17,6 +17,8 @@ contributors, with the name changed.
   search for it. The pill says so, and the bar shows a crossed microphone while they are muted.
 - Close apps straight from Alt+Tab: the chosen window has a × (the pointer chooses too), and Delete still closes it. A right
   click on the ×, or Shift+Delete, closes every window of that app.
+- A bin next to the Stash and Notifications tabs of the home panel clears them in one click, without scrolling to the end
+  of the list. Pinned things in the stash stay.
 - Steam games: a panel with the covers of your installed games and the ones played lately. A click starts a game; one that
   is not installed any more opens in Steam. Open it with the *Games* button for the sidebar, or search for *Games*.
 

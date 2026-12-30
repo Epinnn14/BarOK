@@ -711,3 +711,4 @@ Steam game = Steam oyunu
 not installed = kurulu değil
 Microphones = Mikrofonlar
 Close (Delete); right click or Shift+Delete closes the whole app = Kapat (Delete); sağ tık veya Shift+Delete uygulamanın tamamını kapatır
+Clear everything (pinned ones stay) = Tümünü temizle (sabitlenenler kalır)

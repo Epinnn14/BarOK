@@ -711,3 +711,4 @@ Steam game = Steam のゲーム
 not installed = 未インストール
 Microphones = マイク
 Close (Delete); right click or Shift+Delete closes the whole app = 閉じる (Delete)。右クリックまたは Shift+Delete でアプリ全体を閉じます
+Clear everything (pinned ones stay) = すべて消去 (ピン留めは残ります)

@@ -711,3 +711,4 @@ Steam game = Juego de Steam
 not installed = no instalado
 Microphones = Micrófonos
 Close (Delete); right click or Shift+Delete closes the whole app = Cerrar (Supr); clic derecho o Mayús+Supr cierra toda la app
+Clear everything (pinned ones stay) = Borrar todo (lo fijado se queda)

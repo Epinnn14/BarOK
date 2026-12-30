@@ -708,3 +708,4 @@ Steam game = Игра Steam
 not installed = не установлена
 Microphones = Микрофоны
 Close (Delete); right click or Shift+Delete closes the whole app = Закрыть (Delete); правый щелчок или Shift+Delete закрывает всё приложение
+Clear everything (pinned ones stay) = Очистить всё (закреплённое останется)

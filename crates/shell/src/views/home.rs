@@ -125,7 +125,19 @@ pub fn draw(ui: &mut Ui) {
                 (if n > 0 { format!("{name}  {n}") } else { name.to_string() }, t == on, Act::Tab(t))
             })
             .collect();
-        ui.segments(a.cut_top(36.0), &items);
+        let mut row = a.cut_top(36.0);
+        // Clearing is always in reach, not only at the end of the list.
+        let clear = match on {
+            Tab::Stash if st.stash.items.iter().any(|i| !i.pinned) => Some((tr("Clear everything (pinned ones stay)"), Act::StashClear)),
+            Tab::Notes if !st.notes.is_empty() => Some((tr("Clear everything"), Act::NotesClear)),
+            _ => None,
+        };
+        if let Some((label, act)) = clear {
+            let b = row.cut_right(36.0).center(32.0, 32.0);
+            row.cut_right(6.0);
+            ui.icon_button(b, g::DELETE, label, act).tip = Some(label.into());
+        }
+        ui.segments(row, &items);
         a.cut_top(10.0);
         let mut list = a.cut_top(LIST);
         a.cut_top(10.0);

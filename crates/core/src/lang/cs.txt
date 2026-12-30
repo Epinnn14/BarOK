@@ -709,3 +709,4 @@ Steam game = Hra ze Steamu
 not installed = nenainstalováno
 Microphones = Mikrofony
 Close (Delete); right click or Shift+Delete closes the whole app = Zavřít (Delete); pravé tlačítko nebo Shift+Delete zavře celou aplikaci
+Clear everything (pinned ones stay) = Vymazat vše (připnuté zůstanou)

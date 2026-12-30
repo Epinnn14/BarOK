@@ -708,3 +708,4 @@ Steam game = Gioco Steam
 not installed = non installato
 Microphones = Microfoni
 Close (Delete); right click or Shift+Delete closes the whole app = Chiudi (Canc); clic destro o Maiusc+Canc chiude tutta l'app
+Clear everything (pinned ones stay) = Cancella tutto (i fissati restano)
