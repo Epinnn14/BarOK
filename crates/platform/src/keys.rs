@@ -9,6 +9,9 @@ use windows::Win32::System::Threading::*;
 use windows::Win32::UI::Input::KeyboardAndMouse::*;
 use windows::Win32::UI::WindowsAndMessaging::*;
 
+/// Added to the key of [`Key::SwitchKey`] while Shift is down.
+pub const SHIFTED: u16 = 0x100;
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Key {
     /// The Windows key on its own.
@@ -28,7 +31,7 @@ pub enum Key {
     Switch(bool),
     /// Alt released: go to the chosen window.
     SwitchDone,
-    /// A key pressed while the switcher is open.
+    /// A key pressed while the switcher is open, with [`SHIFTED`] added while Shift is down.
     SwitchKey(u16),
     /// The keys chosen for the sidebar.
     Side,
@@ -278,7 +281,7 @@ impl Machine {
         }
         if on.switching && self.alt {
             self.alt_kept = true;
-            return Verdict { swallow: true, mask: false, key: down.then_some(Key::SwitchKey(vk)) };
+            return Verdict { swallow: true, mask: false, key: down.then_some(Key::SwitchKey(vk | if self.shift { SHIFTED } else { 0 })) };
         }
         if self.win {
             let ctrl = self.down[VK_LCONTROL.0 as usize] || self.down[VK_RCONTROL.0 as usize];

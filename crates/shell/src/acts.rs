@@ -139,14 +139,10 @@ impl App {
                 wins::activate(h);
             }
             Act::ShowDesktop => self.show_desktop(),
-            Act::CloseWindow(h) => {
-                wins::close(h);
-                self.st.wins.retain(|x| x.hwnd != h);
-                self.st.switch.retain(|x| *x != h);
-                self.switch_all.retain(|x| *x != h);
-                self.st.selected = self.st.selected.min(self.st.switch.len().saturating_sub(1));
-                self.dirty |= topic::ALL;
-                self.after(Tick::Windows, 200);
+            Act::CloseWindow(h) => self.close_windows(vec![h]),
+            Act::CloseAll(id) => {
+                let all = self.st.wins.iter().filter(|w| self.st.owner.get(&w.hwnd) == Some(&id)).map(|w| w.hwnd).collect();
+                self.close_windows(all);
             }
 
             Act::Media(c) => {
@@ -587,6 +583,18 @@ impl App {
         }
     }
 
+    /// Close windows, and take them out of the lists at once rather than when they are gone.
+    pub fn close_windows(&mut self, all: Vec<isize>) {
+        for h in &all {
+            wins::close(*h);
+        }
+        self.st.wins.retain(|x| !all.contains(&x.hwnd));
+        self.st.switch.retain(|x| !all.contains(x));
+        self.switch_all.retain(|x| !all.contains(x));
+        self.st.selected = self.st.selected.min(self.st.switch.len().saturating_sub(1));
+        self.dirty |= topic::ALL;
+        self.after(Tick::Windows, 200);
+    }
     fn windows_of(&self, id: &str, monitor: isize) -> Vec<isize> {
         self.st.windows_on(id, monitor).iter().map(|w| w.hwnd).collect()
     }

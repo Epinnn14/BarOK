@@ -708,3 +708,4 @@ Played lately = Nemrég játszott
 Steam game = Steam-játék
 not installed = nincs telepítve
 Microphones = Mikrofonok
+Close (Delete); right click or Shift+Delete closes the whole app = Bezárás (Delete); jobb klikk vagy Shift+Delete az egész appot bezárja

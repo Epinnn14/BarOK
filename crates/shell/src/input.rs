@@ -1123,7 +1123,7 @@ impl App {
                 self.choose(if back { -1 } else { 1 });
             }
             Key::Native(k, shift) => self.native(VIRTUAL_KEY(k), shift),
-            Key::SwitchKey(k) => self.switch_key(VIRTUAL_KEY(k)),
+            Key::SwitchKey(k) => self.switch_key(VIRTUAL_KEY(k & !keys::SHIFTED), k & keys::SHIFTED != 0),
             Key::SwitchDone => {
                 let to = self.st.switch.get(self.st.selected).copied();
                 self.end_switch(to.is_none());
@@ -1182,21 +1182,21 @@ impl App {
         self.st.switch.clear();
         self.switch_all.clear();
     }
-    fn switch_key(&mut self, k: VIRTUAL_KEY) {
+    fn switch_key(&mut self, k: VIRTUAL_KEY, shift: bool) {
         let filter = !self.st.draft(Field::Filter).is_empty();
         match k {
             VK_ESCAPE => return self.end_switch(true),
             VK_LEFT => return self.choose(-1),
             VK_RIGHT => return self.choose(1),
             VK_UP | VK_DOWN => return self.go_switcher(if k == VK_UP { -1.0 } else { 1.0 }),
+            // That window; with Shift, every window of its app.
             VK_DELETE => {
                 if let Some(h) = self.st.switch.get(self.st.selected).copied() {
-                    wins::close(h);
-                    self.st.wins.retain(|x| x.hwnd != h);
-                    self.st.switch.retain(|x| *x != h);
-                    self.switch_all.retain(|x| *x != h);
-                    self.st.selected = self.st.selected.min(self.st.switch.len().saturating_sub(1));
-                    self.dirty |= topic::ALL;
+                    let all = match self.st.owner.get(&h).filter(|_| shift) {
+                        Some(id) => self.st.wins.iter().filter(|w| self.st.owner.get(&w.hwnd) == Some(id)).map(|w| w.hwnd).collect(),
+                        None => vec![h],
+                    };
+                    self.close_windows(all);
                 }
                 return;
             }

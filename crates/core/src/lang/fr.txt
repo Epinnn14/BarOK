@@ -708,3 +708,4 @@ Played lately = Joués récemment
 Steam game = Jeu Steam
 not installed = non installé
 Microphones = Micros
+Close (Delete); right click or Shift+Delete closes the whole app = Fermer (Suppr) ; clic droit ou Maj+Suppr ferme toute l'app

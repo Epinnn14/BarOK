@@ -708,3 +708,4 @@ Played lately = Zuletzt gespielt
 Steam game = Steam-Spiel
 not installed = nicht installiert
 Microphones = Mikrofone
+Close (Delete); right click or Shift+Delete closes the whole app = Schließen (Entf); Rechtsklick oder Umschalt+Entf schließt die ganze App

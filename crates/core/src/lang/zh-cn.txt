@@ -710,3 +710,4 @@ Played lately = 最近玩过
 Steam game = Steam 游戏
 not installed = 未安装
 Microphones = 麦克风
+Close (Delete); right click or Shift+Delete closes the whole app = 关闭 (Delete)；右键或 Shift+Delete 关闭整个应用

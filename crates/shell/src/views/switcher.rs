@@ -69,6 +69,14 @@ pub fn draw(ui: &mut Ui) {
         let mut t = rect(r.x + 10.0, r.y + 5.0, r.w - 14.0, 22.0);
         ui.picture(&IconRef::App(id.clone()), t.cut_left(18.0).center(17.0, 17.0));
         t.cut_left(7.0);
+        // The chosen one, which the pointer chooses too, can be closed right here.
+        if on {
+            let label = tr("Close");
+            let x = ui.icon_button(t.cut_right(22.0).center(22.0, 22.0), g::CLOSE, label, Act::CloseWindow(*hwnd));
+            x.tip = Some(tr("Close (Delete); right click or Shift+Delete closes the whole app").into());
+            x.alt = Act::CloseAll(id.clone());
+            t.cut_right(4.0);
+        }
         if i < 9 {
             ui.center(&(i + 1).to_string(), t.cut_right(18.0), 11.0, 600, c.faint);
         }

@@ -15,6 +15,8 @@ contributors, with the name changed.
   paused, red when it failed. *Settings → Bar → Badges on apps* turns it off.
 - Mute every microphone at once, for meetings: *Mute mics* in quick settings, the *Microphones* button for the sidebar, or
   search for it. The pill says so, and the bar shows a crossed microphone while they are muted.
+- Close apps straight from Alt+Tab: the chosen window has a × (the pointer chooses too), and Delete still closes it. A right
+  click on the ×, or Shift+Delete, closes every window of that app.
 - Steam games: a panel with the covers of your installed games and the ones played lately. A click starts a game; one that
   is not installed any more opens in Steam. Open it with the *Games* button for the sidebar, or search for *Games*.
 

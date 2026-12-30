@@ -205,6 +205,8 @@ pub enum Act {
     Window(isize),
     ShowDesktop,
     CloseWindow(isize),
+    /// Every window of an app, on every screen.
+    CloseAll(String),
     Media(os::media::Cmd),
     Timer(i64),
     Focus,
