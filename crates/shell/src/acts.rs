@@ -371,6 +371,7 @@ impl App {
                         "desktop" => Act::ShowDesktop,
                         "taskmgr" => Act::Url("taskmgr.exe".into()),
                         "lock" => Act::Session(Session::Lock),
+                        "mic" => Act::Mic,
                         _ => Act::None,
                     },
                 };
@@ -564,6 +565,7 @@ impl App {
                     crate::update::fetch(&self.link, r, self.run.trial);
                 }
             }
+            Act::Mic => crate::jobs::mic(&self.link, Some(self.st.mic != Some(true))),
             Act::ColorPicker => {
                 self.close(false);
                 crate::pick::colour(&self.link);

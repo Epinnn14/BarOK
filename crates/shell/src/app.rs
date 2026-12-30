@@ -367,6 +367,7 @@ impl App {
         // Everything else arrives while the bar is already there.
         wins::watch(a.link.post(Msg::Windows));
         os::privacy::watch(a.link.post(Msg::InUse));
+        crate::jobs::mic(&a.link, None);
         os::apps::watch(a.link.post(|()| Msg::AppsChanged));
         a.refresh_apps();
         a.wallpaper();
@@ -587,6 +588,7 @@ impl App {
                 self.remind();
                 self.power();
                 self.screen_time();
+                crate::jobs::mic(&self.link, None);
                 self.after(Tick::Minute, (60 - self.st.now.rem_euclid(60)) as u64 * 1000 + 20);
             }
             Tick::Second => {
@@ -1019,7 +1021,22 @@ impl App {
                 }
             }
             Msg::InUse(v) => {
+                // A program that starts or stops listening is a good moment to look at the microphones again.
+                if v.microphone != st.in_use.microphone {
+                    crate::jobs::mic(&self.link, None);
+                }
                 st.in_use = v;
+                self.dirty |= topic::PRIVACY;
+            }
+            Msg::Mic(now, pressed) => {
+                if pressed {
+                    match now {
+                        Some(true) => self.say(tr("Microphones muted"), tr("Nobody hears you until you turn them on again")),
+                        Some(false) => self.say(tr("Microphones on"), ""),
+                        None => self.say(tr("No microphone"), ""),
+                    }
+                }
+                self.st.mic = now;
                 self.dirty |= topic::PRIVACY;
             }
             Msg::Notes(e) => self.notes(e),

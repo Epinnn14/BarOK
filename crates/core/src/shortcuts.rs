@@ -32,7 +32,7 @@ impl Shortcut {
 }
 
 /// What BarOK itself can do from the sidebar, by the name kept in the settings.
-pub const ACTIONS: [&str; 8] = ["sweep", "screenshot", "clipboard", "home", "settings", "desktop", "taskmgr", "lock"];
+pub const ACTIONS: [&str; 9] = ["sweep", "screenshot", "clipboard", "home", "settings", "desktop", "taskmgr", "lock", "mic"];
 
 /// What an action is called.
 pub fn action_name(id: &str) -> &'static str {
@@ -45,6 +45,7 @@ pub fn action_name(id: &str) -> &'static str {
         "desktop" => "Show desktop",
         "taskmgr" => "Task Manager",
         "lock" => "Lock",
+        "mic" => "Microphones",
         _ => "",
     }
 }

@@ -45,6 +45,7 @@ pub fn action_glyph(id: &str) -> char {
         "desktop" => g::SCREEN,
         "taskmgr" => g::CPU,
         "lock" => g::LOCK,
+        "mic" => g::MIC,
         _ => g::BOLT,
     }
 }

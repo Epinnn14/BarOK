@@ -62,6 +62,8 @@ pub enum Msg {
     Swept(Vec<barok_core::sweep::Group>),
     /// What moving it to the Recycle Bin did.
     Cleaned(os::sweep::Cleaned),
+    /// How the microphones are, and whether that came from a press, which the pill then says.
+    Mic(Option<bool>, bool),
     /// A folder was chosen for the sidebar.
     SideFolder(String),
     Limits(Vec<Plan>, Found),
@@ -491,6 +493,18 @@ pub fn sweep_clean(link: &Link, folders: Vec<(barok_core::sweep::Kind, String)>)
         let done = os::sweep::clean(&folders, &AtomicBool::new(false));
         os::log!("Sweep: {} moved to the Recycle Bin, {} kept", done.moved, done.kept);
         link.send(Msg::Cleaned(done));
+    });
+}
+
+/// Reads the microphones, or first mutes (`Some(true)`) or unmutes them all.
+pub fn mic(link: &Link, set: Option<bool>) {
+    let link = link.clone();
+    thread("mic", move || {
+        let now = match set {
+            Some(m) => os::mic::set(m),
+            None => os::mic::muted(),
+        };
+        link.send(Msg::Mic(now, set.is_some()));
     });
 }
 

@@ -321,7 +321,10 @@ fn tray(f: &mut Flow, st: &State, ctx: Ctx) {
 /// Microphone and camera in use, then the network, the sound and the battery.
 fn status_icons(f: &mut Flow, st: &State) {
     let c = f.c;
-    if !st.in_use.microphone.is_empty() {
+    if st.mic == Some(true) {
+        f.icon(g::MIC_OFF, 13.0, c.dim);
+        f.gap(7.0);
+    } else if !st.in_use.microphone.is_empty() {
         f.icon(g::MIC, 13.0, c.warn);
         f.gap(7.0);
     }
