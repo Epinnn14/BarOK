@@ -39,6 +39,12 @@ cargo test --workspace
   `off_limits` paths are not even entered.
 - The GitHub panel asks `gh api graphql` (the query is `github::QUERY` in `core`) and `gh api notifications`, so the sign-in stays
   with `gh`. Without `gh`, or signed out, it falls back to the public contributions page. Never read or store a token in BarOK.
+- Badges and download rings come from a stand-in for Explorer's list of tasks (`platform::tray`, after Smooth 0.7): our
+  `Shell_TrayWnd` carries a `TaskbandHWND` pointing to it, so programs' `ITaskbarList3` calls (`SetOverlayIcon`,
+  `SetProgressValue`) reach it, and it forwards every message to Explorer's real one. Explorer's own windows are never changed.
+- Steam games are read from `appmanifest_*.acf`, `localconfig.vdf` (`feeds::played`) and `appcache/librarycache` only; nothing
+  asks Steam or the network.
+- Code taken from Smooth 0.7 or the All-in-One Utility widgets keeps a line naming it at the top of the file; both are GPL-3.0.
 
 ## Languages
 

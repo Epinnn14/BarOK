@@ -6,6 +6,18 @@ those who use BarOK: what they will notice, in plain words.
 BarOK starts from Smooth 0.6.0 and counts its own versions from 0.1. The entries from 0.6.0 down are Smooth's, by the Smooth
 contributors, with the name changed.
 
+## 0.1.6
+
+### New
+
+- Apps on the bar show how many of their notifications wait, in a red bubble, and the badge a program puts on its button
+  (Discord, Telegram and others do). While a browser downloads or Explorer copies, a ring around its icon fills up: amber when
+  paused, red when it failed. *Settings → Bar → Badges on apps* turns it off.
+- Mute every microphone at once, for meetings: *Mute mics* in quick settings, the *Microphones* button for the sidebar, or
+  search for it. The pill says so, and the bar shows a crossed microphone while they are muted.
+- Steam games: a panel with the covers of your installed games and the ones played lately. A click starts a game; one that
+  is not installed any more opens in Steam. Open it with the *Games* button for the sidebar, or search for *Games*.
+
 ## 0.1.5
 
 ### New

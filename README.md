@@ -41,6 +41,13 @@ folders and websites you want at hand, and for Sweep, a screenshot, the clipboar
 button adds one, a right click moves or removes it, <kbd>Win</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd> opens it from the keyboard (or any
 shortcut you choose), and the tab can be dragged anywhere along the edge, or across to the other side.
 
+**Badges on apps**: an app on the bar shows how many of its notifications wait, and the badge it gives itself (Discord,
+Telegram). While something downloads or copies, a ring around its icon fills up.
+
+**Mute every microphone** with one click before a meeting, from quick settings, the sidebar or search; the bar shows it.
+
+**Steam games** have a panel of their own: the covers of what is installed and what you played lately, a click to play.
+
 **The home panel** opens from the date or with <kbd>Win</kbd>+<kbd>N</kbd>:
 
 - player with seeking, timer and focus mode;
@@ -277,6 +284,10 @@ almost all of the code are theirs; the history of their work is kept in this rep
   screen, and a way to Google Calendar;
 - Sweep, after [eay-sweep](https://github.com/Eay-Core/eay-sweep): memory and disk C: in the pill, and a panel with the space on
   the disk and the caches and build folders that can go to the Recycle Bin;
+- from Smooth 0.7 by [fursonek](https://github.com/fursonek), whose widgets also live in
+  [Windows All-in-One Utility](https://github.com/rafatahmed210907/desktopsoftware-claude) (idea by
+  [phenomenal911](https://github.com/phenomenal911)), all GPL-3.0: badges and download rings on apps, and the Steam games panel;
+  muting all microphones at once;
 - `--install` always starts it with Windows;
 - the Discord announcement and the promotional film are gone.
 
