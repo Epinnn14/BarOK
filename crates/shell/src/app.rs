@@ -1028,6 +1028,10 @@ impl App {
                 st.in_use = v;
                 self.dirty |= topic::PRIVACY;
             }
+            Msg::Games(v) => {
+                self.st.games = Some(v);
+                self.dirty |= topic::APPS;
+            }
             Msg::Mic(now, pressed) => {
                 if pressed {
                     match now {
@@ -1815,6 +1819,8 @@ impl App {
                 }
             }
             What::Clips => self.open_clips(),
+            // Looked for again each time: a game may have come or gone.
+            What::Games => jobs::games(&self.link),
             What::Home => {
                 self.st.day = self.st.today();
                 self.st.now = util::local_now();

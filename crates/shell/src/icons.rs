@@ -29,6 +29,9 @@ pub fn load(key: &str, window: Option<isize>) -> Option<Pixels> {
     if let Some(p) = key.strip_prefix("wall:") {
         return image::load(p, 280).ok();
     }
+    if let Some(p) = key.strip_prefix(crate::views::games::COVER) {
+        return image::load(p, 264).ok();
+    }
     if let Some(p) = key.strip_prefix(FACE) {
         return image::load(p, 128).ok();
     }

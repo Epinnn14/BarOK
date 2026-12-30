@@ -64,6 +64,8 @@ pub enum Msg {
     Cleaned(os::sweep::Cleaned),
     /// How the microphones are, and whether that came from a press, which the pill then says.
     Mic(Option<bool>, bool),
+    /// The Steam games on this computer.
+    Games(Vec<os::steam::Game>),
     /// A folder was chosen for the sidebar.
     SideFolder(String),
     Limits(Vec<Plan>, Found),
@@ -494,6 +496,12 @@ pub fn sweep_clean(link: &Link, folders: Vec<(barok_core::sweep::Kind, String)>)
         os::log!("Sweep: {} moved to the Recycle Bin, {} kept", done.moved, done.kept);
         link.send(Msg::Cleaned(done));
     });
+}
+
+/// Looks for the Steam games.
+pub fn games(link: &Link) {
+    let link = link.clone();
+    thread("games", move || link.send(Msg::Games(os::steam::games())));
 }
 
 /// Reads the microphones, or first mutes (`Some(true)`) or unmutes them all.

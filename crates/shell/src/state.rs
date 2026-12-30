@@ -51,6 +51,8 @@ pub enum What {
     Handle,
     /// An event starts soon: a card at the top right of the main screen.
     Reminder,
+    /// Steam games, to start one.
+    Games,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -463,6 +465,8 @@ pub struct State {
     pub in_use: os::privacy::InUse,
     /// Whether every microphone is muted; `None` when there is none, or before it is known.
     pub mic: Option<bool>,
+    /// Steam games; `None` before they have been looked for.
+    pub games: Option<Vec<os::steam::Game>>,
 
     pub stats: os::stats::Stats,
     pub cpu: VecDeque<f32>,
@@ -575,6 +579,7 @@ impl State {
             plans: vec![],
             in_use: Default::default(),
             mic: None,
+            games: None,
             stats: Default::default(),
             cpu: Default::default(),
             traffic: Default::default(),

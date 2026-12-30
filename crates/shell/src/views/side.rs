@@ -46,6 +46,7 @@ pub fn action_glyph(id: &str) -> char {
         "taskmgr" => g::CPU,
         "lock" => g::LOCK,
         "mic" => g::MIC,
+        "games" => g::GAME,
         _ => g::BOLT,
     }
 }

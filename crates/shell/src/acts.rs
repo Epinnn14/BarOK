@@ -372,6 +372,7 @@ impl App {
                         "taskmgr" => Act::Url("taskmgr.exe".into()),
                         "lock" => Act::Session(Session::Lock),
                         "mic" => Act::Mic,
+                        "games" => Act::Open(What::Games),
                         _ => Act::None,
                     },
                 };

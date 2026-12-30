@@ -157,8 +157,40 @@ pub fn vdf<'a>(text: &'a str, key: &str) -> Vec<&'a str> {
         .collect()
 }
 
+/// When each Steam game was last played, by its number, from the `localconfig.vdf` of a Steam user: the `LastPlayed` of
+/// every block under `apps`. After Smooth 0.7 (GPL-3.0).
+pub fn played(text: &str) -> std::collections::HashMap<u32, i64> {
+    let (mut blocks, mut name, mut out) = (Vec::<&str>::new(), "", std::collections::HashMap::new());
+    for l in text.lines() {
+        match l.trim() {
+            "{" => blocks.push(name),
+            "}" => drop(blocks.pop()),
+            l => {
+                let mut q = l.split('"');
+                let (key, value) = (q.nth(1).unwrap_or(""), q.nth(1));
+                name = key;
+                if let ([.., apps, id], Some(v)) = (&blocks[..], value) {
+                    if key.eq_ignore_ascii_case("LastPlayed") && apps.eq_ignore_ascii_case("apps") {
+                        if let (Ok(id), Ok(v)) = (id.parse(), v.parse()) {
+                            out.insert(id, v);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn knows_when_a_game_was_played() {
+        let t = "\"UserLocalConfigStore\"\n{\n\t\"friends\"\n\t{\n\t\t\"730\"\n\t\t{\n\t\t\t\"LastPlayed\"\t\t\"5\"\n\t\t}\n\t}\n\t\"Software\"\n\t{\n\t\t\"apps\"\n\t\t{\n\t\t\t\"730\"\n\t\t\t{\n\t\t\t\t\"LastPlayed\"\t\t\"1797000000\"\n\t\t\t\t\"cloud\"\n\t\t\t\t{\n\t\t\t\t\t\"LastPlayed\"\t\t\"1\"\n\t\t\t\t}\n\t\t\t}\n\t\t\t\"440\"\n\t\t\t{\n\t\t\t\t\"LastPlayed\"\t\t\"7\"\n\t\t\t}\n\t\t}\n\t}\n}\n";
+        let all = super::played(t);
+        assert_eq!((all.len(), all[&730], all[&440]), (2, 1797000000, 7));
+        assert!(super::played("}}}\n\"\n{").is_empty());
+    }
     #[test]
     fn commits_from_git_log() {
         let v = git_log("BarOK", "1798390000\u{1f}Keep a log of its own\n\nbad line\n1798380000\u{1f}  Up next looks like Aeri's own list \n1798370000\u{1f}\n");
