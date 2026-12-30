@@ -474,6 +474,10 @@ pub struct State {
     pub shot: Option<Shot>,
     pub volume_until: Option<Instant>,
     pub tray: Vec<os::tray::Icon>,
+    /// The pictures programs put on their buttons, by window.
+    pub badges: HashMap<isize, Rc<Bitmap>>,
+    /// How far programs are with a download or a copy, by window.
+    pub progress: HashMap<isize, os::tray::Progress>,
 
     pub weather: Option<Weather>,
     pub towns: Vec<Town>,
@@ -577,6 +581,8 @@ impl State {
             shot: None,
             volume_until: None,
             tray: vec![],
+            badges: HashMap::new(),
+            progress: HashMap::new(),
             weather: None,
             towns: vec![],
             events: vec![],

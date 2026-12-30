@@ -267,6 +267,8 @@ pub struct Bar {
     pub magnify: bool,
     pub middle_click_closes: bool,
     pub labels: bool,
+    /// Apps show how many notifications wait, the badges programs give them, and how far a download is.
+    pub badges: bool,
     pub disk: DiskShows,
     /// App ids. `None` until the first change: then the taskbar's own pins are used.
     pub pins: Option<Vec<String>>,
@@ -433,6 +435,7 @@ impl Default for Bar {
             magnify: true,
             middle_click_closes: false,
             labels: true,
+            badges: true,
             disk: DiskShows::Free,
             pins: None,
             hidden_apps: vec![],

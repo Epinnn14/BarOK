@@ -608,6 +608,26 @@ fn apps(f: &mut Flow, st: &State, ctx: Ctx) {
                 Some(b) => Drawn::Icon(b, 1.0),
                 None => Drawn::Letter(name),
             };
+            // What it has to say: notifications waiting, the badge its program gave it, how far a download is.
+            let (count, badge, ring) = if st.cfg.bar.badges {
+                let count = st.notes.iter().filter(|n| st.sender(n) == t.id).count();
+                let badge = t.windows.iter().find_map(|w| st.badges.get(w).cloned());
+                let ring = t.windows.iter().find_map(|w| st.progress.get(w)).map(|p| {
+                    use barok_platform::tray::Pace;
+                    (
+                        p.percent as f32 / 100.0,
+                        match p.pace {
+                            Pace::Going => c.accent,
+                            Pace::Paused => c.warn,
+                            Pace::Failed => c.bad,
+                        },
+                    )
+                });
+                (count, badge, ring)
+            } else {
+                (0, None, None)
+            };
+            let (icon, draw) = if count == 0 && badge.is_none() && ring.is_none() { (icon, draw) } else { (icon.inset(-APP_PAD, -APP_PAD), Drawn::App { icon: Box::new(draw), count, badge, ring }) };
             ui.out.sprites.push(Sprite { key: t.id.clone(), r: icon, draw, magnify: true });
             if !t.windows.is_empty() {
                 let w = if on {

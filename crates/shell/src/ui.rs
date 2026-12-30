@@ -148,7 +148,17 @@ pub enum Drawn {
     Dot(Color),
     /// The mark of Start.
     Mark,
+    /// An app with what it has to say: how many notifications wait, the picture its program put on its button, and how far
+    /// a download or a copy is (0–1, in this colour). Drawn `APP_PAD` inside its place, which leaves room for the ring.
+    App {
+        icon: Box<Drawn>,
+        count: usize,
+        badge: Option<Rc<Bitmap>>,
+        ring: Option<(f32, Color)>,
+    },
 }
+/// Room around an app's icon for its ring and its number.
+pub const APP_PAD: f32 = 5.0;
 impl PartialEq for Drawn {
     fn eq(&self, o: &Self) -> bool {
         match (self, o) {
@@ -156,6 +166,16 @@ impl PartialEq for Drawn {
             (Drawn::Letter(a), Drawn::Letter(b)) => a == b,
             (Drawn::Dot(a), Drawn::Dot(b)) => a == b,
             (Drawn::Mark, Drawn::Mark) => true,
+            (Drawn::App { icon: a, count: n, badge: x, ring: r }, Drawn::App { icon: b, count: m, badge: y, ring: s }) => {
+                a == b
+                    && n == m
+                    && r == s
+                    && match (x, y) {
+                        (Some(x), Some(y)) => Rc::ptr_eq(x, y),
+                        (None, None) => true,
+                        _ => false,
+                    }
+            }
             _ => false,
         }
     }
@@ -412,6 +432,26 @@ pub fn draw_sprite(p: &Painter, c: &Palette, d: &Drawn, r: Rect) {
         Drawn::Icon(b, o) => p.image_fit(b, r, *o),
         Drawn::Letter(n) => letter(p, c, n, r),
         Drawn::Dot(col) => p.fill(r, r.h / 2.0, *col),
+        Drawn::App { icon, count, badge, ring } => {
+            let inner = r.inset(APP_PAD, APP_PAD);
+            draw_sprite(p, c, icon, inner);
+            if let Some((v, col)) = ring {
+                p.ring(r.cx(), r.cy(), inner.w / 2.0 + APP_PAD * 0.55, 2.2, *v, *col, c.track);
+            }
+            if let Some(b) = badge.as_ref().filter(|_| *count == 0) {
+                let s = (inner.w * 0.5).round();
+                p.image_fit(b, rect(inner.right() - s + 2.0, inner.bottom() - s + 2.0, s, s), 1.0);
+            }
+            if *count > 0 {
+                let text = if *count > 9 { "9+".to_string() } else { count.to_string() };
+                let h = (inner.h * 0.48).clamp(12.0, 16.0);
+                let w = (p.measure(&text, h * 0.68, 700) + h * 0.5).max(h);
+                let b = rect((inner.right() - w * 0.6).min(r.right() - w), r.y, w, h);
+                p.fill(b.inset(-1.0, -1.0), h / 2.0 + 1.0, c.solid);
+                p.fill(b, h / 2.0, c.bad);
+                p.text(&text, b, Ui::style(h * 0.68, 700, Color::WHITE, Align::Center));
+            }
+        }
         // Four drops around a point.
         Drawn::Mark => {
             for (dx, dy) in [(-1.0, -1.0), (1.0, -1.0), (-1.0, 1.0), (1.0, 1.0)] {
