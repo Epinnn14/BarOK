@@ -478,12 +478,16 @@ fn rows(l: &mut List, p: Page) {
             }
             l.pick(tr("Units"), "", picks!(cfg.weather.units, weather.units; "°C" => Units::Celsius, "°F" => Units::Fahrenheit));
             l.section(tr("Calendars"));
-            l.button(
-                "Google Calendar",
-                tr("In its settings, copy “Secret address in iCal format” and paste it below. Its events then show in the home panel"),
-                tr("Open"),
-                Act::Url("https://calendar.google.com/calendar/u/0/r/settings".into()),
-            );
+            if cfg.feeds.calendars.is_empty() {
+                // The way to Google Calendar, step by step: Google hides the address well.
+                l.note(tr("Connect Google Calendar:"));
+                l.note(tr("1. Open its settings with the button below. On a computer: the phone app does not have them."));
+                l.note(tr("2. On the left, under “Settings for my calendars”, click your calendar."));
+                l.note(tr("3. Scroll down to “Integrate calendar” and copy “Secret address in iCal format”."));
+                l.note(tr("4. Come back here and press Paste. Its events show in the home panel and in reminders."));
+            }
+            l.button("Google Calendar", tr("Its settings, in your browser"), tr("Open"), Act::Url("https://calendar.google.com/calendar/u/0/r/settings".into()));
+            l.button(tr("Copied the address?"), tr("It is taken from the clipboard"), tr("Paste"), Act::CalendarPaste);
             for (i, u) in cfg.feeds.calendars.iter().enumerate() {
                 l.button(
                     &short_url(u),
@@ -497,6 +501,7 @@ fn rows(l: &mut List, p: Page) {
                 );
             }
             l.field(tr("Add a calendar"), tr("Private .ics address from Google, Outlook or Apple"), Field::Calendar, "https://…");
+            l.note(tr("Keep that address to yourself: whoever has it can see your events. Google updates it every few hours, so a new event can take a while to show."));
             l.section(tr("Accounts"));
             l.field("GitHub", tr("Public contributions of this user, or your whole account once GitHub CLI is signed in"), Field::Github, tr("User name"));
         }

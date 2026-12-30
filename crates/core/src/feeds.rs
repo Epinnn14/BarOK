@@ -182,8 +182,62 @@ pub fn played(text: &str) -> std::collections::HashMap<u32, i64> {
     out
 }
 
+/// What an address pasted as a calendar turns out to be.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Calendar {
+    /// An address to read, `webcal://` turned into `https://`.
+    Feed(String),
+    /// Google's public address, which only works for a calendar shared with everybody.
+    Public(String),
+    /// `http://`, which BarOK does not use.
+    Plain,
+    /// A page of Google Calendar, not the address of its events.
+    GooglePage,
+    /// Not an address at all.
+    Nothing,
+}
+
+/// Sorts out an address pasted as a calendar.
+pub fn calendar(text: &str) -> Calendar {
+    let t = text.trim().trim_matches(['"', '<', '>']);
+    let lower = t.to_ascii_lowercase();
+    let url = if lower.starts_with("webcal://") || lower.starts_with("webcals://") { format!("https://{}", t.split_once("://").map_or("", |x| x.1)) } else { t.to_string() };
+    let lower = url.to_ascii_lowercase();
+    if lower.starts_with("http://") {
+        return Calendar::Plain;
+    }
+    let Some(rest) = lower.strip_prefix("https://") else { return Calendar::Nothing };
+    if rest.is_empty() || rest.contains(char::is_whitespace) {
+        return Calendar::Nothing;
+    }
+    let host = rest.split(['/', '?', '#']).next().unwrap_or_default();
+    if host.ends_with("google.com") && host.starts_with("calendar.") {
+        if !rest.contains("/ical/") {
+            return Calendar::GooglePage;
+        }
+        if rest.contains("/public/") {
+            return Calendar::Public(url);
+        }
+    }
+    Calendar::Feed(url)
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn sorts_out_pasted_calendars() {
+        use super::{calendar, Calendar::*};
+        let secret = "https://calendar.google.com/calendar/ical/me%40gmail.com/private-0a1b2c/basic.ics";
+        assert_eq!(calendar(&format!("  {secret}\n")), Feed(secret.into()));
+        assert_eq!(calendar("webcal://p01-caldav.icloud.com/published/2/abc"), Feed("https://p01-caldav.icloud.com/published/2/abc".into()));
+        assert_eq!(calendar("https://calendar.google.com/calendar/ical/me%40gmail.com/public/basic.ics"), Public("https://calendar.google.com/calendar/ical/me%40gmail.com/public/basic.ics".into()));
+        assert_eq!(calendar("https://calendar.google.com/calendar/u/0/r/settings/calendar/bWU"), GooglePage);
+        assert_eq!(calendar("https://calendar.google.com/calendar/embed?src=me%40gmail.com"), GooglePage);
+        assert_eq!(calendar("http://example.com/a.ics"), Plain);
+        for t in ["", "hello", "https://", "https://a b"] {
+            assert_eq!(calendar(t), Nothing, "{t}");
+        }
+    }
     #[test]
     fn knows_when_a_game_was_played() {
         let t = "\"UserLocalConfigStore\"\n{\n\t\"friends\"\n\t{\n\t\t\"730\"\n\t\t{\n\t\t\t\"LastPlayed\"\t\t\"5\"\n\t\t}\n\t}\n\t\"Software\"\n\t{\n\t\t\"apps\"\n\t\t{\n\t\t\t\"730\"\n\t\t\t{\n\t\t\t\t\"LastPlayed\"\t\t\"1797000000\"\n\t\t\t\t\"cloud\"\n\t\t\t\t{\n\t\t\t\t\t\"LastPlayed\"\t\t\"1\"\n\t\t\t\t}\n\t\t\t}\n\t\t\t\"440\"\n\t\t\t{\n\t\t\t\t\"LastPlayed\"\t\t\"7\"\n\t\t\t}\n\t\t}\n\t}\n}\n";

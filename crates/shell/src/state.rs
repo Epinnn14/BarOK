@@ -219,6 +219,8 @@ pub enum Act {
     StashPin(u64),
     StashDelete(u64),
     StashClear,
+    /// Adds the calendar address that was copied.
+    CalendarPaste,
     Sort(Sort),
     /// Draw on a picture.
     Edit(String),

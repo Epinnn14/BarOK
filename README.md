@@ -56,7 +56,7 @@ Telegram). While something downloads or copies, a ring around its icon fills up.
 - a calendar. “Dentist at 3 pm tomorrow” is enough to add an event, and days with something on them get a line;
 - two sticky notes above it, yellow and pink as on a corkboard. Pin one to a day and give it a time on a clock face, and that
   day gets a line in the note's colour;
-- your Google Calendar too, once its secret iCal address is pasted in the settings; the panel offers the way there.
+- your Google Calendar too ([how to connect it](#connecting-google-calendar)); the panel offers the way there.
 
 **Reminders** come as a card at the top right of the screen, 30 minutes before an event or a note with a time (or 15, or an
 hour, or never), with *In 5 minutes* and *Dismiss*.
@@ -138,6 +138,20 @@ Click it to show the desktop and click again to bring your windows back. Drag it
 To keep a notification-area icon on the bar, open quick settings and choose *Pin icons* beside *In the background*.
 You can also use *Settings → Bar → Tray icons*. Pinned icons appear together while their apps are running.
 Drag the group to move it. When space runs out, select the count to see the rest in quick settings.
+
+## Connecting Google Calendar
+
+BarOK reads your calendar through its secret address, so there is no Google sign-in and nothing is ever written to it.
+
+1. Open *Settings → Weather and accounts* in BarOK (or *Connect Google Calendar* under the calendar in the home panel) and
+   press *Open*. Google Calendar's settings open in your browser. Do this on a computer: the phone app does not have them.
+2. On the left, under *Settings for my calendars*, click your calendar.
+3. Scroll down to *Integrate calendar* and copy *Secret address in iCal format*.
+4. Back in BarOK, press *Paste*. Its events show in the home panel, with lines under busy days, and in reminders.
+
+Keep that address to yourself: whoever has it can see your events. Google updates it every few hours, so a new event can take
+a while to show. To disconnect, press *Remove* next to it in the same place. Outlook and Apple calendars work the same way with
+their own .ics address.
 
 ## Your taskbar always comes back
 

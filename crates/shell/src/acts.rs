@@ -192,6 +192,12 @@ impl App {
                 let gone = self.st.stash.remove(id);
                 self.forget_pictures(gone);
             }
+            Act::CalendarPaste => match clipboard::read(self.link_host()) {
+                Some(clipboard::Clip::Text(t)) => {
+                    self.add_calendar(&t);
+                }
+                _ => self.say(tr("No calendar address here"), tr("Copy “Secret address in iCal format” in Google Calendar first")),
+            },
             Act::StashClear => {
                 let gone = self.st.stash.clear();
                 self.forget_pictures(gone);
@@ -694,6 +700,40 @@ impl App {
     }
 
     /// Enter in a field, or the button next to it.
+    /// Adds a pasted calendar address, or says what is wrong with it.
+    pub fn add_calendar(&mut self, text: &str) -> bool {
+        use barok_core::feeds::Calendar;
+        let url = match barok_core::feeds::calendar(text) {
+            Calendar::Feed(u) => u,
+            Calendar::Public(u) => {
+                self.say(tr("This is the public address"), tr("It only works if the calendar is shared with everybody. The secret address is a little further down"));
+                u
+            }
+            Calendar::Plain => {
+                self.say(tr("Only addresses that start with https:// work"), "");
+                return false;
+            }
+            Calendar::GooglePage => {
+                self.say(tr("That is a page of Google Calendar"), tr("Copy “Secret address in iCal format” under Integrate calendar instead"));
+                return false;
+            }
+            Calendar::Nothing => {
+                self.say(tr("No calendar address here"), tr("Copy “Secret address in iCal format” in Google Calendar first"));
+                return false;
+            }
+        };
+        if self.st.cfg.feeds.calendars.contains(&url) {
+            self.say(tr("This calendar is already there"), "");
+            return true;
+        }
+        let google = url.contains("calendar.google.com");
+        let public = url.contains("/public/");
+        self.set(|c| c.feeds.calendars.push(url));
+        if !public {
+            self.say(if google { tr("Google Calendar is connected") } else { tr("Calendar added") }, tr("Its events show in the home panel in a moment"));
+        }
+        true
+    }
     pub fn submit(&mut self, f: Field) {
         let text = self.st.draft(f).trim().to_string();
         let clear = |a: &mut App| {
@@ -746,17 +786,9 @@ impl App {
                 }
             }
             Field::Calendar => {
-                let url = text.replacen("webcal://", "https://", 1);
-                if url.starts_with("http://") {
-                    self.say(tr("Only addresses that start with https:// work"), "");
-                } else if url.starts_with("https://") {
+                if self.add_calendar(&text) {
                     clear(self);
                     self.set_field(None);
-                    self.set(|c| {
-                        if !c.feeds.calendars.contains(&url) {
-                            c.feeds.calendars.push(url)
-                        }
-                    });
                 }
             }
             Field::Limits => {

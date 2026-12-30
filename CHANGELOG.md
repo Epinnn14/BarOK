@@ -19,6 +19,9 @@ contributors, with the name changed.
   click on the ×, or Shift+Delete, closes every window of that app.
 - A bin next to the Stash and Notifications tabs of the home panel clears them in one click, without scrolling to the end
   of the list. Pinned things in the stash stay.
+- Connecting Google Calendar is a guided step now: *Settings → Weather and accounts* shows the four steps, opens Google's
+  settings, and a *Paste* button takes the copied address. A page of Google Calendar or its public address pasted by
+  mistake is recognised and the pill says which address to take instead.
 - Steam games: a panel with the covers of your installed games and the ones played lately. A click starts a game; one that
   is not installed any more opens in Steam. Open it with the *Games* button for the sidebar, or search for *Games*.
 
