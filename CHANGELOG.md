@@ -15,6 +15,15 @@ contributors, with the name changed.
   microphone, and its arrow chooses which one Windows records from.
 - Start is simpler: the pins and recent files, without the list of every app below them (search still finds every app).
   *Settings → Start and search → Show all apps* brings the list back.
+- Themes: Classic, Calm, Ocean, Sunset, Forest, Pastel, Neon and Minimal set the colours, the glass and the motion in one
+  click, in the welcome screen and at the top of *Settings → Appearance*. Each part can still be changed on its own.
+- Install from the welcome screen: a copy started straight from Downloads has an *Install* button, which puts BarOK in your
+  programs and starts it with Windows. No terminal needed.
+- Simple mode, on for a new copy: no GitHub, AI limits, processor or memory gauges, and none of their settings. A new copy
+  also starts without anything of mine: no GitHub account, no code folder, and a sidebar with Downloads, Documents and
+  Pictures. *Settings → General → Simple mode* turns it off; a copy from before stays as it was.
+- Edit the bar on the bar itself: right-click the bar and choose *Edit the bar*, or use the button under *Settings → Bar*.
+  The bar stays out, every island that can go has a ×, and the pill has + to add one and *Done*. Dragging still moves them.
 - A Wallpaper page in the settings: pictures to choose from with one click, a picture of your own from anywhere on the
   PC, a folder of your own, and a wallpaper that changes by itself every hour or every day.
 

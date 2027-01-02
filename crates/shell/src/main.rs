@@ -57,6 +57,11 @@ fn main() {
     barok_core::i18n::set_language(util::system_look().language);
     match first {
         "" | "--try" => run(first == "--try"),
+        // Installed from the welcome screen: start once the copy that did it has ended.
+        "--settle" => {
+            guard::ended(arg(1).parse().unwrap_or(0), Duration::from_secs(20));
+            run(false)
+        }
         "--render" => {
             if let Err(e) = render::run(&args[1..]) {
                 eprintln!("{e}");

@@ -42,6 +42,10 @@ cargo test --workspace
 - Badges and download rings come from a stand-in for Explorer's list of tasks (`platform::tray`, after Smooth 0.7): our
   `Shell_TrayWnd` carries a `TaskbandHWND` pointing to it, so programs' `ITaskbarList3` calls (`SetOverlayIcon`,
   `SetProgressValue`) reach it, and it forwards every message to Explorer's real one. Explorer's own windows are never changed.
+- `barok --settle <pid>` waits for that process to end and then runs: the welcome screen's *Install* copies the program,
+  starts the installed copy with it and quits.
+- `Config::SETUP` counts BarOK's own starting points. Each step changes an old file once (4: Start without all apps, 5: the
+  simple mode off for a copy from before) and a new file starts at the latest.
 - Steam games are read from `appmanifest_*.acf`, `localconfig.vdf` (`feeds::played`) and `appcache/librarycache` only; nothing
   asks Steam or the network.
 - Code taken from Smooth 0.7 or the All-in-One Utility widgets keeps a line naming it at the top of the file; both are GPL-3.0.

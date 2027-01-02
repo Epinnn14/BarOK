@@ -66,6 +66,8 @@ pub enum Msg {
     Mic(Option<bool>, bool, (Vec<os::audio::Device>, String)),
     /// The Steam games on this computer.
     Games(Vec<os::steam::Game>),
+    /// What installing from the welcome screen did.
+    Installed(Result<(), String>),
     /// A picture was chosen for the desktop and put there.
     WallpaperSet,
     /// A folder of pictures was chosen for the desktop.
@@ -320,6 +322,11 @@ pub fn next_wallpaper(folder: String) {
             os::wallpaper::set(&p);
         }
     });
+}
+/// Install this copy. On a thread of its own: the shortcut wants COM as the file dialogs do, not as the other threads have it.
+pub fn install(link: &Link) {
+    let link = link.clone();
+    std::thread::spawn(move || link.send(Msg::Installed(crate::install::install_from_here().map_err(|e| e.message()))));
 }
 /// Let the user choose a picture for the desktop.
 pub fn choose_wallpaper(link: &Link) {

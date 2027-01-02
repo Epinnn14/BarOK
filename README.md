@@ -21,7 +21,8 @@ work, school and games, where a quiet screen matters as much as having everythin
 ## What it does
 
 **The bar** has one island per thing: apps, date and weather, music, Wi-Fi, sound and battery, a power button, GitHub
-activity, AI plan limits, screen time, Sweep and more. Drag islands and apps to reorder them. Icons grow under the pointer,
+activity, AI plan limits, screen time, Sweep and more. Drag islands and apps to reorder them, or right-click the bar and choose
+*Edit the bar*: a × takes an island off, + in the pill adds one. Icons grow under the pointer,
 windows show live previews that can be dragged to where the window should go, and a program that wants you turns amber. It can
 stay, hide while a window reaches it, or hide always until the pointer touches the bottom of the screen or the Windows key is
 pressed. It appears on every screen, at the bottom or at the top.
@@ -67,8 +68,9 @@ lose “(Official Video)” and the like.
 
 **GitHub** has an island with today's contributions. Its panel shows the grid of the year, the latest commits in the repositories
 on this computer and, once GitHub's own command line is signed in, the whole account: private contributions, repositories, open
-pull requests and issues, and unread notifications. Out of the box it shows my account (Epinnn14) and my repositories folder; put
-your name under *Settings → Weather and accounts*, and your folder as `repos` under `[feeds]` in `config.toml`.
+pull requests and issues, and unread notifications. It is there for people who write code: turn off *Simple mode* under
+*Settings → General*, add the island, put your name under *Settings → Weather and accounts*, and your folder as `repos` under
+`[feeds]` in `config.toml`.
 
 **What you copied** opens with <kbd>Win</kbd>+<kbd>V</kbd>: texts, links, colours, files, and pictures you can actually see.
 Type to search, arrows to choose, and <kbd>Enter</kbd> puts it right where you were typing. What you use often can be kept for good.
@@ -98,6 +100,12 @@ permission, and a click opens that thread. Off until you switch it on under *Not
 mode, colour picker, night light, and the icons other programs keep in the notification area.
 
 ![Light theme: weather, home panel and Start](docs/images/light.jpg)
+
+**Themes**: Classic, Calm, Ocean, Sunset, Forest, Pastel, Neon and Minimal set the colours, the glass and the motion in one
+click, in the welcome screen or under *Settings → Appearance*, and each part can still be changed on its own.
+
+**Simple mode**, on for a new copy, leaves out what is there for people who write code (GitHub, AI limits, the processor and
+memory gauges). *Settings → General* turns it off.
 
 **Wallpaper** has a page of its own in the settings: pick one of your pictures with a click, choose a folder, and let it
 change by itself every hour or every day.
@@ -173,7 +181,8 @@ You need Windows 11 on x64.
 
 **Download.** Every [release](https://github.com/Epinnn14/BarOK/releases/latest) has `barok.exe`, a zip with the licence beside it,
 and `SHA256SUMS.txt` to check both. Windows may say it does not know the program, because it is not signed; *More info → Run
-anyway* starts it. Then, in a terminal in the folder where it is:
+anyway* starts it. A double click is enough: the welcome screen asks how it should look, and its *Install* button puts BarOK in
+your programs and starts it with Windows. No terminal needed. Or, in a terminal in the folder where it is:
 
 ```
 barok.exe --try        beside the Windows taskbar, no keys taken

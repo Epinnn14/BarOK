@@ -83,6 +83,16 @@ pub fn draw(ui: &mut Ui, i: Island) {
         };
     }
     island(&mut Flow { ui: Some(ui), sh, c, x: 0.0, h }, st, ctx, i);
+    // Being arranged: what can go has a × to take it off.
+    if st.editing && !i.fixed() {
+        let a = ui.p.area();
+        let x = rect(a.right() - 19.0, a.y + 1.0, 18.0, 18.0);
+        ui.p.circle(x.cx(), x.cy(), 9.0, c.bad);
+        ui.p.icon(g::CLOSE, x, 8.0, barok_core::color::Color::WHITE);
+        let label = tr("Take off the bar");
+        let s = ui.spot(x.inset(-3.0, -3.0), &format!("{label}: {}", super::settings::island_name(i)), 11.0, Act::Set(std::rc::Rc::new(move |c| c.bar.order.retain(|x| *x != i))));
+        s.tip = Some(label.into());
+    }
 }
 
 /// What an island says, in words.
@@ -139,6 +149,7 @@ fn whole(st: &State, i: Island) -> Option<(String, Act)> {
                 [a] => (format!("{}: {}", a.title, doing(a.phase)), Act::Agent(a.id.clone())),
                 _ => ("T3 Code".into(), st.t3().map_or(Act::Toggle(What::Home), |a| Act::App(a.id.clone()))),
             },
+            Pill::Edit => (tr("Editing the bar").into(), Act::Open(What::Menu(Menu::AddIsland))),
             Pill::Shot => (tr("Screenshot").into(), Act::Open(What::Shot)),
             Pill::Code => (format!("{}: {}", tr("Copy"), st.code.as_ref()?.digits), Act::CopyCode),
             Pill::Media => (st.track.as_ref().map(|t| format!("{} – {}", t.title, t.artist))?, Act::Toggle(What::Home)),
@@ -700,6 +711,23 @@ pub fn shot_place(st: &State) -> Option<Rect> {
 fn pill(f: &mut Flow, st: &State) {
     let c = f.c;
     match st.pill() {
+        Pill::Edit => {
+            f.gap(16.0);
+            f.icon(g::EDIT, 14.0, c.accent);
+            f.gap(9.0);
+            f.text(tr("Editing the bar"), 13.0, 600, c.text);
+            f.gap(12.0);
+            f.add(30.0, |ui, r| {
+                ui.icon_button(r.center(30.0, 30.0), g::ADD, tr("Add to the bar"), Act::Open(What::Menu(Menu::AddIsland))).tip = Some(tr("Add to the bar").into());
+            });
+            f.gap(6.0);
+            let done = tr("Done");
+            let w = f.sh.measure(done, 13.0, 600, None).0.ceil() + 28.0;
+            f.add(w, |ui, r| {
+                ui.button(r.center(w, 30.0), None, done, Kind::Primary, Act::EditBar(false));
+            });
+            f.gap(6.0);
+        }
         Pill::Idle if st.cfg.sweep.pill => {
             f.gap(16.0);
             sweep_rings(f, st);

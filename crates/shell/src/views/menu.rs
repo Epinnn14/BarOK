@@ -3,6 +3,7 @@ use crate::search;
 use crate::state::*;
 use crate::ui::*;
 use barok_compose::painter::Shared;
+use barok_core::config::Island;
 use barok_core::i18n::tr;
 use barok_core::rect;
 use barok_core::removal::{self, Remove};
@@ -86,12 +87,32 @@ fn items(st: &State, monitor: isize, m: &Menu) -> Vec<Option<Item>> {
         Menu::File(path) => {
             vec![i(g::WINDOW, tr("Open"), Act::Url(path.clone())), i(g::FOLDER, tr("Show in folder"), Act::Reveal(path.clone())), i(g::COPY, tr("Copy the path"), Act::Copy(path.clone()))]
         }
+        Menu::AddIsland => {
+            let missing: Vec<_> = Island::ALL.iter().copied().filter(|i| !i.fixed() && !st.cfg.bar.order.contains(i) && !(st.cfg.general.simple && i.developer())).collect();
+            if missing.is_empty() {
+                return vec![i(g::CHECK, tr("Everything is on the bar"), Act::None)];
+            }
+            missing
+                .into_iter()
+                .map(|x| {
+                    // Before the apps and what follows them, where the pill's neighbours are.
+                    let act = Act::Set(std::rc::Rc::new(move |c: &mut barok_core::config::Config| {
+                        if !c.bar.order.contains(&x) {
+                            let at = c.bar.order.iter().position(|i| *i == Island::Pill).unwrap_or(c.bar.order.len());
+                            c.bar.order.insert(at, x);
+                        }
+                    }));
+                    i(g::ADD, super::settings::island_name(x), act)
+                })
+                .collect()
+        }
         Menu::Bar => {
             let mut v = vec![];
             if st.update.newer().is_some() {
                 v = vec![i(g::DOWNLOAD, tr("Update BarOK"), Act::Open(What::Update)), None];
             }
             v.extend([
+                i(g::EDIT, tr("Edit the bar"), Act::EditBar(true)),
                 i(g::SETTINGS, tr("Settings"), Act::Open(What::Settings(Page::General))),
                 i(g::APPS, tr("What is on the bar"), Act::Open(What::Settings(Page::Bar))),
                 None,

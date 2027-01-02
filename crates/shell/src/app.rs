@@ -285,6 +285,7 @@ impl App {
         st.battery = power::battery();
         st.claude_ready = crate::install::claude_ready();
         st.autostart = crate::install::autostart();
+        st.installed = crate::install::installed_here();
         let to = Services {
             audio: audio::start(link.post(Msg::Sound)),
             media: media::start(link.post(Msg::Track), link.post(Msg::Players)),
@@ -1278,6 +1279,14 @@ impl App {
                 c.bar.icons.insert(id.clone(), path.clone());
             }),
             Msg::Picked(p) => self.picked(p),
+            Msg::Installed(done) => match done {
+                // The installed copy starts as soon as this one has ended.
+                Ok(()) => {
+                    os::log!("installed from the welcome screen");
+                    self.quit();
+                }
+                Err(e) => self.say(tr("Could not install"), &e),
+            },
             Msg::WallpaperSet => jobs::wallpapers(&self.link, self.st.cfg.wallpaper.folder.clone()),
             Msg::WallpaperFolder(path) => self.set(move |c| c.wallpaper.folder = path),
             Msg::SideFolder(path) => {
@@ -1629,7 +1638,8 @@ impl App {
             let full = self.covered.contains(&id) || self.game && self.covered.is_empty();
             self.screens[n].keep_off(&self.st, full);
             let s = &self.screens[n];
-            let away = full || self.st.cfg.bar.hide == Hide::Always || self.reached.contains(&id);
+            // While it is being arranged it stays, unless something is full screen.
+            let away = full || (self.st.cfg.bar.hide == Hide::Always || self.reached.contains(&id)) && !self.st.editing;
             // It does not leave from under the pointer, except for something that is full screen.
             if away && !full && s.side == Side::Here && self.revealed.is_none() && self.near(s) {
                 self.revealed = Some(id);

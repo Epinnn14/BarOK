@@ -137,6 +137,10 @@ impl Island {
     ];
     /// The order of versions before Quick, Music and Power existed, as it came out of the box.
     pub const OLD_DEFAULT: &'static [Island] = &[Island::Disk, Island::Memory, Island::Cpu, Island::Status, Island::Pill, Island::Apps, Island::Ai];
+    /// For people who write code; the simple mode leaves these out.
+    pub fn developer(self) -> bool {
+        matches!(self, Island::Github | Island::Ai | Island::Cpu | Island::Memory | Island::Disk | Island::Network)
+    }
     /// The pill and the apps are the bar itself; the rest can be switched off.
     pub fn fixed(self) -> bool {
         matches!(self, Island::Pill | Island::Apps | Island::Status)
@@ -191,7 +195,7 @@ impl Side {
 }
 impl Default for Side {
     fn default() -> Self {
-        Self { on: true, at: 0.5, items: crate::shortcuts::first(REPOS), key: crate::shortcuts::KEY.into(), left: false }
+        Self { on: true, at: 0.5, items: crate::shortcuts::first(""), key: crate::shortcuts::KEY.into(), left: false }
     }
 }
 
@@ -242,6 +246,8 @@ pub struct General {
     pub updates: bool,
     /// Which of BarOK's own starting points this file has been given; see `Config::SETUP`.
     pub setup: u32,
+    /// Leaves out what is there for people who write code: GitHub, AI limits, the processor and the other gauges.
+    pub simple: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -413,6 +419,7 @@ impl Default for General {
             welcomed: false,
             updates: false,
             setup: Config::SETUP,
+            simple: true,
         }
     }
 }
@@ -436,7 +443,7 @@ impl Default for Bar {
         use Island::*;
         Self {
             edge: Edge::Bottom,
-            order: vec![Quick, Status, Github, Music, Pill, Apps, Power],
+            order: vec![Quick, Status, Music, Pill, Apps, Power],
             all_screens: true,
             apps_on: AppsOn::Everywhere,
             floating_panels: false,
@@ -483,7 +490,7 @@ impl Default for Games {
 }
 impl Default for Feeds {
     fn default() -> Self {
-        Self { github: GITHUB.into(), calendars: vec![], clipboard: true, repos: vec![REPOS.into()] }
+        Self { github: String::new(), calendars: vec![], clipboard: true, repos: vec![] }
     }
 }
 
@@ -503,7 +510,7 @@ impl Ai {
 }
 impl Config {
     /// The newest of BarOK's starting points. A file given an older one is moved on once, then left as the user sets it.
-    pub const SETUP: u32 = 4;
+    pub const SETUP: u32 = 5;
     /// One bad value must not throw away the whole file, so each section is read on its own.
     pub fn parse(text: &str) -> Config {
         let Ok(t) = text.parse::<toml::Table>() else { return Config::default() };
@@ -566,6 +573,10 @@ impl Config {
         if setup < 4 {
             c.search.all_apps = false;
         }
+        // The fifth: the simple mode, which a copy from before does not have, so it stays as it was.
+        if setup < 5 {
+            c.general.simple = false;
+        }
         c.general.setup = Config::SETUP;
         c.repair();
         c
@@ -612,6 +623,12 @@ impl Config {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn simple_for_new_copies_and_as_it_was_for_old_ones() {
+        let new = Config::parse(&toml::to_string_pretty(&Config::default()).unwrap());
+        assert!(new.general.simple && !new.bar.order.contains(&Island::Github) && new.feeds.github.is_empty());
+        assert!(!Config::parse("[general]\nsetup = 4\n").general.simple);
+    }
+    #[test]
     fn start_becomes_simpler_once() {
         assert!(!Config::parse("[general]\nsetup = 3\n[search]\nall_apps = true\n").search.all_apps);
         assert!(Config::parse("[general]\nsetup = 4\n[search]\nall_apps = true\n").search.all_apps, "a choice made later stays");
@@ -619,7 +636,8 @@ mod tests {
     #[test]
     fn an_old_bar_gets_the_new_islands_once() {
         let old = "[bar]\norder = [\"disk\", \"memory\", \"cpu\", \"status\", \"pill\", \"apps\", \"ai\"]\n";
-        assert_eq!(Config::parse(old).bar.order, Bar::default().order);
+        use Island::*;
+        assert_eq!(Config::parse(old).bar.order, [Quick, Status, Github, Music, Pill, Apps, Power]);
         let mine = Config::parse("[bar]\norder = [\"disk\", \"status\", \"pill\", \"apps\"]\n");
         assert_eq!(mine.bar.order, [Island::Disk, Island::Status, Island::Github, Island::Pill, Island::Apps]);
         // Saved by this version, so the old order was chosen.
@@ -635,7 +653,8 @@ mod tests {
     fn the_second_setup_hides_the_bar_and_drops_the_gauges_once() {
         let before = "[music]\nplayer = \"Aeri\"\n[bar]\nhide = \"never\"\norder = [\"quick\", \"cpu\", \"status\", \"music\", \"pill\", \"apps\", \"power\"]\n";
         let c = Config::parse(before);
-        assert_eq!(c.bar.order, Bar::default().order);
+        use Island::*;
+        assert_eq!(c.bar.order, [Quick, Status, Github, Music, Pill, Apps, Power]);
         assert_eq!((c.bar.hide, c.general.setup), (Hide::Always, Config::SETUP));
         assert_eq!((c.feeds.github.as_str(), c.games.exes.as_slice()), (GITHUB, [ROBLOX.to_string()].as_slice()));
         // Chosen again afterwards, they stay.

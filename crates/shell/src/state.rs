@@ -87,6 +87,8 @@ pub enum Menu {
     Sticky(usize),
     /// A clock face to choose the time of a note on a day: the hour first, then (with the hour) the minutes.
     Clock(usize, Date, Option<u8>),
+    /// Islands that are not on the bar, to add one.
+    AddIsland,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -260,6 +262,10 @@ pub enum Act {
     Tray(usize),
     TrayMenu(usize),
     Wallpaper(String),
+    /// Install this copy from the welcome screen.
+    Install,
+    /// Begin or end arranging the bar on the bar itself.
+    EditBar(bool),
     /// Choose a picture for the desktop from the disk.
     WallpaperPick,
     /// Choose a folder of pictures for the desktop.
@@ -414,6 +420,8 @@ pub struct Shot {
 /// What the pill is showing while closed; the first that applies.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Pill {
+    /// The bar is being arranged.
+    Edit,
     /// Agents that wait or work, when there is nothing else to tell.
     Agents,
     Volume,
@@ -556,6 +564,10 @@ pub struct State {
     pub main: isize,
     pub claude_ready: bool,
     pub autostart: bool,
+    /// This copy is the installed one, not one run from where it was downloaded.
+    pub installed: bool,
+    /// The bar is being arranged: islands show a × and the pill says how to add one and when it is done.
+    pub editing: bool,
 }
 
 impl State {
@@ -652,6 +664,8 @@ impl State {
             main: 0,
             claude_ready: false,
             autostart: false,
+            installed: true,
+            editing: false,
         }
     }
     pub fn today(&self) -> Date {
@@ -733,7 +747,9 @@ impl State {
         let now = Instant::now();
         let toast = self.toast.as_ref().map(|t| t.until).filter(|t| *t > now);
         let shot = self.shot.map(|s| s.until).filter(|t| *t > now);
-        if self.volume_until.is_some_and(|t| t > now) {
+        if self.editing {
+            Pill::Edit
+        } else if self.volume_until.is_some_and(|t| t > now) {
             Pill::Volume
         } else if shot.is_some() && shot > toast {
             // Of these two whichever came last.

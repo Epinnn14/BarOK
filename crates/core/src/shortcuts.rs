@@ -170,15 +170,18 @@ impl Chord {
 }
 
 /// What a new sidebar holds.
+/// The buttons a new sidebar starts with; `repos`, a folder of code, brings it and GitHub along.
 pub fn first(repos: &str) -> Vec<Shortcut> {
-    vec![
-        Shortcut::new(Kind::Folder, r"~\Downloads", "Downloads"),
-        Shortcut::new(Kind::Folder, repos, folder_name(repos)),
-        Shortcut::new(Kind::Web, "https://github.com", "GitHub"),
-        Shortcut::new(Kind::Action, "sweep", ""),
-        Shortcut::new(Kind::Action, "screenshot", ""),
-        Shortcut::new(Kind::Action, "settings", ""),
-    ]
+    let mut v = vec![Shortcut::new(Kind::Folder, r"~\Downloads", "Downloads")];
+    if repos.is_empty() {
+        v.push(Shortcut::new(Kind::Folder, r"~\Documents", "Documents"));
+        v.push(Shortcut::new(Kind::Folder, r"~\Pictures", "Pictures"));
+    } else {
+        v.push(Shortcut::new(Kind::Folder, repos, folder_name(repos)));
+        v.push(Shortcut::new(Kind::Web, "https://github.com", "GitHub"));
+    }
+    v.extend(["sweep", "screenshot", "settings"].map(|a| Shortcut::new(Kind::Action, a, "")));
+    v
 }
 
 #[cfg(test)]

@@ -357,6 +357,15 @@ impl App {
             Act::Wallpaper(p) => util::thread("set wallpaper", move || {
                 wallpaper::set(&p);
             }),
+            Act::Install => jobs::install(&self.link),
+            Act::EditBar(on) => {
+                self.st.editing = on;
+                if on {
+                    self.close(false);
+                }
+                self.dirty |= topic::ALL;
+                self.aside();
+            }
             Act::WallpaperPick => jobs::choose_wallpaper(&self.link),
             Act::WallpaperFolder => jobs::choose_wallpaper_folder(&self.link),
             Act::Shortcut(s) => {

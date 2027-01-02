@@ -71,13 +71,38 @@ fn stop(file: &Path) -> Done {
     Err(wrong(tr("BarOK is still running")))
 }
 
+/// Whether this copy is the installed one.
+pub fn installed_here() -> bool {
+    exe() == home().join("barok.exe")
+}
+
+/// From the welcome screen: put this program in place, start the installed copy once this one has ended, and say so.
+pub fn install_from_here() -> Done {
+    let to = place(false)?;
+    Command::new(&to).args(["--settle", &std::process::id().to_string()]).spawn().map_err(wrong)?;
+    Ok(())
+}
+
 /// Copy this program to the user's programs, with a shortcut and an entry in Installed apps.
 pub fn install() -> Done {
+    let from = exe();
+    let to = place(true)?;
+    if from != to {
+        Command::new(&to).spawn().map_err(wrong)?;
+    }
+    Ok(())
+}
+
+/// Everything of [`install`] but starting the installed copy. Returns where it is.
+fn place(running: bool) -> windows::core::Result<PathBuf> {
     // Shortcuts are written by a COM object.
     unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED).ok()? };
     let (from, to) = (exe(), home().join("barok.exe"));
     if from != to {
-        stop(&to)?;
+        // From the command line another copy may be running; from the welcome screen that is this one.
+        if running {
+            stop(&to)?;
+        }
         std::fs::create_dir_all(home()).map_err(wrong)?;
         std::fs::copy(&from, &to).map_err(wrong)?;
     }
@@ -105,10 +130,7 @@ pub fn install() -> Done {
     if util::reg_u32(HKEY_CURRENT_USER, SERIALIZE, "StartupDelayInMSec").is_none() && util::reg_set_u32(HKEY_CURRENT_USER, SERIALIZE, "StartupDelayInMSec", 0).is_ok() {
         let _ = std::fs::write(util::data_dir().join(QUICK_START), b"1");
     }
-    if from != to {
-        Command::new(&to).spawn().map_err(wrong)?;
-    }
-    Ok(())
+    Ok(to)
 }
 
 /// After an update: *Installed apps* in Windows should show the version that is there now.

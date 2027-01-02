@@ -6,7 +6,7 @@ use barok_core::i18n::tr;
 use barok_core::{rect, Rect};
 use std::rc::Rc;
 
-pub const SIZE: (f32, f32) = (520.0, 400.0);
+pub const SIZE: (f32, f32) = (560.0, 560.0);
 
 pub fn draw(ui: &mut Ui, step: u8) {
     let (st, c) = (ui.st, ui.c);
@@ -51,6 +51,10 @@ pub fn draw(ui: &mut Ui, step: u8) {
             let e = st.cfg.bar.edge;
             let set = |e: Edge| Act::Set(Rc::new(move |c| c.bar.edge = e));
             ui.segments(a.cut_top(42.0), &[(tr("Bottom").into(), e == Edge::Bottom, set(Edge::Bottom)), (tr("Top").into(), e == Edge::Top, set(Edge::Top))]);
+            a.cut_top(14.0);
+            ui.text(tr("A look to start from"), a.cut_top(26.0), 12.5, 600, c.dim);
+            let rows = barok_core::themes::PRESETS.len().div_ceil(4) as f32;
+            super::settings::themes(ui, a.cut_top(rows * super::settings::THEME_ROW), 4);
             ui.button(foot.cut_right(110.0).inset(6.0, 0.0), None, tr("Back"), Kind::Quiet, Act::Open(What::Welcome(0)));
             ui.button(next, None, tr("Continue"), Kind::Primary, Act::Open(What::Welcome(2)));
         }
@@ -58,7 +62,8 @@ pub fn draw(ui: &mut Ui, step: u8) {
             head(ui, &mut a, tr("How deep should it go?"), tr("Everything here can be undone with one click."));
             let g = &st.cfg.general;
             type Row<'a> = (&'a str, &'a str, bool, Act);
-            let rows: [Row; 3] = [
+            let rows: [Row; 4] = [
+                (tr("Simple mode"), tr("Without GitHub, AI limits and gauges for developers"), g.simple, Act::Set(Rc::new(super::settings::simple))),
                 (tr("Replace the taskbar"), tr("The Windows taskbar hides while this runs"), g.replace_taskbar, Act::Set(Rc::new(|c| c.general.replace_taskbar ^= true))),
                 (tr("Windows key and Alt+Tab"), tr("Open Start and the window switcher from here"), g.win_key && g.alt_tab, {
                     let on = !(g.win_key && g.alt_tab);
@@ -66,7 +71,9 @@ pub fn draw(ui: &mut Ui, step: u8) {
                 }),
                 (tr("Start with Windows"), tr("Be there right after signing in"), st.autostart, Act::Autostart(!st.autostart)),
             ];
-            for (t, s, on, act) in rows {
+            // A copy run straight from Downloads: one click puts it in your programs, with Windows, for good.
+            let rows = if st.installed { &rows[..] } else { &rows[..3] };
+            for (t, s, on, act) in rows.iter().cloned() {
                 let r = a.cut_top(60.0).inset(0.0, 4.0);
                 ui.card(r);
                 let pad = 16.0;
@@ -74,6 +81,15 @@ pub fn draw(ui: &mut Ui, step: u8) {
                 ui.text(t, rect(q.x, q.y + 7.0, q.w - 60.0, 20.0), 13.5, 600, c.text);
                 ui.text(s, rect(q.x, q.y + 27.0, q.w - 60.0, 18.0), 12.0, 400, c.dim);
                 ui.toggle(r, pad, 16.0, on, t, act);
+            }
+            if !st.installed {
+                let r = a.cut_top(60.0).inset(0.0, 4.0);
+                ui.card(r);
+                let q = r.inset(16.0, 0.0);
+                let b = rect(q.right() - 110.0, q.cy() - 16.0, 110.0, 32.0);
+                ui.text(tr("Install BarOK"), rect(q.x, q.y + 7.0, q.w - 130.0, 20.0), 13.5, 600, c.text);
+                ui.text(tr("Keep it in your programs and start it with Windows"), rect(q.x, q.y + 27.0, q.w - 130.0, 18.0), 12.0, 400, c.dim);
+                ui.button(b, None, tr("Install"), Kind::Primary, Act::Install);
             }
             ui.button(foot.cut_right(110.0).inset(6.0, 0.0), None, tr("Back"), Kind::Quiet, Act::Open(What::Welcome(1)));
             ui.button(next, None, tr("Start"), Kind::Primary, Act::Close);

@@ -12,7 +12,7 @@ use barok_core::{rect, Rect};
 use std::rc::Rc;
 
 pub const W: f32 = 880.0;
-pub const H: f32 = 620.0;
+pub const H: f32 = 660.0;
 const NAV: f32 = 216.0;
 const ROW_PAD: f32 = 16.0;
 const ROW_RADIUS: f32 = 14.0;
@@ -46,7 +46,7 @@ pub fn draw(ui: &mut Ui, p: Page) {
     top.cut_left(10.0);
     ui.text(barok_core::APP, top, 15.0, 600, c.text);
     nav.cut_top(6.0);
-    for x in Page::ALL {
+    for x in Page::ALL.into_iter().filter(|x| !(ui.st.cfg.general.simple && *x == Page::Ai)) {
         let r = nav.cut_top(40.0).inset(0.0, 1.5);
         let on = x == p;
         let (gl, name) = page(x);
@@ -211,6 +211,42 @@ macro_rules! picks {
     };
 }
 
+/// How high a row of [`themes`] is.
+pub const THEME_ROW: f32 = 74.0;
+
+/// The ready-made looks as small cards, `cols` to a row; a click puts one on.
+pub fn themes(ui: &mut Ui, a: Rect, cols: usize) {
+    use barok_core::color::{rgb, Color};
+    use barok_core::themes::PRESETS;
+    let c = ui.c;
+    for (i, (p, r)) in PRESETS.iter().zip((0..PRESETS.len().div_ceil(cols)).flat_map(|row| rect(a.x, a.y + row as f32 * THEME_ROW, a.w, THEME_ROW).columns(cols, 8.0))).enumerate() {
+        let r = r.inset(0.0, 4.0);
+        let on = p.on(&ui.st.cfg);
+        ui.p.fill(r, 14.0, c.card);
+        if on {
+            ui.p.stroke(r, 14.0, 2.0, c.accent);
+        }
+        let accent = Color::parse(p.accent).unwrap_or(c.accent);
+        let light = p.theme == barok_core::config::Theme::Light || p.theme == barok_core::config::Theme::Auto && !c.dark;
+        // A little bar in the colours of the look, with its pill.
+        let bar = rect(r.x + 10.0, r.y + 10.0, r.w - 20.0, 24.0);
+        ui.p.fill(bar, 12.0, if light { rgb(0xeef0f4) } else { rgb(0x1c1f26) });
+        ui.p.fill(bar.center(bar.w * 0.36, 12.0), 6.0, accent);
+        ui.p.circle(bar.x + 12.0, bar.cy(), 4.0, if light { rgb(0x9aa0a6) } else { rgb(0x5c6370) });
+        ui.center(tr(p.name), rect(r.x, bar.bottom() + 4.0, r.w, r.bottom() - bar.bottom() - 6.0), 12.5, if on { 600 } else { 400 }, c.text);
+        let s = ui.spot(r, tr(p.name), 14.0, Act::Set(Rc::new(move |c| PRESETS[i].apply(c))));
+        s.role = Role::Radio(on);
+    }
+}
+
+/// Switches the simple mode; switched on, the islands for people who write code leave the bar.
+pub fn simple(c: &mut Config) {
+    c.general.simple ^= true;
+    if c.general.simple {
+        c.bar.order.retain(|i| !i.developer());
+    }
+}
+
 pub fn island_name(i: Island) -> &'static str {
     match i {
         Island::Status => tr("Clock and status"),
@@ -247,12 +283,20 @@ fn rows(l: &mut List, p: Page) {
             l.pick(tr("Size"), "", picks!(cfg.general.size, general.size; tr("Small") => Size::Small, tr("Normal") => Size::Normal, tr("Large") => Size::Large, tr("Larger") => Size::Larger));
             l.pick(tr("Clock"), "", picks!(cfg.general.clock, general.clock; tr("Automatic") => Clock::Auto, tr("24 h") => Clock::H24, tr("12 h") => Clock::H12));
             l.toggle(tr("Week starts on Monday"), "", cfg.general.week_starts_monday, |c| c.general.week_starts_monday ^= true);
+            l.toggle(tr("Simple mode"), tr("Leaves out GitHub, AI limits and the gauges for the processor and memory"), cfg.general.simple, simple);
             l.section("Windows");
             l.switch(tr("Start with Windows"), "", st.autostart, Act::Autostart(!st.autostart));
             l.toggle(tr("Replace the taskbar"), tr("The Windows taskbar hides while this runs"), cfg.general.replace_taskbar, |c| c.general.replace_taskbar ^= true);
             l.toggle(tr("Step aside for games"), tr("Hides the bar in full-screen games. Win and Alt+Tab follow your shortcut settings"), cfg.games.step_aside, |c| c.games.step_aside ^= true);
         }
         Page::Look => {
+            l.section(tr("Themes"));
+            let rows = barok_core::themes::PRESETS.len().div_ceil(4) as f32;
+            let r = l.a.cut_top(rows * THEME_ROW);
+            if !l.dry {
+                themes(l.ui, r, 4);
+            }
+            l.note(tr("A start: each of these can still be changed below."));
             l.section(tr("Glass"));
             l.pick(tr("Theme"), "", picks!(cfg.look.theme, look.theme; tr("Dark") => Theme::Dark, tr("Light") => Theme::Light, tr("Like Windows") => Theme::Auto));
             l.pick(
@@ -311,10 +355,11 @@ fn rows(l: &mut List, p: Page) {
                 Hide::Always => l.note(tr("The pill still comes out for notifications, codes and the volume.")),
             }
             l.section(tr("Islands"));
+            l.button(tr("Arrange on the bar itself"), tr("Drag islands to move them, × takes one off, + adds one"), tr("Edit the bar"), Act::EditBar(true));
             l.note(tr("Drag islands along the bar to arrange them. AI limits and Sweep are switched on in their own pages."));
             l.button(tr("Tray icons"), "", tr("Choose"), Act::Open(What::Quick(Quick::Tray)));
             // Islands with a page of their own are switched there, so nothing is in two places.
-            for i in Island::ALL.iter().copied().filter(|i| !i.fixed() && !matches!(i, Island::Tray | Island::Ai | Island::Sweep)) {
+            for i in Island::ALL.iter().copied().filter(|i| !i.fixed() && !matches!(i, Island::Tray | Island::Ai | Island::Sweep) && !(cfg.general.simple && i.developer())) {
                 let on = cfg.bar.order.contains(&i);
                 l.switch(island_name(i), "", on, Act::Set(Rc::new(move |c| if on { c.bar.order.retain(|x| *x != i) } else { c.bar.order.push(i) })));
             }
@@ -385,12 +430,14 @@ fn rows(l: &mut List, p: Page) {
                 tr("A card at the top right of the screen, for events and notes with a time"),
                 picks!(cfg.alerts.remind, alerts.remind; tr("Off") => 0, tr("15 min") => 15, tr("30 min") => 30, tr("1 hour") => 60),
             );
-            l.section("T3 Code");
-            l.pick(
-                tr("Agents"),
-                if st.found.t3.is_some() { tr("The pill tells, a click opens the thread") } else { tr("T3 Code is not on this computer") },
-                picks!(cfg.alerts.agents, alerts.agents; tr("Off") => Agents::Off, tr("When needed") => Agents::Needed, tr("Also when done") => Agents::All),
-            );
+            if !cfg.general.simple {
+                l.section("T3 Code");
+                l.pick(
+                    tr("Agents"),
+                    if st.found.t3.is_some() { tr("The pill tells, a click opens the thread") } else { tr("T3 Code is not on this computer") },
+                    picks!(cfg.alerts.agents, alerts.agents; tr("Off") => Agents::Off, tr("When needed") => Agents::Needed, tr("Also when done") => Agents::All),
+                );
+            }
             l.section(tr("From other programs"));
             for id in &cfg.alerts.muted {
                 let k = id.clone();
@@ -538,8 +585,10 @@ fn rows(l: &mut List, p: Page) {
             }
             l.field(tr("Add a calendar"), tr("Private .ics address from Google, Outlook or Apple"), Field::Calendar, "https://…");
             l.note(tr("Keep that address to yourself: whoever has it can see your events. Google updates it every few hours, so a new event can take a while to show."));
-            l.section(tr("Accounts"));
-            l.field("GitHub", tr("Public contributions of this user, or your whole account once GitHub CLI is signed in"), Field::Github, tr("User name"));
+            if !cfg.general.simple {
+                l.section(tr("Accounts"));
+                l.field("GitHub", tr("Public contributions of this user, or your whole account once GitHub CLI is signed in"), Field::Github, tr("User name"));
+            }
         }
         Page::Side => {
             l.toggle(tr("Sidebar"), tr("A small tab at the right edge of the screen opens it"), cfg.side.on, |c| c.side.on ^= true);
