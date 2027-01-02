@@ -18,6 +18,7 @@ pub mod release;
 pub mod remind;
 pub mod removal;
 pub mod search;
+pub mod share;
 pub mod shortcuts;
 pub mod songs;
 pub mod stash;

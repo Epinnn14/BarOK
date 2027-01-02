@@ -358,6 +358,56 @@ impl App {
                 wallpaper::set(&p);
             }),
             Act::Install => jobs::install(&self.link),
+            Act::Theme(i) => {
+                let before = barok_core::share::code(&self.st.cfg);
+                self.set(|c| barok_core::themes::PRESETS[i].apply(c));
+                self.st.look_undo.get_or_insert(before);
+            }
+            Act::BarStyle(i) => {
+                let before = barok_core::share::code(&self.st.cfg);
+                self.set(|c| barok_core::themes::BAR_STYLES[i].apply(c));
+                self.st.look_undo.get_or_insert(before);
+            }
+            Act::LookUndo => {
+                if let Some(code) = self.st.look_undo.take() {
+                    self.set(|c| {
+                        let _ = barok_core::share::apply(c, &code);
+                    });
+                }
+            }
+            Act::LookCopy => {
+                let code = barok_core::share::code(&self.st.cfg);
+                if self.copy(&code) {
+                    self.say(tr("Your look is copied"), tr("Send it to somebody; they paste it in the same place"));
+                }
+            }
+            Act::LookPaste => {
+                let text = match clipboard::read(self.link_host()) {
+                    Some(clipboard::Clip::Text(t)) => t,
+                    _ => String::new(),
+                };
+                let mut ok = false;
+                self.set(|c| ok = barok_core::share::apply(c, &text));
+                if ok {
+                    self.say(tr("The look is on"), "");
+                } else {
+                    self.say(tr("No look here"), tr("Copy a line that starts with barok-look first"));
+                }
+            }
+            Act::SettingsExport => {
+                self.unsaved.config = true;
+                self.save();
+                let to = std::path::PathBuf::from(std::env::var_os("USERPROFILE").unwrap_or_default()).join(r"Documents\BarOK settings.toml");
+                match std::fs::copy(crate::app::file("config.toml"), &to) {
+                    Ok(_) => {
+                        self.say(tr("Settings saved in Documents"), "BarOK settings.toml");
+                        let p = to.to_string_lossy().into_owned();
+                        util::thread("open", move || util::reveal(&p));
+                    }
+                    Err(e) => self.say(tr("Could not save the settings"), &e.to_string()),
+                }
+            }
+            Act::SettingsImport => jobs::choose_settings(&self.link),
             Act::EditBar(on) => {
                 self.st.editing = on;
                 if on {
@@ -758,7 +808,7 @@ impl App {
             a.dirty |= topic::EDIT;
         };
         match f {
-            Field::Search | Field::Filter | Field::Clips => {}
+            Field::Search | Field::Filter | Field::Clips | Field::SettingsFind => {}
             Field::Todo | Field::Agenda => {
                 let today = self.st.today();
                 // On another day's page a day has to be named only to mean a different one.

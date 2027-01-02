@@ -66,6 +66,8 @@ pub enum Msg {
     Mic(Option<bool>, bool, (Vec<os::audio::Device>, String)),
     /// The Steam games on this computer.
     Games(Vec<os::steam::Game>),
+    /// A file of settings was chosen, to take them from.
+    SettingsFile(String),
     /// What installing from the welcome screen did.
     Installed(Result<(), String>),
     /// A picture was chosen for the desktop and put there.
@@ -327,6 +329,15 @@ pub fn next_wallpaper(folder: String) {
 pub fn install(link: &Link) {
     let link = link.clone();
     std::thread::spawn(move || link.send(Msg::Installed(crate::install::install_from_here().map_err(|e| e.message()))));
+}
+/// Let the user choose a file of settings.
+pub fn choose_settings(link: &Link) {
+    let link = link.clone();
+    thread("settings file", move || {
+        if let Some(p) = crate::pick::settings() {
+            link.send(Msg::SettingsFile(p));
+        }
+    });
 }
 /// Let the user choose a picture for the desktop.
 pub fn choose_wallpaper(link: &Link) {

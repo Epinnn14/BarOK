@@ -110,6 +110,9 @@ around them, under *Settings → Bar → Style*, or one by one.
 **Simple mode**, on for a new copy, leaves out what is there for people who write code (GitHub, AI limits, the processor and
 memory gauges). *Settings → General* turns it off.
 
+**Share and keep**: copy your look as one line of text (`barok-look …`) for a friend to paste, back up all the settings to
+a file in Documents, and find any setting with the search box above the pages of the settings.
+
 **Wallpaper** has a page of its own in the settings: pick one of your pictures with a click, choose a folder, and let it
 change by itself every hour or every day.
 
@@ -211,8 +214,8 @@ takes away the few seconds Windows waits after signing in before it starts progr
 
 So far it has run on one build of Windows, 26300.
 
-**Updates** are off at first. Turn on *Settings → About → Look for new versions* and BarOK asks this repository, and only this one, whether
-there is a newer release; *Update now* then brings it, checked against the sum GitHub keeps. Nothing is installed without that click.
+**Updates**: a few times a day BarOK asks this repository, and only this one, whether there is a newer release, and the pill
+says so when there is (*Settings → About → Look for new versions* turns that off); *Update now* then brings it, checked against the sum GitHub keeps. Nothing is installed without that click.
 
 ## What it costs
 
@@ -299,7 +302,7 @@ almost all of the code are theirs; the history of their work is kept in this rep
 - the name, the program file (`barok.exe`), the data folder (`%LOCALAPPDATA%\BarOK`) and the names Windows sees, so BarOK and
   Smooth can sit on the same computer without touching each other's settings;
 - a new icon and mark: the bar, with the pill rising out of it;
-- looking for new versions is off at first, and new versions come only from this repository;
+- new versions come only from this repository, and nothing is installed without a click;
 - an island for music, whose panel shows the songs that come next in [Aeri](https://github.com/grapedjuice/aeri), plays one
   of them with a click, and opens the player;
 - Wi-Fi, sound and battery on an island of their own, with the time the battery has left and a warning when it runs low, and

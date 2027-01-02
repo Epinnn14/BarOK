@@ -1279,6 +1279,14 @@ impl App {
                 c.bar.icons.insert(id.clone(), path.clone());
             }),
             Msg::Picked(p) => self.picked(p),
+            Msg::SettingsFile(path) => match std::fs::read_to_string(&path).ok().filter(|t| Config::readable(t)) {
+                Some(t) => {
+                    let taken = Config::parse(&t);
+                    self.set(move |c| *c = taken);
+                    self.say(tr("Settings taken from the file"), "");
+                }
+                None => self.say(tr("These are not settings of BarOK"), &path),
+            },
             Msg::Installed(done) => match done {
                 // The installed copy starts as soon as this one has ended.
                 Ok(()) => {
@@ -1325,7 +1333,7 @@ impl App {
                 MotionSpeed::Normal => Speed::Normal,
                 MotionSpeed::Snappy => Speed::Snappy,
             },
-            reduced: !sys.animations,
+            reduced: !sys.animations || self.saving(),
         };
         self.st.pal = Palette::new(dark, accent, cfg.look.tint);
         // The finish of the glass.
@@ -1367,7 +1375,11 @@ impl App {
         !self.st.look.transparency || self.st.cfg.look.glass == Glass::Solid
     }
     fn wallpaper_glass(&self) -> bool {
-        self.st.cfg.look.glass == Glass::Wallpaper || (self.st.cfg.look.glass == Glass::Live && !util::win11())
+        self.st.cfg.look.glass == Glass::Wallpaper || (self.st.cfg.look.glass == Glass::Live && (!util::win11() || self.saving()))
+    }
+    /// On battery, with the saver on: the live blur and the motion are left out.
+    fn saving(&self) -> bool {
+        self.st.cfg.look.saver && self.st.battery.is_some_and(|b| !b.plugged)
     }
     pub fn restyle(&mut self) {
         let solid = self.solid();
@@ -1741,8 +1753,15 @@ impl App {
         let before = self.st.battery;
         let b = power::battery();
         if b != before {
+            let was = self.saving();
             self.st.battery = b;
             self.dirty |= topic::POWER;
+            // Plugged in or out: the glass and the motion follow.
+            if self.saving() != was {
+                self.look();
+                self.wallpaper();
+                self.after(Tick::Restyle, 25);
+            }
         }
         if let Some(now) = b.filter(|_| battery_low(before, b)) {
             os::log!("battery at {}%, not charging", now.percent);
@@ -1926,6 +1945,8 @@ impl App {
                     self.st.drafts.insert(f, TextBox::new(t));
                 }
                 self.st.autostart = crate::install::autostart();
+                self.st.look_undo = None;
+                self.st.drafts.insert(Field::SettingsFind, TextBox::default());
                 jobs::wallpapers(&self.link, self.st.cfg.wallpaper.folder.clone());
                 self.st.claude_ready = crate::install::claude_ready();
             }

@@ -145,6 +145,8 @@ pub enum Field {
     Sticky(u8),
     Name,
     Font,
+    /// Searching the settings.
+    SettingsFind,
     Filter,
     /// The search in what was copied.
     Clips,
@@ -264,6 +266,20 @@ pub enum Act {
     Wallpaper(String),
     /// Install this copy from the welcome screen.
     Install,
+    /// Put on one of the themes, keeping the look from before to go back to.
+    Theme(usize),
+    /// Put on one of the styles of the bar, the same way.
+    BarStyle(usize),
+    /// Back to the look from before the last theme or style.
+    LookUndo,
+    /// Copy the look as a line of text, to send to somebody.
+    LookCopy,
+    /// Put on a look that was copied.
+    LookPaste,
+    /// Keep the settings in a file in Documents.
+    SettingsExport,
+    /// Take the settings from such a file.
+    SettingsImport,
     /// Begin or end arranging the bar on the bar itself.
     EditBar(bool),
     /// Choose a picture for the desktop from the disk.
@@ -568,6 +584,8 @@ pub struct State {
     pub installed: bool,
     /// The bar is being arranged: islands show a × and the pill says how to add one and when it is done.
     pub editing: bool,
+    /// The look before the last theme or style was put on, as [`barok_core::share::code`] writes it.
+    pub look_undo: Option<String>,
 }
 
 impl State {
@@ -666,6 +684,7 @@ impl State {
             autostart: false,
             installed: true,
             editing: false,
+            look_undo: None,
         }
     }
     pub fn today(&self) -> Date {

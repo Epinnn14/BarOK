@@ -281,6 +281,8 @@ pub struct Look {
     pub marquee: bool,
     pub album_colour: bool,
     pub finish: Finish,
+    /// On battery, the glass shows a blurred wallpaper instead of what is behind it, and nothing moves: both cost power.
+    pub saver: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -437,7 +439,7 @@ impl Default for General {
             clock: Clock::Auto,
             week_starts_monday: true,
             welcomed: false,
-            updates: false,
+            updates: true,
             setup: Config::SETUP,
             simple: true,
         }
@@ -456,6 +458,7 @@ impl Default for Look {
             marquee: true,
             album_colour: true,
             finish: Finish::Clear,
+            saver: true,
         }
     }
 }
@@ -629,6 +632,10 @@ impl Config {
         self.alerts.seconds = self.alerts.seconds.clamp(2, 60);
         self.home.focus_minutes = self.home.focus_minutes.clamp(1, 240);
         self.side.at = if self.side.at.is_finite() { self.side.at.clamp(Side::NEAREST, 1.0 - Side::NEAREST) } else { 0.5 };
+    }
+    /// Whether a text can be read as a file of settings at all.
+    pub fn readable(text: &str) -> bool {
+        text.parse::<toml::Table>().is_ok()
     }
     pub fn load(path: &Path) -> Config {
         let Some(t) = crate::store::read(path) else { return Config::default() };

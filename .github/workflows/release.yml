@@ -75,3 +75,20 @@ jobs:
           subject-path: out/barok.exe
       # Running copies look for a file of this name, and compare it with the sum GitHub keeps.
       - run: gh release create "$TAG" out/barok.exe out/BarOK-*-windows-x64.zip out/SHA256SUMS.txt --verify-tag --title "BarOK ${TAG#v}" --notes-file out/notes.md
+
+  # Once BarOK is in winget (the first time by hand, see CONTRIBUTING), each release asks for the new version there.
+  # Nothing happens without the WINGET_TOKEN secret, a GitHub token with public_repo.
+  winget:
+    needs: publish
+    runs-on: windows-latest
+    env:
+      WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
+    steps:
+      - name: Submit the new version to winget
+        if: env.WINGET_TOKEN != ''
+        shell: pwsh
+        run: |
+          $v = "${{ github.ref_name }}".TrimStart("v")
+          $url = "https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/barok.exe"
+          Invoke-WebRequest https://aka.ms/wingetcreate/latest -OutFile wingetcreate.exe
+          .\wingetcreate.exe update Epinnn14.BarOK --version $v --urls $url --token $env:WINGET_TOKEN --submit

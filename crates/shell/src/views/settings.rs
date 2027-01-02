@@ -45,9 +45,17 @@ pub fn draw(ui: &mut Ui, p: Page) {
     mark(ui, top.cut_left(22.0).center(20.0, 20.0));
     top.cut_left(10.0);
     ui.text(barok_core::APP, top, 15.0, 600, c.text);
+    nav.cut_top(4.0);
+    ui.field(nav.cut_top(34.0), Field::SettingsFind, tr("Find a setting"), Some(g::SEARCH), 13.0);
     nav.cut_top(6.0);
+    let find = ui.st.draft(Field::SettingsFind).trim().to_lowercase();
+    let mut shown = 0;
     for x in Page::ALL.into_iter().filter(|x| !(ui.st.cfg.general.simple && *x == Page::Ai)) {
-        let r = nav.cut_top(40.0).inset(0.0, 1.5);
+        if !find.is_empty() && !has(ui, x, &find) {
+            continue;
+        }
+        shown += 1;
+        let r = nav.cut_top(38.0).inset(0.0, 1.5);
         let on = x == p;
         let (gl, name) = page(x);
         if on {
@@ -62,6 +70,9 @@ pub fn draw(ui: &mut Ui, p: Page) {
             ui.p.circle(r.right() - 14.0, r.cy(), 3.5, c.accent);
         }
     }
+    if shown == 0 {
+        ui.text(tr("Nothing matches"), nav.cut_top(32.0).inset(11.0, 0.0), 13.0, 400, c.faint);
+    }
     ui.p.fill(rect(a.x, a.y + 16.0, 1.0, a.h - 32.0), 0.0, c.line);
     let mut a = a.inset(26.0, 16.0);
     let mut head = a.cut_top(42.0);
@@ -70,7 +81,7 @@ pub fn draw(ui: &mut Ui, p: Page) {
     a.cut_top(8.0);
     // Measure the page by laying it out without painting.
     let h = {
-        let mut l = List { ui, a: rect(0.0, 0.0, a.w, 1e5), dry: true };
+        let mut l = List { ui, a: rect(0.0, 0.0, a.w, 1e5), dry: true, found: None };
         rows(&mut l, p);
         1e5 - l.a.h
     };
@@ -79,19 +90,37 @@ pub fn draw(ui: &mut Ui, p: Page) {
 
 pub fn body(ui: &mut Ui, p: Page) {
     let a = ui.p.area();
-    rows(&mut List { ui, a, dry: false }, p);
+    rows(&mut List { ui, a, dry: false, found: None }, p);
+}
+
+/// Does a page, or anything on it, go by these words? The page is laid out without painting, and what its rows say is read.
+fn has(ui: &mut Ui, p: Page, find: &str) -> bool {
+    if page(p).1.to_lowercase().contains(find) {
+        return true;
+    }
+    let mut l = List { ui, a: rect(0.0, 0.0, 600.0, 1e5), dry: true, found: Some(vec![]) };
+    rows(&mut l, p);
+    l.found.unwrap_or_default().iter().any(|t| t.to_lowercase().contains(find))
 }
 
 struct List<'u, 'a, 'p> {
     ui: &'u mut Ui<'a, 'p>,
     a: Rect,
     dry: bool,
+    /// What the rows say, when only that is wanted.
+    found: Option<Vec<String>>,
 }
 
 type Pick<'x> = (&'x str, bool, Change);
 
 impl List<'_, '_, '_> {
+    fn found(&mut self, words: &[&str]) {
+        if let Some(f) = &mut self.found {
+            f.extend(words.iter().filter(|w| !w.is_empty()).map(|w| w.to_string()));
+        }
+    }
     fn section(&mut self, s: &str) {
+        self.found(&[s]);
         self.a.cut_top(8.0);
         let r = self.a.cut_top(28.0);
         if !self.dry {
@@ -103,6 +132,7 @@ impl List<'_, '_, '_> {
         self.card(title, sub, ctl).map(|r| r.inset(ROW_PAD, 0.0))
     }
     fn card(&mut self, title: &str, sub: &str, ctl: f32) -> Option<Rect> {
+        self.found(&[title, sub]);
         let r = self.a.cut_top(if sub.is_empty() { 50.0 } else { 62.0 }).inset(0.0, 3.0);
         if self.dry {
             return None;
@@ -131,6 +161,10 @@ impl List<'_, '_, '_> {
         self.choose(title, sub, &items.iter().map(|(l, on, f)| (l.to_string(), *on, Act::Set(f.clone()))).collect::<Vec<_>>());
     }
     fn choose(&mut self, title: &str, sub: &str, items: &[(String, bool, Act)]) {
+        if self.found.is_some() {
+            let labels: Vec<&str> = items.iter().map(|i| i.0.as_str()).collect();
+            self.found(&labels);
+        }
         let w = items.iter().map(|i| self.ui.p.measure(&i.0, 12.5, 600)).fold(0.0, f32::max) + 26.0;
         let w = (w * items.len() as f32).min((self.a.w - 2.0 * ROW_PAD) * 0.62);
         let Some(q) = self.row(title, sub, w) else { return };
@@ -196,6 +230,7 @@ impl List<'_, '_, '_> {
         }
     }
     fn note(&mut self, s: &str) {
+        self.found(&[s]);
         let w = self.a.w - 8.0;
         let h = self.ui.p.shared().measure(s, 12.5, 400, Some(w)).1;
         let r = self.a.cut_top(h + 12.0);
@@ -246,8 +281,15 @@ pub fn themes(ui: &mut Ui, a: Rect, cols: usize) {
         ui.p.fill(bar.center(bar.w * 0.36, 12.0), 6.0, accent);
         ui.p.circle(bar.x + 12.0, bar.cy(), 4.0, if light { rgb(0x9aa0a6) } else { rgb(0x5c6370) });
         ui.center(tr(p.name), rect(r.x, bar.bottom() + 4.0, r.w, r.bottom() - bar.bottom() - 6.0), 12.5, if on { 600 } else { 400 }, c.text);
-        let s = ui.spot(r, tr(p.name), 14.0, Act::Set(Rc::new(move |c| PRESETS[i].apply(c))));
+        let s = ui.spot(r, tr(p.name), 14.0, Act::Theme(i));
         s.role = Role::Radio(on);
+    }
+}
+
+/// After a theme or a style: the way back, until the settings close.
+fn undo(l: &mut List) {
+    if l.ui.st.look_undo.is_some() {
+        l.button(tr("Changed your mind?"), tr("Back to the look from before"), tr("Undo"), Act::LookUndo);
     }
 }
 
@@ -287,7 +329,7 @@ fn bar_styles(ui: &mut Ui, a: Rect) {
             x += w + gap;
         }
         ui.center(tr(b.name), rect(r.x, r.y + 36.0, r.w, r.h - 38.0), 12.5, if on { 600 } else { 400 }, c.text);
-        let s = ui.spot(r, tr(b.name), 14.0, Act::Set(Rc::new(move |c| BAR_STYLES[i].apply(c))));
+        let s = ui.spot(r, tr(b.name), 14.0, Act::BarStyle(i));
         s.role = Role::Radio(on);
     }
 }
@@ -354,6 +396,7 @@ fn rows(l: &mut List, p: Page) {
             if !l.dry {
                 accent(l.ui, r);
             }
+            undo(l);
             l.note(tr("A start: each of these can still be changed below."));
             l.section(tr("Glass"));
             l.pick(tr("Theme"), "", picks!(cfg.look.theme, look.theme; tr("Dark") => Theme::Dark, tr("Light") => Theme::Light, tr("Like Windows") => Theme::Auto));
@@ -376,6 +419,11 @@ fn rows(l: &mut List, p: Page) {
             l.pick(tr("Character"), "", picks!(cfg.look.style, look.style; tr("Springy") => MotionStyle::Springy, tr("Calm") => MotionStyle::Calm));
             l.pick(tr("Speed"), "", picks!(cfg.look.speed, look.speed; tr("Relaxed") => MotionSpeed::Relaxed, tr("Normal") => MotionSpeed::Normal, tr("Snappy") => MotionSpeed::Snappy));
             l.toggle(tr("Scroll long titles"), "", cfg.look.marquee, |c| c.look.marquee ^= true);
+            l.section(tr("Share"));
+            l.button(tr("Copy my look"), tr("Theme, colour, finish and bar style as one line of text"), tr("Copy"), Act::LookCopy);
+            l.button(tr("Paste a look"), tr("From a line that starts with barok-look"), tr("Paste"), Act::LookPaste);
+            l.section(tr("Motion and power"));
+            l.toggle(tr("Save battery"), tr("Without the charger: a blurred wallpaper instead of live glass, and no animations"), cfg.look.saver, |c| c.look.saver ^= true);
             l.toggle(tr("Colour from the album cover"), "", cfg.look.album_colour, |c| c.look.album_colour ^= true);
             if !st.look.animations {
                 l.note(tr("Animation effects are switched off in Windows, so everything appears at once here too."));
@@ -400,6 +448,7 @@ fn rows(l: &mut List, p: Page) {
             if !l.dry {
                 bar_styles(l.ui, r);
             }
+            undo(l);
             l.pick(tr("Corners"), "", picks!(cfg.bar.shape, bar.shape; tr("Round") => Shape::Round, tr("Soft") => Shape::Soft, tr("Square") => Shape::Square));
             l.pick(
                 tr("Spacing"),
@@ -749,6 +798,9 @@ fn rows(l: &mut List, p: Page) {
                 (Stage::Rest, None) => l.button(&title, "", tr("Look for a new one"), Act::LookForUpdate),
             }
             l.toggle(tr("Look for new versions"), tr("Asks GitHub a few times a day; nothing is installed by itself"), cfg.general.updates, |c| c.general.updates ^= true);
+            l.button(tr("Back up the settings"), tr("Into a file in Documents, for another PC or for later"), tr("Save"), Act::SettingsExport);
+            l.button(tr("Take settings from a file"), tr("Everything in it replaces what is set now"), tr("Choose"), Act::SettingsImport);
+            l.button(tr("Report a problem"), tr("On GitHub, where BarOK is made"), tr("Open"), Act::Url(format!("https://github.com/{}/issues/new", barok_core::release::REPO)));
             let log = barok_platform::log::file().to_string_lossy().into_owned();
             l.button(tr("Log"), tr("What BarOK did and what went wrong, kept on this computer"), tr("Open"), Act::Url(log));
             l.note(tr("Free software under the GPL 3.0 licence. An independent project, not connected with Microsoft."));

@@ -25,6 +25,19 @@ pub fn file() -> Option<String> {
     }
 }
 
+/// A file of settings saved before. Blocks, so call it on its own thread.
+pub fn settings() -> Option<String> {
+    unsafe {
+        CoUninitialize();
+        let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
+        let d: IFileOpenDialog = CoCreateInstance(&FileOpenDialog, None, CLSCTX_ALL).ok()?;
+        let name = HSTRING::from(tr("Settings"));
+        d.SetFileTypes(&[COMDLG_FILTERSPEC { pszName: PCWSTR(name.as_ptr()), pszSpec: w!("*.toml") }]).ok()?;
+        d.Show(None).ok()?;
+        d.GetResult().ok()?.GetDisplayName(SIGDN_FILESYSPATH).ok().map(barok_platform::util::take)
+    }
+}
+
 /// A folder, with the dialog of Windows. Blocks, so call it on its own thread.
 pub fn folder() -> Option<String> {
     unsafe {

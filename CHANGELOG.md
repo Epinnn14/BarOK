@@ -22,6 +22,14 @@ contributors, with the name changed.
 - Styles for the bar under *Settings → Bar → Style*: Glass (as it was), Cozy (softer corners), Dock (islands joined into
   one bar), Outline (a line in the accent colour) and Flat (square, close together, no line). The corners, the room between
   the islands and the outline can also be chosen one by one.
+- Find a setting: a search box above the pages of the settings shows only the pages that have it.
+- Share your look: *Copy my look* puts theme, colour, finish and bar style in one line of text (`barok-look …`) to send
+  to a friend, who pastes it in the same place. After a theme or a bar style, *Undo* goes back to the look from before.
+- Back up the settings into a file in Documents, and take them from such a file on another PC, under *Settings → About*.
+- Save battery, on at first: without the charger the glass shows a blurred wallpaper instead of live glass, and nothing
+  moves. *Settings → Appearance* turns it off.
+- New versions are looked for at first, and the pill says when one is there; nothing is installed without a click.
+- *Report a problem* under *Settings → About* opens BarOK's issues on GitHub.
 - Install from the welcome screen: a copy started straight from Downloads has an *Install* button, which puts BarOK in your
   programs and starts it with Windows. No terminal needed.
 - Simple mode, on for a new copy: no GitHub, AI limits, processor or memory gauges, and none of their settings. A new copy

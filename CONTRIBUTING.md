@@ -73,8 +73,19 @@ The command names the texts that were cut.
 2. Set the same version in `Cargo.toml`, and run `cargo check` so that `Cargo.lock` follows.
 3. Commit, then `git tag vx.y.z` and `git push origin main vx.y.z`.
 
-[The workflow](.github/workflows/release.yml) compares the three, tests, builds and publishes. A copy of BarOK only looks for it when *Look for new versions* is on under
-Settings → About, which it is not at first, so try the build before the tag. To take a release back, delete it on GitHub and publish a higher number: nobody goes back to a lower one.
+[The workflow](.github/workflows/release.yml) compares the three, tests, builds and publishes. Copies of BarOK look for it a few times a day (*Look for new versions* under Settings → About, on at
+first) and offer it in the pill, so try the build before the tag. To take a release back, delete it on GitHub and publish a higher number: nobody goes back to a lower one.
+
+### winget and SmartScreen
+
+- **winget**, the first time by hand: with the release published, run
+  `wingetcreate new https://github.com/Epinnn14/BarOK/releases/download/vX.Y.Z/barok.exe` (from
+  [winget-create](https://github.com/microsoft/winget-create)), answer `Epinnn14.BarOK` as the identifier, portable as the type,
+  and let it open the pull request to microsoft/winget-pkgs. Once merged, `winget install Epinnn14.BarOK` works, and with a
+  `WINGET_TOKEN` secret in the repository the `winget` job of the release workflow sends every later version by itself.
+- **SmartScreen** warns about a program that is not signed and not yet known. [SignPath Foundation](https://signpath.org) signs
+  open-source projects for free once the repository is public and accepted; until then the warning stays, and
+  *More info → Run anyway* gets past it.
 
 ## Reporting a problem
 
