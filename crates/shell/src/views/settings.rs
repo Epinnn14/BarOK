@@ -239,6 +239,47 @@ pub fn themes(ui: &mut Ui, a: Rect, cols: usize) {
     }
 }
 
+/// The styles of the bar as small cards with three islands each; a click puts one on.
+fn bar_styles(ui: &mut Ui, a: Rect) {
+    use barok_core::themes::BAR_STYLES;
+    let c = ui.c;
+    for (i, (b, r)) in BAR_STYLES.iter().zip(a.columns(BAR_STYLES.len(), 8.0)).enumerate() {
+        let r = r.inset(0.0, 4.0);
+        let on = b.on(&ui.st.cfg);
+        ui.p.fill(r, 14.0, c.card);
+        if on {
+            ui.p.stroke(r, 14.0, 2.0, c.accent);
+        }
+        let gap = match b.spacing {
+            Spacing::Apart => 5.0,
+            Spacing::Close => 2.0,
+            Spacing::Joined => 0.0,
+        };
+        let h = 16.0;
+        let round = match b.shape {
+            Shape::Round => h / 2.0,
+            Shape::Soft => 5.0,
+            Shape::Square => 2.0,
+        };
+        let widths = [18.0, 30.0, 18.0];
+        let total: f32 = widths.iter().sum::<f32>() + gap * 2.0;
+        let mut x = r.cx() - total / 2.0;
+        for (k, w) in widths.into_iter().enumerate() {
+            let q = rect(x, r.y + 14.0, w, h);
+            ui.p.fill(q, round, if k == 1 { c.accent.alpha(0.55) } else { c.track });
+            match b.outline {
+                Outline::Soft => ui.p.stroke(q, round, 1.0, c.rim),
+                Outline::Accent => ui.p.stroke(q, round, 1.2, c.accent),
+                Outline::None => {}
+            }
+            x += w + gap;
+        }
+        ui.center(tr(b.name), rect(r.x, r.y + 36.0, r.w, r.h - 38.0), 12.5, if on { 600 } else { 400 }, c.text);
+        let s = ui.spot(r, tr(b.name), 14.0, Act::Set(Rc::new(move |c| BAR_STYLES[i].apply(c))));
+        s.role = Role::Radio(on);
+    }
+}
+
 /// Switches the simple mode; switched on, the islands for people who write code leave the bar.
 pub fn simple(c: &mut Config) {
     c.general.simple ^= true;
@@ -333,6 +374,18 @@ fn rows(l: &mut List, p: Page) {
             l.button(tr("Fit, colours and lock screen"), tr("In the settings of Windows"), tr("Open"), Act::Url("ms-settings:personalization-background".into()));
         }
         Page::Bar => {
+            l.section(tr("Style"));
+            let r = l.a.cut_top(THEME_ROW);
+            if !l.dry {
+                bar_styles(l.ui, r);
+            }
+            l.pick(tr("Corners"), "", picks!(cfg.bar.shape, bar.shape; tr("Round") => Shape::Round, tr("Soft") => Shape::Soft, tr("Square") => Shape::Square));
+            l.pick(
+                tr("Spacing"),
+                tr("Joined islands read as one bar"),
+                picks!(cfg.bar.spacing, bar.spacing; tr("Apart") => Spacing::Apart, tr("Close") => Spacing::Close, tr("Joined") => Spacing::Joined),
+            );
+            l.pick(tr("Outline"), "", picks!(cfg.bar.outline, bar.outline; tr("Soft") => Outline::Soft, tr("Accent") => Outline::Accent, tr("None") => Outline::None));
             l.section(tr("Position"));
             l.pick(tr("Place on the screen"), "", picks!(cfg.bar.edge, bar.edge; tr("Bottom") => Edge::Bottom, tr("Top") => Edge::Top));
             l.toggle(tr("On every screen"), "", cfg.bar.all_screens, |c| c.bar.all_screens ^= true);

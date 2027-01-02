@@ -1328,6 +1328,18 @@ impl App {
             reduced: !sys.animations,
         };
         self.st.pal = Palette::new(dark, accent, cfg.look.tint);
+        // The style of the bar: the line around the glass, and its corners.
+        use barok_core::config::{Outline, Shape};
+        match cfg.bar.outline {
+            Outline::Soft => {}
+            Outline::Accent => self.st.pal.rim = accent.alpha(0.9),
+            Outline::None => self.st.pal.rim = Color::BLACK.alpha(0.0),
+        }
+        crate::views::set_corners(match cfg.bar.shape {
+            Shape::Round => None,
+            Shape::Soft => Some(14.0),
+            Shape::Square => Some(6.0),
+        });
     }
     /// Without transparency in Windows there is nothing to blur.
     fn solid(&self) -> bool {
@@ -2321,7 +2333,8 @@ impl App {
         }
         self.unsaved.config = true;
         self.after(Tick::Save, 400);
-        if was.look != now.look || was.general.language != now.general.language {
+        let style = |c: &Config| (c.bar.shape, c.bar.spacing, c.bar.outline);
+        if was.look != now.look || was.general.language != now.general.language || style(&was) != style(&now) {
             if was.look.font != now.look.font {
                 self.gfx.shared.set_family(&now.look.font);
             }

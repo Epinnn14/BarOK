@@ -206,10 +206,20 @@ fn swatch(t: &str) -> Option<barok_core::color::Color> {
     t.starts_with('#').then(|| barok_core::color::Color::parse(t)).flatten()
 }
 
+/// The corners of the islands, chosen in the settings; none for round ones. Kept here rather than passed along, as every
+/// piece of glass asks for its radius.
+static CORNERS: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+pub fn set_corners(r: Option<f32>) {
+    CORNERS.store(r.map_or(0, f32::to_bits), std::sync::atomic::Ordering::Relaxed);
+}
+
 /// Corner radius of the glass.
 pub fn radius(w: &What, h: f32) -> f32 {
     match w {
-        What::Island(_) => (h / 2.0).min(24.0),
+        What::Island(_) => match CORNERS.load(std::sync::atomic::Ordering::Relaxed) {
+            0 => (h / 2.0).min(24.0),
+            bits => f32::from_bits(bits).min(h / 2.0),
+        },
         What::Menu(_) => 18.0,
         What::Carried(_) => 15.0,
         What::Tip(_) => 11.0,

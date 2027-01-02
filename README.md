@@ -104,6 +104,9 @@ mode, colour picker, night light, and the icons other programs keep in the notif
 **Themes**: Classic, Calm, Ocean, Sunset, Forest, Pastel, Neon and Minimal set the colours, the glass and the motion in one
 click, in the welcome screen or under *Settings → Appearance*, and each part can still be changed on its own.
 
+**Bar styles**: Glass, Cozy, Dock, Outline and Flat change the corners of the islands, the room between them and the line
+around them, under *Settings → Bar → Style*, or one by one.
+
 **Simple mode**, on for a new copy, leaves out what is there for people who write code (GitHub, AI limits, the processor and
 memory gauges). *Settings → General* turns it off.
 

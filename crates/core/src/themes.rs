@@ -1,6 +1,6 @@
 //! Looks to start from: one click sets the colour, the glass, the light or dark and the way things move. Everything stays
 //! adjustable on its own afterwards.
-use crate::config::{Config, Glass, MotionSpeed, MotionStyle, Theme};
+use crate::config::{Config, Glass, MotionSpeed, MotionStyle, Outline, Shape, Spacing, Theme};
 
 pub struct Preset {
     pub name: &'static str,
@@ -58,6 +58,29 @@ impl Preset {
     }
 }
 
+/// Shapes for the bar: the corners of the islands, the room between them and the line around them.
+pub struct BarStyle {
+    pub name: &'static str,
+    pub shape: Shape,
+    pub spacing: Spacing,
+    pub outline: Outline,
+}
+pub const BAR_STYLES: [BarStyle; 5] = [
+    BarStyle { name: "Glass", shape: Shape::Round, spacing: Spacing::Apart, outline: Outline::Soft },
+    BarStyle { name: "Cozy", shape: Shape::Soft, spacing: Spacing::Apart, outline: Outline::Soft },
+    BarStyle { name: "Dock", shape: Shape::Soft, spacing: Spacing::Joined, outline: Outline::Soft },
+    BarStyle { name: "Outline", shape: Shape::Round, spacing: Spacing::Apart, outline: Outline::Accent },
+    BarStyle { name: "Flat", shape: Shape::Square, spacing: Spacing::Close, outline: Outline::None },
+];
+impl BarStyle {
+    pub fn apply(&self, c: &mut Config) {
+        (c.bar.shape, c.bar.spacing, c.bar.outline) = (self.shape, self.spacing, self.outline);
+    }
+    pub fn on(&self, c: &Config) -> bool {
+        (c.bar.shape, c.bar.spacing, c.bar.outline) == (self.shape, self.spacing, self.outline)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -71,5 +94,11 @@ mod tests {
             assert_eq!(PRESETS.iter().filter(|q| q.on(&c)).count(), 1, "{} looks like another", p.name);
             assert!(p.accent.is_empty() || crate::color::Color::parse(p.accent).is_some());
         }
+        for b in &BAR_STYLES {
+            let mut c = Config::default();
+            b.apply(&mut c);
+            assert_eq!(BAR_STYLES.iter().filter(|x| x.on(&c)).count(), 1, "{}", b.name);
+        }
+        assert!(BAR_STYLES[0].on(&Config::default()), "the bar as it comes is Glass");
     }
 }

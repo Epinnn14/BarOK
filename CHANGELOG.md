@@ -17,6 +17,9 @@ contributors, with the name changed.
   *Settings → Start and search → Show all apps* brings the list back.
 - Themes: Classic, Calm, Ocean, Sunset, Forest, Pastel, Neon and Minimal set the colours, the glass and the motion in one
   click, in the welcome screen and at the top of *Settings → Appearance*. Each part can still be changed on its own.
+- Styles for the bar under *Settings → Bar → Style*: Glass (as it was), Cozy (softer corners), Dock (islands joined into
+  one bar), Outline (a line in the accent colour) and Flat (square, close together, no line). The corners, the room between
+  the islands and the outline can also be chosen one by one.
 - Install from the welcome screen: a copy started straight from Downloads has an *Install* button, which puts BarOK in your
   programs and starts it with Windows. No terminal needed.
 - Simple mode, on for a new copy: no GitHub, AI limits, processor or memory gauges, and none of their settings. A new copy

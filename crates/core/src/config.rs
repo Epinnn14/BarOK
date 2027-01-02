@@ -50,6 +50,18 @@ choice!(
     DiskShows { Free, Activity }
 );
 choice!(Glass { Live, Wallpaper, Solid });
+choice!(
+    /// The corners of the islands.
+    Shape { Round, Soft, Square }
+);
+choice!(
+    /// The room between the islands; joined ones read as one bar.
+    Spacing { Apart, Close, Joined }
+);
+choice!(
+    /// The line around the glass.
+    Outline { Soft, Accent, None }
+);
 choice!(Theme { Dark, Light, Auto });
 choice!(MotionStyle { Springy, Calm });
 choice!(MotionSpeed { Normal, Relaxed, Snappy });
@@ -294,6 +306,9 @@ pub struct Bar {
     pub start_pins: Option<Vec<String>>,
     /// Persistent notification icon identities, in the order they were pinned.
     pub tray_pins: Vec<String>,
+    pub shape: Shape,
+    pub spacing: Spacing,
+    pub outline: Outline,
 }
 
 impl Bar {
@@ -460,6 +475,9 @@ impl Default for Bar {
             icons: BTreeMap::new(),
             start_pins: None,
             tray_pins: vec![],
+            shape: Shape::Round,
+            spacing: Spacing::Apart,
+            outline: Outline::Soft,
         }
     }
 }
