@@ -6,6 +6,64 @@ BarOK is a personal copy of [Smooth](https://github.com/fursonek/smooth). Fixes 
 `git remote add smooth https://github.com/fursonek/smooth.git`, `git fetch smooth` and `git merge smooth/main`; expect
 conflicts where the name changed.
 
+## Inside BarOK
+
+Moved here from the README, which stays short for people who only want to use BarOK.
+
+### What it costs
+
+Measured on Smooth 0.6 by its authors. Release build, Ryzen 7 9800X3D, Radeon RX 7900 XTX, Windows 11 build 26300, December 2026:
+
+| | |
+|---|---|
+| Program file | 4.2 MB, nothing beside it |
+| From starting it to seeing the bar | 120–150 ms |
+| Private memory, one 1080p screen | 25 MB; 36 MB after Start has shown its apps |
+| Private memory, three screens | 37 MB |
+| Processor while nothing is touched | 0.4–0.9 % of one core (of sixteen), with the memory, processor and disk islands on |
+| The guard process | under 1 MB |
+
+The interface sleeps between events, and the compositor moves things at the refresh rate of each screen without it. Processor
+time at rest comes from reading the load for the islands every two seconds, and from the sound wave while music plays.
+
+### Known limits
+
+- Virtual desktops and Win+Tab stay with Windows.
+- Night light and casting have no public interface, so those tiles open the page Windows has for them.
+- While a program that runs as administrator is in front, Windows keeps its keys from normal programs, so the Windows key and
+  Alt+Tab behave as usual there.
+- Some parts have only been tested with made-up data, because the computer they were written on does not have the hardware:
+  battery, laptop brightness, joining a Wi-Fi network.
+- Not tried at all: touch screens, input method editors, games in exclusive full screen, ARM64.
+
+### Limits from anywhere
+
+*Settings → AI limits → Something else* takes the path of a JSON file or an `https://` address. Whatever can write this
+can put a limit on the bar:
+
+```json
+{
+  "name": "Budget",
+  "windows": [{ "label": "Tokens", "used": 40, "of": 200, "resets_at": "2027-02-01", "minutes": 43200 }]
+}
+```
+
+`used` is a percentage unless there is an `of`. `resets_at` is a date or Unix seconds, `minutes` is how long the limit runs; both
+may be left out. For several accounts, give a list of these, or `{"accounts": [...]}`. The file is read again every few minutes.
+
+### The code
+
+| | |
+|---|---|
+| [`crates/motion`](crates/motion) | springs that can be interrupted at any moment |
+| [`crates/shapes`](crates/shapes) | colours, palettes from a wallpaper, rectangles |
+| [`crates/compose`](crates/compose) | glass, shadows, text and springs on the Windows compositor |
+| [`crates/core`](crates/core) | everything decided without asking Windows; fully unit-tested |
+| [`crates/platform`](crates/platform) | windows, sound, media, notifications, network, taskbar |
+| [`crates/shell`](crates/shell) | the program |
+
+[docs/DESIGN.md](docs/DESIGN.md) explains how it works and why. [CONTRIBUTING.md](CONTRIBUTING.md) says how to change it.
+
 ## Building
 
 [Rust](https://rustup.rs) and the Visual Studio C++ build tools are all that is needed.
