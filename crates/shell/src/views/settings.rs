@@ -371,8 +371,8 @@ fn rows(l: &mut List, p: Page) {
         Page::General => {
             l.section(tr("Basics"));
             let all = barok_core::i18n::locales();
-            let label = barok_core::i18n::find(&cfg.general.language).map_or(tr("Auto"), |l| l.name());
-            let widest = all.iter().map(|l| l.name()).chain([tr("Auto")]).map(|n| l.ui.p.measure(n, 13.0, 600)).fold(0.0, f32::max);
+            let label = barok_core::i18n::find(&cfg.general.language).map_or("English", |l| l.name());
+            let widest = all.iter().map(|l| l.name()).map(|n| l.ui.p.measure(n, 13.0, 600)).fold(0.0, f32::max);
             l.select(tr("Language"), "", label, widest, Menu::Language);
             l.field(tr("What to call you"), "", Field::Name, st.user.split(' ').next().unwrap_or(""));
             l.pick(tr("Size"), "", picks!(cfg.general.size, general.size; tr("Small") => Size::Small, tr("Normal") => Size::Normal, tr("Large") => Size::Large, tr("Larger") => Size::Larger));

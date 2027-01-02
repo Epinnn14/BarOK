@@ -123,8 +123,8 @@ and no movement when Windows is told to show no animations.
 light up from the point of the click, islands rise to meet the pointer. There is a calm style without the bounces, and
 three speeds.
 
-**Languages:** English, Čeština, Deutsch, Español, Français, Italiano, Magyar, Polski, Português, Tiếng Việt, Türkçe, Русский, 日本語,
-简体中文, 繁體中文 and 한국어. BarOK follows the display language of Windows, or the one you choose under *Settings → General*. A better word
+**Languages:** English, Bahasa Indonesia, Čeština, Deutsch, Español, Français, Italiano, Magyar, Polski, Português, Tiếng Việt, Türkçe, Русский, 日本語,
+简体中文, 繁體中文 and 한국어. BarOK is in English until you choose another language under *Settings → General*. A better word
 or another language is [a small change](CONTRIBUTING.md#languages).
 
 | Keys | |

@@ -428,7 +428,7 @@ pub struct Ai {
 impl Default for General {
     fn default() -> Self {
         Self {
-            language: crate::i18n::AUTO.into(),
+            language: "en".into(),
             name: String::new(),
             size: Size::Normal,
             replace_taskbar: true,
@@ -613,9 +613,10 @@ impl Config {
         self.home.notifications || self.alerts.in_pill || self.alerts.codes
     }
     pub fn repair(&mut self) {
-        // A language this version does not have, from a newer one or a typo, follows the system.
+        // English unless another language is chosen: one this version does not have, from a newer one or a typo, and
+        // the old "auto" that followed Windows, are English.
         if crate::i18n::find(&self.general.language).is_none() {
-            self.general.language = crate::i18n::AUTO.into();
+            self.general.language = "en".into();
         }
         let mut seen = std::collections::HashSet::new();
         self.bar.order.retain(|i| seen.insert(*i));
@@ -739,12 +740,13 @@ mod tests {
     }
     #[test]
     fn languages_round_trip() {
-        for lang in ["auto", "en", "pl", "ru"] {
+        for lang in ["en", "id", "pl", "ru"] {
             let c = Config::parse(&format!("[general]\nlanguage = \"{lang}\"\n"));
             assert_eq!(Config::parse(&toml::to_string_pretty(&c).unwrap()), c);
             assert_eq!(c.general.language, lang);
         }
-        assert_eq!(Config::parse("[general]\nlanguage = \"unknown\"\n").general.language, "auto");
+        assert_eq!(Config::parse("[general]\nlanguage = \"unknown\"\n").general.language, "en");
+        assert_eq!(Config::parse("[general]\nlanguage = \"auto\"\n").general.language, "en", "English, not the language of Windows");
     }
     #[test]
     fn one_bad_value_costs_one_value() {

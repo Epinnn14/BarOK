@@ -22,6 +22,8 @@ contributors, with the name changed.
 - Styles for the bar under *Settings → Bar → Style*: Glass (as it was), Cozy (softer corners), Dock (islands joined into
   one bar), Outline (a line in the accent colour) and Flat (square, close together, no line). The corners, the room between
   the islands and the outline can also be chosen one by one.
+- Bahasa Indonesia, under *Settings → General → Language*. BarOK is in English until another language is chosen; it no
+  longer follows the language of Windows by itself.
 - Find a setting: a search box above the pages of the settings shows only the pages that have it.
 - Share your look: *Copy my look* puts theme, colour, finish and bar style in one line of text (`barok-look …`) to send
   to a friend, who pastes it in the same place. After a theme or a bar style, *Undo* goes back to the look from before.

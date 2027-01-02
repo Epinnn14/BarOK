@@ -130,9 +130,7 @@ fn items(st: &State, monitor: isize, m: &Menu) -> Vec<Option<Item>> {
                 let act = Act::Set(std::rc::Rc::new(move |c: &mut barok_core::config::Config| c.general.language = chosen.clone()));
                 i(if now == code { g::CHECK } else { NONE }, label, act)
             };
-            let mut v = vec![line(barok_core::i18n::AUTO, tr("Auto"))];
-            v.extend(barok_core::i18n::locales().iter().map(|l| line(l.code, l.name())));
-            v
+            barok_core::i18n::locales().iter().map(|l| line(l.code, l.name())).collect()
         }
         Menu::Side(k) => {
             let last = st.cfg.side.items.len().saturating_sub(1);
