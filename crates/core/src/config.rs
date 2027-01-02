@@ -159,6 +159,17 @@ pub struct Config {
     pub music: Music,
     pub sweep: Sweep,
     pub side: Side,
+    pub wallpaper: WallpaperCfg,
+}
+
+/// The desktop picture: where BarOK finds pictures, and whether it changes it by itself.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct WallpaperCfg {
+    /// A folder of pictures of your own, shown first; empty for Pictures\\Wallpapers and those of Windows.
+    pub folder: String,
+    /// Minutes between changes; 0 for never.
+    pub every: u32,
 }
 
 /// The sidebar at the right edge of the screen.
@@ -457,7 +468,7 @@ impl Default for WeatherCfg {
 }
 impl Default for SearchCfg {
     fn default() -> Self {
-        Self { engine: Engine::Google, files: true, recent: true, all_apps: true }
+        Self { engine: Engine::Google, files: true, recent: true, all_apps: false }
     }
 }
 impl Default for Alerts {
@@ -492,7 +503,7 @@ impl Ai {
 }
 impl Config {
     /// The newest of BarOK's starting points. A file given an older one is moved on once, then left as the user sets it.
-    pub const SETUP: u32 = 3;
+    pub const SETUP: u32 = 4;
     /// One bad value must not throw away the whole file, so each section is read on its own.
     pub fn parse(text: &str) -> Config {
         let Ok(t) = text.parse::<toml::Table>() else { return Config::default() };
@@ -526,6 +537,7 @@ impl Config {
             music: section(&t, "music"),
             sweep: section(&t, "sweep"),
             side: section(&t, "side"),
+            wallpaper: section(&t, "wallpaper"),
         };
         // A file from before the music section had the bar of those days; one that was never changed gets today's.
         if !t.contains_key("music") && c.bar.order == Island::OLD_DEFAULT {
@@ -549,6 +561,10 @@ impl Config {
             if !c.games.exes.iter().any(|e| e.eq_ignore_ascii_case(ROBLOX)) {
                 c.games.exes.push(ROBLOX.into());
             }
+        }
+        // The fourth: a simpler Start, with the pins and no list of every app below them.
+        if setup < 4 {
+            c.search.all_apps = false;
         }
         c.general.setup = Config::SETUP;
         c.repair();
@@ -595,6 +611,11 @@ impl Config {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn start_becomes_simpler_once() {
+        assert!(!Config::parse("[general]\nsetup = 3\n[search]\nall_apps = true\n").search.all_apps);
+        assert!(Config::parse("[general]\nsetup = 4\n[search]\nall_apps = true\n").search.all_apps, "a choice made later stays");
+    }
     #[test]
     fn an_old_bar_gets_the_new_islands_once() {
         let old = "[bar]\norder = [\"disk\", \"memory\", \"cpu\", \"status\", \"pill\", \"apps\", \"ai\"]\n";

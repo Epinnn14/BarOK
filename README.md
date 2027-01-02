@@ -79,7 +79,7 @@ closer look and draw on it. If you do nothing, it goes away by itself, and is in
 ![The clipboard list and a screenshot in the pill](docs/images/clipboard.jpg)
 
 **Start and search** open with the Windows key, always in the middle of the screen, with Wi-Fi, Bluetooth, sound and the
-microphone (mute, or choose which one records) at the top: apps, Steam games, settings, files, sums, a few words with a meaning
+microphone (mute, or choose which one records) at the top, then your pinned apps and recent files: apps, Steam games, settings, files, sums, a few words with a meaning
 of their own (`timer 10`, `yt lo-fi`, `gh rust`), and the web. A right click on an app pins it, runs it as administrator, shows where
 its file is, or uninstalls it.
 
@@ -98,6 +98,9 @@ permission, and a click opens that thread. Off until you switch it on under *Not
 mode, colour picker, night light, and the icons other programs keep in the notification area.
 
 ![Light theme: weather, home panel and Start](docs/images/light.jpg)
+
+**Wallpaper** has a page of its own in the settings: pick one of your pictures with a click, choose a folder, and let it
+change by itself every hour or every day.
 
 Colours follow the wallpaper. There is a dark and a light theme, keyboard control everywhere, names and values for screen readers,
 and no movement when Windows is told to show no animations.

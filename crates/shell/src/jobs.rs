@@ -66,6 +66,10 @@ pub enum Msg {
     Mic(Option<bool>, bool, (Vec<os::audio::Device>, String)),
     /// The Steam games on this computer.
     Games(Vec<os::steam::Game>),
+    /// A picture was chosen for the desktop and put there.
+    WallpaperSet,
+    /// A folder of pictures was chosen for the desktop.
+    WallpaperFolder(String),
     /// A folder was chosen for the sidebar.
     SideFolder(String),
     Limits(Vec<Plan>, Found),
@@ -304,9 +308,37 @@ pub fn recent(link: &Link) {
     let link = link.clone();
     thread("recent", move || link.send(Msg::Recent(os::apps::recent(6))));
 }
-pub fn wallpapers(link: &Link) {
+pub fn wallpapers(link: &Link, folder: String) {
     let link = link.clone();
-    thread("wallpapers", move || link.send(Msg::Wallpapers(os::wallpaper::choices(60))));
+    thread("wallpapers", move || link.send(Msg::Wallpapers(os::wallpaper::choices(&folder, 60))));
+}
+/// The next desktop picture, for one that changes by itself.
+pub fn next_wallpaper(folder: String) {
+    thread("next wallpaper", move || {
+        let all = os::wallpaper::choices(&folder, 500);
+        if let Some(p) = os::wallpaper::after(&all, os::wallpaper::now().as_deref()) {
+            os::wallpaper::set(&p);
+        }
+    });
+}
+/// Let the user choose a picture for the desktop.
+pub fn choose_wallpaper(link: &Link) {
+    let link = link.clone();
+    thread("wallpaper", move || {
+        if let Some(p) = crate::pick::file() {
+            os::wallpaper::set(&p);
+            link.send(Msg::WallpaperSet);
+        }
+    });
+}
+/// Let the user choose a folder of pictures for the desktop.
+pub fn choose_wallpaper_folder(link: &Link) {
+    let link = link.clone();
+    thread("wallpaper folder", move || {
+        if let Some(p) = crate::pick::folder() {
+            link.send(Msg::WallpaperFolder(p));
+        }
+    });
 }
 
 static QUERY: AtomicU64 = AtomicU64::new(0);

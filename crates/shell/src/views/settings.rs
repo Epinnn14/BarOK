@@ -21,6 +21,7 @@ fn page(p: Page) -> (char, &'static str) {
     match p {
         Page::General => (g::SETTINGS, tr("General")),
         Page::Look => (g::BRUSH, tr("Appearance")),
+        Page::Wallpaper => (g::PICTURE, tr("Wallpaper")),
         Page::Bar => (g::APPS, tr("Bar")),
         Page::Home => (g::HOME, tr("Home panel")),
         Page::Search => (g::SEARCH, tr("Start and search")),
@@ -172,6 +173,28 @@ impl List<'_, '_, '_> {
             self.ui.icon_button(r, *glyph, label, act.clone()).detail = title.into();
         }
     }
+    /// Pictures to choose from, four to a row; a click puts one on the desktop.
+    fn pictures(&mut self, paths: &[String]) {
+        if paths.is_empty() {
+            return self.note(tr("Looking for pictures…"));
+        }
+        for row in paths.chunks(4).take(4) {
+            let r = self.a.cut_top(92.0);
+            if self.dry {
+                continue;
+            }
+            for (p, q) in row.iter().zip(r.columns(4, 8.0)) {
+                let q = q.inset(0.0, 4.0);
+                match self.ui.st.icon(&format!("wall:{p}")) {
+                    Some(b) => self.ui.p.image(&b, q, 12.0, 1.0),
+                    None => self.ui.p.fill(q, 12.0, self.ui.c.card),
+                }
+                let name = barok_platform::util::file_stem(p);
+                let s = self.ui.spot(q, &name, 12.0, Act::Wallpaper(p.clone()));
+                s.tip = Some(name);
+            }
+        }
+    }
     fn note(&mut self, s: &str) {
         let w = self.a.w - 8.0;
         let h = self.ui.p.shared().measure(s, 12.5, 400, Some(w)).1;
@@ -251,6 +274,19 @@ fn rows(l: &mut List, p: Page) {
             if !st.look.animations {
                 l.note(tr("Animation effects are switched off in Windows, so everything appears at once here too."));
             }
+        }
+        Page::Wallpaper => {
+            l.section(tr("Wallpaper"));
+            l.pictures(&st.wallpapers);
+            l.button(tr("A picture of your own"), tr("From anywhere on this PC"), tr("Choose"), Act::WallpaperPick);
+            let w = &cfg.wallpaper;
+            let folder = if w.folder.is_empty() { tr("Your Wallpapers folder and the pictures of Windows").to_string() } else { w.folder.clone() };
+            l.button(tr("Pictures from"), &folder, tr("Choose folder"), Act::WallpaperFolder);
+            if !w.folder.is_empty() {
+                l.button(tr("Back to the usual pictures"), "", tr("Reset"), Act::Set(Rc::new(|c| c.wallpaper.folder.clear())));
+            }
+            l.pick(tr("Change by itself"), tr("To the next picture of the folder"), picks!(w.every, wallpaper.every; tr("Never") => 0, tr("Every hour") => 60, tr("Every day") => 1440));
+            l.button(tr("Fit, colours and lock screen"), tr("In the settings of Windows"), tr("Open"), Act::Url("ms-settings:personalization-background".into()));
         }
         Page::Bar => {
             l.section(tr("Position"));

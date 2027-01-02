@@ -357,6 +357,8 @@ impl App {
             Act::Wallpaper(p) => util::thread("set wallpaper", move || {
                 wallpaper::set(&p);
             }),
+            Act::WallpaperPick => jobs::choose_wallpaper(&self.link),
+            Act::WallpaperFolder => jobs::choose_wallpaper_folder(&self.link),
             Act::Shortcut(s) => {
                 use barok_core::shortcuts::Kind as Of;
                 let act = match s.kind {

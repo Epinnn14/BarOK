@@ -78,13 +78,31 @@ fn crop(i: &Pixels, w: u32, h: u32) -> Pixels {
     Pixels { w, h, bgra: out }
 }
 
+/// The path of the picture on the main screen, if it is a file.
+pub fn now() -> Option<String> {
+    match current(0, 0) {
+        Picture::File(f) => Some(f),
+        Picture::Colour(..) => None,
+    }
+}
+
+/// The picture after `now` among `all`, round and round; the first when `now` is not among them.
+pub fn after(all: &[String], now: Option<&str>) -> Option<String> {
+    let at = now.and_then(|n| all.iter().position(|p| p.eq_ignore_ascii_case(n)));
+    all.get(at.map_or(0, |i| (i + 1) % all.len())).cloned()
+}
+
 pub fn set(path: &str) -> bool {
     unsafe { desktop().and_then(|d| d.SetWallpaper(PCWSTR::null(), &HSTRING::from(path))).is_ok() }
 }
 
-/// Pictures to choose from: next to the current one, in Pictures\Wallpapers, and the ones that come with Windows.
-pub fn choices(max: usize) -> Vec<String> {
+/// Pictures to choose from: in `own` (a folder of the user's, if not empty), next to the current one, in Pictures\Wallpapers, and
+/// the ones that come with Windows.
+pub fn choices(own: &str, max: usize) -> Vec<String> {
     let mut dirs = vec![];
+    if !own.is_empty() {
+        dirs.push(std::path::PathBuf::from(own));
+    }
     if let Picture::File(f) = current(0, 0) {
         dirs.extend(std::path::Path::new(&f).parent().filter(|p| !p.ends_with("Themes")).map(|p| p.to_path_buf()));
     }
@@ -114,4 +132,17 @@ pub fn choices(max: usize) -> Vec<String> {
     }
     out.truncate(max);
     out
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn goes_round() {
+        let all = ["a.jpg".to_string(), "b.jpg".to_string(), "c.jpg".to_string()];
+        assert_eq!(super::after(&all, Some("B.JPG")).as_deref(), Some("c.jpg"));
+        assert_eq!(super::after(&all, Some("c.jpg")).as_deref(), Some("a.jpg"));
+        assert_eq!(super::after(&all, Some("x.jpg")).as_deref(), Some("a.jpg"));
+        assert_eq!(super::after(&all, None).as_deref(), Some("a.jpg"));
+        assert_eq!(super::after(&[], None), None);
+    }
 }

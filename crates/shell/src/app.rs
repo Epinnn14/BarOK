@@ -76,6 +76,8 @@ pub enum Tick {
     /// What an update has left behind can go.
     Clean,
     Save,
+    /// The desktop picture changes by itself.
+    Wallpaper,
     /// Sweep looks for junk on its own, a while after the laptop starts or wakes.
     Sweep,
     Restyle,
@@ -368,6 +370,9 @@ impl App {
         wins::watch(a.link.post(Msg::Windows));
         os::privacy::watch(a.link.post(Msg::InUse));
         crate::jobs::mic(&a.link, None);
+        if a.st.cfg.wallpaper.every > 0 {
+            a.after(Tick::Wallpaper, a.st.cfg.wallpaper.every as u64 * 60_000);
+        }
         os::apps::watch(a.link.post(|()| Msg::AppsChanged));
         a.refresh_apps();
         a.wallpaper();
@@ -738,6 +743,13 @@ impl App {
             Tick::Clean if self.st.update.busy() => {}
             Tick::Clean => crate::update::clean(),
             Tick::Save => self.save(),
+            Tick::Wallpaper => {
+                let w = &self.st.cfg.wallpaper;
+                if w.every > 0 {
+                    jobs::next_wallpaper(w.folder.clone());
+                    self.after(Tick::Wallpaper, w.every as u64 * 60_000);
+                }
+            }
             // Not while a game runs: reading the disk could make it stutter. It tries again later.
             Tick::Sweep if self.game => self.later(Tick::Sweep, 10 * 60_000),
             Tick::Sweep => self.sweep_scan(),
@@ -1266,6 +1278,8 @@ impl App {
                 c.bar.icons.insert(id.clone(), path.clone());
             }),
             Msg::Picked(p) => self.picked(p),
+            Msg::WallpaperSet => jobs::wallpapers(&self.link, self.st.cfg.wallpaper.folder.clone()),
+            Msg::WallpaperFolder(path) => self.set(move |c| c.wallpaper.folder = path),
             Msg::SideFolder(path) => {
                 let name = barok_core::shortcuts::folder_name(&path);
                 self.side_add(barok_core::shortcuts::Shortcut::new(barok_core::shortcuts::Kind::Folder, path, name));
@@ -1844,7 +1858,7 @@ impl App {
                 }
             }
             What::Update if self.st.update.release.is_none() => self.look_for_update(),
-            What::Widget(Island::Wallpaper) => jobs::wallpapers(&self.link),
+            What::Widget(Island::Wallpaper) => jobs::wallpapers(&self.link, self.st.cfg.wallpaper.folder.clone()),
             What::Widget(Island::Ai) => self.after(Tick::Limits, 0),
             What::Widget(Island::Sweep) => {
                 if self.st.sweep.at.is_none() {
@@ -1869,6 +1883,7 @@ impl App {
                     self.st.drafts.insert(f, TextBox::new(t));
                 }
                 self.st.autostart = crate::install::autostart();
+                jobs::wallpapers(&self.link, self.st.cfg.wallpaper.folder.clone());
                 self.st.claude_ready = crate::install::claude_ready();
             }
             _ => {}
@@ -2326,6 +2341,16 @@ impl App {
         }
         if !now.alerts.shots || !now.feeds.clipboard {
             self.drop_shot();
+        }
+        if was.wallpaper != now.wallpaper {
+            if now.wallpaper.folder != was.wallpaper.folder {
+                jobs::wallpapers(&self.link, now.wallpaper.folder.clone());
+            }
+            if now.wallpaper.every > 0 {
+                self.later(Tick::Wallpaper, now.wallpaper.every as u64 * 60_000);
+            } else {
+                self.cancel(Tick::Wallpaper);
+            }
         }
         if was.weather.town != now.weather.town {
             self.st.weather = None;

@@ -13,6 +13,10 @@ contributors, with the name changed.
 - Start always opens in the same place, in the middle of the screen just off the bar, instead of growing out of the pill
   wherever it is. At its top are four tiles: Wi-Fi, Bluetooth, sound and the microphone. The microphone tile mutes every
   microphone, and its arrow chooses which one Windows records from.
+- Start is simpler: the pins and recent files, without the list of every app below them (search still finds every app).
+  *Settings → Start and search → Show all apps* brings the list back.
+- A Wallpaper page in the settings: pictures to choose from with one click, a picture of your own from anywhere on the
+  PC, a folder of your own, and a wallpaper that changes by itself every hour or every day.
 
 ## 0.1.6
 

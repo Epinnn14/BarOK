@@ -93,6 +93,7 @@ pub enum Menu {
 pub enum Page {
     General,
     Look,
+    Wallpaper,
     Bar,
     Home,
     Search,
@@ -106,7 +107,8 @@ pub enum Page {
     About,
 }
 impl Page {
-    pub const ALL: [Page; 13] = [Page::General, Page::Look, Page::Bar, Page::Side, Page::Home, Page::Search, Page::Alerts, Page::Keys, Page::Ai, Page::Sweep, Page::Feeds, Page::Privacy, Page::About];
+    pub const ALL: [Page; 14] =
+        [Page::General, Page::Look, Page::Wallpaper, Page::Bar, Page::Side, Page::Home, Page::Search, Page::Alerts, Page::Keys, Page::Ai, Page::Sweep, Page::Feeds, Page::Privacy, Page::About];
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -258,6 +260,10 @@ pub enum Act {
     Tray(usize),
     TrayMenu(usize),
     Wallpaper(String),
+    /// Choose a picture for the desktop from the disk.
+    WallpaperPick,
+    /// Choose a folder of pictures for the desktop.
+    WallpaperFolder,
     ScreenDay(i64),
     /// The GitHub panel shows repositories rather than commits.
     GithubRepos(bool),
