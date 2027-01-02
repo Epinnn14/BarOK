@@ -731,3 +731,7 @@ No calendar address here = 這裡沒有日曆網址
 That is a page of Google Calendar = 這是 Google 日曆的網頁
 This calendar is already there = 這個日曆已經新增過了
 This is the public address = 這是公開網址
+Microphone = 麥克風
+All microphones are muted = 所有麥克風已靜音
+Microphone settings = 麥克風設定
+Record from = 錄音裝置

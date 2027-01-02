@@ -732,3 +732,7 @@ No calendar address here = Không có địa chỉ lịch ở đây
 That is a page of Google Calendar = Đó là một trang của Google Lịch
 This calendar is already there = Lịch này đã có rồi
 This is the public address = Đây là địa chỉ công khai
+Microphone = Micro
+All microphones are muted = Tất cả micro đang tắt
+Microphone settings = Cài đặt micro
+Record from = Ghi âm từ

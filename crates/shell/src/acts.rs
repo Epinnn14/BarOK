@@ -569,6 +569,12 @@ impl App {
                 }
             }
             Act::Mic => crate::jobs::mic(&self.link, Some(self.st.mic != Some(true))),
+            Act::Input(id) => {
+                // At once, not when Windows has answered.
+                self.st.mic_input = id.clone();
+                self.dirty |= topic::PRIVACY;
+                crate::jobs::mic_input(&self.link, id);
+            }
             Act::ColorPicker => {
                 self.close(false);
                 crate::pick::colour(&self.link);

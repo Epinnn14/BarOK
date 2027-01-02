@@ -100,7 +100,7 @@ pub fn topics(w: &What) -> u32 {
         What::Island(I::Wallpaper) | What::Widget(I::Wallpaper) => WALL | ICONS,
         What::Widget(_) => VIEW,
         What::Home => MEDIA | TIMER | NOTES | ICONS | AGENDA | CLOCK | LISTS | EDIT | VIEW | UPDATE,
-        What::Start => SEARCH | ICONS | APPS | EDIT | VIEW,
+        What::Start => SEARCH | ICONS | APPS | EDIT | VIEW | NET | SOUND | PRIVACY,
         What::Code => PILL | VIEW,
         What::Clips => LISTS | ICONS | EDIT | VIEW | CLOCK,
         What::Games => APPS | ICONS | VIEW,

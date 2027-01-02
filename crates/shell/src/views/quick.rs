@@ -60,6 +60,7 @@ pub fn size(st: &State, ctx: Ctx, q: Quick) -> (f32, f32) {
         Quick::Wifi | Quick::Bluetooth => 440.0,
         Quick::Tray => (PAD * 2.0 + 48.0 + tray(st).len().max(1) as f32 * 46.0).min(500.0),
         Quick::Sound => (PAD * 2.0 + 48.0 + 28.0 + st.sound.devices.len() as f32 * 44.0 + 44.0 + session_height(st)).min(620.0),
+        Quick::Mic => PAD * 2.0 + 48.0 + 28.0 + st.mic_inputs.len().max(1) as f32 * 44.0 + 12.0 + 44.0,
         Quick::Power => PAD * 2.0 + 48.0 + if st.battery.is_some() { 76.0 } else { 0.0 } + if st.mode.is_some() { 28.0 + 40.0 + 12.0 } else { 0.0 } + 28.0 + st.plans.len() as f32 * 42.0 + 44.0,
     };
     (W, h.min(ctx.h - 24.0))
@@ -88,6 +89,29 @@ pub fn draw(ui: &mut Ui, q: Quick) {
             ui.out.body = Some((a, 28.0 + st.sound.devices.len() as f32 * 44.0 + 44.0 + session_height(st)));
         }
         Quick::Power => power(ui, a),
+        Quick::Mic => mic(ui, a),
+    }
+}
+
+/// Which microphone Windows records from, and muting all of them.
+fn mic(ui: &mut Ui, mut a: Rect) {
+    let (st, c) = (ui.st, ui.c);
+    let muted = st.mic == Some(true);
+    head(ui, &mut a, tr("Microphone"), st.mic.map(|m| (!m, Act::Mic)));
+    ui.text(tr("Record from"), a.cut_top(28.0).inset(4.0, 0.0), 12.5, 600, c.dim);
+    if st.mic_inputs.is_empty() {
+        ui.text(tr("No microphone"), a.cut_top(44.0).inset(4.0, 0.0), 13.0, 400, c.faint);
+    }
+    for d in &st.mic_inputs {
+        let r = a.cut_top(44.0).inset(0.0, 2.0);
+        choice(ui, r, &d.name, d.id == st.mic_input, Act::Input(d.id.clone()));
+    }
+    a.cut_top(12.0);
+    if muted {
+        ui.p.icon(g::MIC_OFF, a.cut_left(24.0).cut_top(32.0), 14.0, c.warn);
+        ui.text(tr("All microphones are muted"), a.cut_top(32.0), 12.5, 400, c.dim);
+    } else {
+        ui.button(a.cut_top(36.0), None, tr("Microphone settings"), Kind::Normal, Act::Url("ms-settings:sound".into()));
     }
 }
 
@@ -144,9 +168,59 @@ pub fn mode_name(m: Mode) -> &'static str {
 }
 
 fn main(ui: &mut Ui, mut a: Rect) {
-    let (st, c) = (ui.st, ui.c);
-    let n = &st.net;
+    let st = ui.st;
+    connections(ui, a.cut_top(62.0).columns(2, 8.0));
+    a.cut_top(8.0);
     let row = a.cut_top(62.0).columns(2, 8.0);
+    sound_tile(ui, row[0]);
+    let plan = st.mode.map(mode_name).or(st.plans.iter().find(|p| p.active).map(|p| p.name.as_str())).unwrap_or("");
+    let saver = st.battery.is_some_and(|b| b.saver) || st.mode == Some(Mode::Efficiency);
+    wide(ui, row[1], if saver { g::LEAF } else { g::SPEED }, tr("Power"), plan, saver, Act::Open(What::Quick(Quick::Power)), Some(Act::Open(What::Quick(Quick::Power))));
+    main_rest(ui, a);
+}
+
+/// How high [`start_tiles`] are.
+pub const START_TILES: f32 = 2.0 * 62.0 + 8.0;
+
+/// Wi-Fi, Bluetooth, sound and the microphone, at the top of Start.
+pub fn start_tiles(ui: &mut Ui, mut a: Rect) {
+    connections(ui, a.cut_top(62.0).columns(2, 8.0));
+    a.cut_top(8.0);
+    let row = a.cut_top(62.0).columns(2, 8.0);
+    sound_tile(ui, row[0]);
+    mic_tile(ui, row[1]);
+}
+
+fn mic_tile(ui: &mut Ui, r: Rect) {
+    let st = ui.st;
+    let muted = st.mic == Some(true);
+    let sub = match st.mic_inputs.iter().find(|d| d.id == st.mic_input) {
+        _ if st.mic.is_none() => tr("No microphone"),
+        _ if muted => tr("Muted"),
+        Some(d) => &d.name,
+        None => tr("On"),
+    };
+    wide(ui, r, if muted { g::MIC_OFF } else { g::MIC }, tr("Microphone"), sub, st.mic == Some(false), Act::Mic, Some(Act::Open(What::Quick(Quick::Mic))));
+}
+
+fn sound_tile(ui: &mut Ui, r: Rect) {
+    let st = ui.st;
+    let out = st.sound.devices.iter().find(|d| d.id == st.sound.device);
+    wide(
+        ui,
+        r,
+        if out.is_some_and(|d| d.headphones) { g::HEADPHONES } else { g::SPEAKER },
+        tr("Sound"),
+        out.map_or(tr("No output"), |d| &d.name),
+        !st.sound.muted && out.is_some(),
+        Act::Mute,
+        Some(Act::Open(What::Quick(Quick::Sound))),
+    );
+}
+
+fn connections(ui: &mut Ui, row: Vec<Rect>) {
+    let st = ui.st;
+    let n = &st.net;
     let name = if n.name.is_empty() { tr("Not connected") } else { &n.name };
     match n.wifi {
         Some(on) if n.wireless || n.name.is_empty() => {
@@ -171,22 +245,10 @@ fn main(ui: &mut Ui, mut a: Rect) {
         None => tr("On"),
     };
     wide(ui, row[1], g::BLUETOOTH, "Bluetooth", sub, bt, Act::Bluetooth(!bt), n.bluetooth.map(|_| Act::Open(What::Quick(Quick::Bluetooth))));
-    a.cut_top(8.0);
-    let row = a.cut_top(62.0).columns(2, 8.0);
-    let out = st.sound.devices.iter().find(|d| d.id == st.sound.device);
-    wide(
-        ui,
-        row[0],
-        if out.is_some_and(|d| d.headphones) { g::HEADPHONES } else { g::SPEAKER },
-        tr("Sound"),
-        out.map_or(tr("No output"), |d| &d.name),
-        !st.sound.muted && out.is_some(),
-        Act::Mute,
-        Some(Act::Open(What::Quick(Quick::Sound))),
-    );
-    let plan = st.mode.map(mode_name).or(st.plans.iter().find(|p| p.active).map(|p| p.name.as_str())).unwrap_or("");
-    let saver = st.battery.is_some_and(|b| b.saver) || st.mode == Some(Mode::Efficiency);
-    wide(ui, row[1], if saver { g::LEAF } else { g::SPEED }, tr("Power"), plan, saver, Act::Open(What::Quick(Quick::Power)), Some(Act::Open(What::Quick(Quick::Power))));
+}
+
+fn main_rest(ui: &mut Ui, mut a: Rect) {
+    let (st, c) = (ui.st, ui.c);
     a.cut_top(12.0);
     if let Some(s) = brightness(st, ui.ctx) {
         ui.slider(a.cut_top(38.0), s.level, Some(g::SUN), tr("Brightness"), Slide::Brightness(s.monitor));

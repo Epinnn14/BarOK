@@ -731,3 +731,7 @@ No calendar address here = 这里没有日历地址
 That is a page of Google Calendar = 这是 Google 日历的网页
 This calendar is already there = 这个日历已经添加过了
 This is the public address = 这是公开地址
+Microphone = 麦克风
+All microphones are muted = 所有麦克风已静音
+Microphone settings = 麦克风设置
+Record from = 录音设备

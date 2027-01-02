@@ -6,6 +6,14 @@ those who use BarOK: what they will notice, in plain words.
 BarOK starts from Smooth 0.6.0 and counts its own versions from 0.1. The entries from 0.6.0 down are Smooth's, by the Smooth
 contributors, with the name changed.
 
+## 0.1.7
+
+### New
+
+- Start always opens in the same place, in the middle of the screen just off the bar, instead of growing out of the pill
+  wherever it is. At its top are four tiles: Wi-Fi, Bluetooth, sound and the microphone. The microphone tile mutes every
+  microphone, and its arrow chooses which one Windows records from.
+
 ## 0.1.6
 
 ### New

@@ -63,6 +63,8 @@ pub enum Quick {
     Bluetooth,
     Sound,
     Power,
+    /// Which microphone records, and muting them.
+    Mic,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -246,6 +248,8 @@ pub enum Act {
     Connect(String, bool),
     Disconnect,
     Output(String),
+    /// Record from this microphone.
+    Input(String),
     Mixer,
     Mute,
     MuteApp(String, bool),
@@ -469,6 +473,9 @@ pub struct State {
     pub in_use: os::privacy::InUse,
     /// Whether every microphone is muted; `None` when there is none, or before it is known.
     pub mic: Option<bool>,
+    /// The microphones, and the one Windows records from.
+    pub mic_inputs: Vec<os::audio::Device>,
+    pub mic_input: String,
     /// Steam games; `None` before they have been looked for.
     pub games: Option<Vec<os::steam::Game>>,
 
@@ -583,6 +590,8 @@ impl State {
             plans: vec![],
             in_use: Default::default(),
             mic: None,
+            mic_inputs: vec![],
+            mic_input: String::new(),
             games: None,
             stats: Default::default(),
             cpu: Default::default(),

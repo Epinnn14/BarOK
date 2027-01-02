@@ -730,3 +730,7 @@ No calendar address here = 캘린더 주소가 없습니다
 That is a page of Google Calendar = Google 캘린더 페이지입니다
 This calendar is already there = 이미 추가된 캘린더입니다
 This is the public address = 공개 주소입니다
+Microphone = 마이크
+All microphones are muted = 모든 마이크가 음소거됨
+Microphone settings = 마이크 설정
+Record from = 녹음 장치

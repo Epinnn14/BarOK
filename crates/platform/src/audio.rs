@@ -129,8 +129,11 @@ fn enumerator() -> Result<IMMDeviceEnumerator> {
     unsafe { CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL) }
 }
 fn devices(e: &IMMDeviceEnumerator) -> Result<Vec<Device>> {
+    endpoints(e, eRender)
+}
+fn endpoints(e: &IMMDeviceEnumerator, flow: EDataFlow) -> Result<Vec<Device>> {
     unsafe {
-        let c = e.EnumAudioEndpoints(eRender, DEVICE_STATE_ACTIVE)?;
+        let c = e.EnumAudioEndpoints(flow, DEVICE_STATE_ACTIVE)?;
         let mut out = vec![];
         for i in 0..c.GetCount()? {
             let d = c.Item(i)?;
@@ -140,6 +143,25 @@ fn devices(e: &IMMDeviceEnumerator) -> Result<Vec<Device>> {
             out.push(Device { id: take(d.GetId()?), name: p.GetValue(&key)?.to_string(), headphones: matches!(form as i32, 3 | 5) });
         }
         Ok(out)
+    }
+}
+
+/// The microphones, and the id of the one Windows uses; empty when there is none. Call from a thread with COM.
+pub fn inputs() -> (Vec<Device>, String) {
+    let Ok(e) = enumerator() else { return (vec![], String::new()) };
+    let all = endpoints(&e, eCapture).unwrap_or_default();
+    let used = unsafe { e.GetDefaultAudioEndpoint(eCapture, eConsole).and_then(|d| d.GetId()).map(take) }.unwrap_or_default();
+    (all, used)
+}
+/// Makes Windows record from this microphone, for every kind of use. Call from a thread with COM.
+pub fn use_input(id: &str) {
+    unsafe {
+        if let Ok(p) = CoCreateInstance::<_, IPolicyConfig>(&POLICY, None, CLSCTX_ALL) {
+            let id = HSTRING::from(id);
+            for role in [eConsole, eMultimedia, eCommunications] {
+                let _ = p.SetDefaultEndpoint(PCWSTR(id.as_ptr()), role).ok();
+            }
+        }
     }
 }
 

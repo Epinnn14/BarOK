@@ -731,3 +731,7 @@ No calendar address here = Burada takvim adresi yok
 That is a page of Google Calendar = Bu bir Google Takvim sayfası
 This calendar is already there = Bu takvim zaten ekli
 This is the public address = Bu herkese açık adres
+Microphone = Mikrofon
+All microphones are muted = Tüm mikrofonlar kapalı
+Microphone settings = Mikrofon ayarları
+Record from = Kayıt aygıtı

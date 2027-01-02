@@ -63,7 +63,7 @@ pub enum Msg {
     /// What moving it to the Recycle Bin did.
     Cleaned(os::sweep::Cleaned),
     /// How the microphones are, and whether that came from a press, which the pill then says.
-    Mic(Option<bool>, bool),
+    Mic(Option<bool>, bool, (Vec<os::audio::Device>, String)),
     /// The Steam games on this computer.
     Games(Vec<os::steam::Game>),
     /// A folder was chosen for the sidebar.
@@ -512,7 +512,15 @@ pub fn mic(link: &Link, set: Option<bool>) {
             Some(m) => os::mic::set(m),
             None => os::mic::muted(),
         };
-        link.send(Msg::Mic(now, set.is_some()));
+        link.send(Msg::Mic(now, set.is_some(), os::audio::inputs()));
+    });
+}
+/// Makes Windows record from this microphone.
+pub fn mic_input(link: &Link, id: String) {
+    let link = link.clone();
+    thread("mic", move || {
+        os::audio::use_input(&id);
+        link.send(Msg::Mic(os::mic::muted(), false, os::audio::inputs()));
     });
 }
 

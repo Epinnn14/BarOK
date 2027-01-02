@@ -729,3 +729,7 @@ No calendar address here = Tady není adresa kalendáře
 That is a page of Google Calendar = To je stránka Kalendáře Google
 This calendar is already there = Tento kalendář už tu je
 This is the public address = Toto je veřejná adresa
+Microphone = Mikrofon
+All microphones are muted = Všechny mikrofony jsou ztlumené
+Microphone settings = Nastavení mikrofonu
+Record from = Nahrávat z

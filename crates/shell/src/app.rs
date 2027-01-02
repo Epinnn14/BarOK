@@ -1032,7 +1032,8 @@ impl App {
                 self.st.games = Some(v);
                 self.dirty |= topic::APPS;
             }
-            Msg::Mic(now, pressed) => {
+            Msg::Mic(now, pressed, (inputs, input)) => {
+                (self.st.mic_inputs, self.st.mic_input) = (inputs, input);
                 if pressed {
                     match now {
                         Some(true) => self.say(tr("Microphones muted"), tr("Nobody hears you until you turn them on again")),
@@ -1814,6 +1815,9 @@ impl App {
                 (self.st.results, self.st.selected) = (vec![], 0);
                 self.set_field(Some(Field::Search));
                 self.refresh_apps();
+                // Its tiles: Wi-Fi, Bluetooth, sound and the microphone.
+                let _ = self.to.net.send(net::Cmd::Refresh);
+                jobs::mic(&self.link, None);
                 if self.st.cfg.search.recent {
                     jobs::recent(&self.link);
                 }

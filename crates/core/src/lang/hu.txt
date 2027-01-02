@@ -729,3 +729,7 @@ No calendar address here = Itt nincs naptárcím
 That is a page of Google Calendar = Ez a Google Naptár egyik oldala
 This calendar is already there = Ez a naptár már szerepel
 This is the public address = Ez a nyilvános cím
+Microphone = Mikrofon
+All microphones are muted = Minden mikrofon némítva
+Microphone settings = Mikrofonbeállítások
+Record from = Felvétel innen

@@ -56,7 +56,7 @@ pub fn grows_from(st: &State, w: &What) -> Option<Island> {
 /// The island that normally expands, even when the panel is set to float.
 pub fn panel_owner(st: &State, w: &What) -> Option<Island> {
     match w {
-        What::Home | What::Start | What::Code | What::Clips | What::Shot | What::Update | What::Games => Some(Island::Pill),
+        What::Home | What::Code | What::Clips | What::Shot | What::Update | What::Games => Some(Island::Pill),
         What::Quick(_) => Some(quick_island(st)),
         // Sweep grows out of the pill, unless it has an island of its own.
         What::Widget(Island::Sweep) if !st.cfg.bar.order.contains(&Island::Sweep) => Some(Island::Pill),
@@ -436,6 +436,8 @@ impl Overlay {
                 w if in_the_middle(w) => layout::middle(cx.ctx, s),
                 What::Menu(_) => layout::at(st, cx.ctx, p.from.x, p.from.y, s),
                 What::Side => layout::side(st, cx.ctx, s),
+                // Start is always in the same place: the middle of the screen, just off the bar.
+                What::Start => layout::popover(st, cx.ctx, rect(cx.ctx.w / 2.0, 0.0, 0.0, 0.0), s),
                 // Magnified apps reach above the bar.
                 What::Tip(_) => layout::above(st, cx.ctx, p.from, s, if apps.is_some_and(|a| a.contains(p.from.cx(), p.from.cy())) { 19.0 } else { 9.0 }),
                 w if st.cfg.bar.floating_panels && panel_owner(st, w).is_some() => layout::popover(st, cx.ctx, p.from, s),
@@ -1093,9 +1095,10 @@ mod tests {
         let mut st = State::new(Default::default(), look);
         for floating in [false, true, false] {
             st.cfg.bar.floating_panels = floating;
-            for what in [What::Start, What::Home, What::Clips, What::Code, What::Shot, What::Update] {
+            for what in [What::Home, What::Clips, What::Code, What::Shot, What::Update] {
                 assert_eq!(grows_from(&st, &what), (!floating).then_some(Island::Pill));
             }
+            assert_eq!(grows_from(&st, &What::Start), None, "Start stays in the middle");
             assert_eq!(grows_from(&st, &What::Quick(Quick::Main)), (!floating).then_some(Island::Quick));
             st.cfg.bar.order.retain(|i| *i != Island::Quick);
             assert_eq!(grows_from(&st, &What::Quick(Quick::Main)), (!floating).then_some(Island::Status));

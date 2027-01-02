@@ -731,3 +731,7 @@ No calendar address here = Aquí no hay una dirección de calendario
 That is a page of Google Calendar = Eso es una página de Google Calendar
 This calendar is already there = Este calendario ya está
 This is the public address = Esta es la dirección pública
+Microphone = Micrófono
+All microphones are muted = Todos los micrófonos están silenciados
+Microphone settings = Configuración del micrófono
+Record from = Grabar con

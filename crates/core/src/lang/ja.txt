@@ -731,3 +731,7 @@ No calendar address here = カレンダーのアドレスがありません
 That is a page of Google Calendar = それは Google カレンダーのページです
 This calendar is already there = このカレンダーは追加済みです
 This is the public address = これは公開アドレスです
+Microphone = マイク
+All microphones are muted = すべてのマイクがミュートされています
+Microphone settings = マイクの設定
+Record from = 録音に使うマイク

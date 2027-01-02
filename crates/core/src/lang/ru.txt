@@ -728,3 +728,7 @@ No calendar address here = Здесь нет адреса календаря
 That is a page of Google Calendar = Это страница Google Календаря
 This calendar is already there = Этот календарь уже добавлен
 This is the public address = Это общедоступный адрес
+Microphone = Микрофон
+All microphones are muted = Все микрофоны выключены
+Microphone settings = Настройки микрофона
+Record from = Записывать с
