@@ -51,6 +51,10 @@ choice!(
 );
 choice!(Glass { Live, Wallpaper, Solid });
 choice!(
+    /// What the glass is like: clear, glossy with a shine on top, matte, or lit in two colours.
+    Finish { Clear, Glossy, Matte, Aurora }
+);
+choice!(
     /// The corners of the islands.
     Shape { Round, Soft, Square }
 );
@@ -276,6 +280,7 @@ pub struct Look {
     pub speed: MotionSpeed,
     pub marquee: bool,
     pub album_colour: bool,
+    pub finish: Finish,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -450,6 +455,7 @@ impl Default for Look {
             speed: MotionSpeed::Normal,
             marquee: true,
             album_colour: true,
+            finish: Finish::Clear,
         }
     }
 }

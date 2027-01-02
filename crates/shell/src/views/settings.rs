@@ -228,9 +228,21 @@ pub fn themes(ui: &mut Ui, a: Rect, cols: usize) {
         }
         let accent = Color::parse(p.accent).unwrap_or(c.accent);
         let light = p.theme == barok_core::config::Theme::Light || p.theme == barok_core::config::Theme::Auto && !c.dark;
-        // A little bar in the colours of the look, with its pill.
+        // A little bar in the colours and the finish of the look, with its pill.
         let bar = rect(r.x + 10.0, r.y + 10.0, r.w - 20.0, 24.0);
-        ui.p.fill(bar, 12.0, if light { rgb(0xeef0f4) } else { rgb(0x1c1f26) });
+        let base = if light { rgb(0xeef0f4) } else { rgb(0x1c1f26) };
+        match p.finish {
+            Finish::Aurora => {
+                let (h, _, _) = accent.hsl();
+                let (s, l) = if light { (0.55, 0.88) } else { (0.5, 0.2) };
+                ui.p.fill_gradient(bar, 12.0, &[(0.0, Color::from_hsl(h, s, l)), (1.0, Color::from_hsl(h + 70.0, s, l))], true);
+            }
+            Finish::Matte => ui.p.fill(bar, 12.0, base.mix(rgb(0x808080), 0.06)),
+            _ => ui.p.fill(bar, 12.0, base),
+        }
+        if p.finish == Finish::Glossy {
+            ui.p.fill_gradient(rect(bar.x, bar.y, bar.w, bar.h / 2.0), 12.0, &[(0.0, Color::WHITE.alpha(0.32)), (1.0, Color::WHITE.alpha(0.08))], false);
+        }
         ui.p.fill(bar.center(bar.w * 0.36, 12.0), 6.0, accent);
         ui.p.circle(bar.x + 12.0, bar.cy(), 4.0, if light { rgb(0x9aa0a6) } else { rgb(0x5c6370) });
         ui.center(tr(p.name), rect(r.x, bar.bottom() + 4.0, r.w, r.bottom() - bar.bottom() - 6.0), 12.5, if on { 600 } else { 400 }, c.text);
@@ -337,6 +349,11 @@ fn rows(l: &mut List, p: Page) {
             if !l.dry {
                 themes(l.ui, r, 4);
             }
+            // The colour belongs with the looks: a theme sets one, and here it can be changed on its own.
+            let r = l.a.cut_top(48.0);
+            if !l.dry {
+                accent(l.ui, r);
+            }
             l.note(tr("A start: each of these can still be changed below."));
             l.section(tr("Glass"));
             l.pick(tr("Theme"), "", picks!(cfg.look.theme, look.theme; tr("Dark") => Theme::Dark, tr("Light") => Theme::Light, tr("Like Windows") => Theme::Auto));
@@ -349,7 +366,11 @@ fn rows(l: &mut List, p: Page) {
                 let r = rect(q.right() - 220.0, q.cy() - 15.0, 220.0, 30.0);
                 l.ui.slider(r, (cfg.look.tint - 0.3) / 0.65, None, tr("Tint"), Slide::Tint);
             }
-            accent(l);
+            l.pick(
+                tr("Finish"),
+                tr("Glossy shines on top, matte is calmer, aurora lights the glass in two colours"),
+                picks!(cfg.look.finish, look.finish; tr("Clear") => Finish::Clear, tr("Glossy") => Finish::Glossy, tr("Matte") => Finish::Matte, tr("Aurora") => Finish::Aurora),
+            );
             l.field(tr("Typeface"), tr("Name of an installed font; empty for the system one"), Field::Font, "Segoe UI");
             l.section(tr("Motion"));
             l.pick(tr("Character"), "", picks!(cfg.look.style, look.style; tr("Springy") => MotionStyle::Springy, tr("Calm") => MotionStyle::Calm));
@@ -739,11 +760,14 @@ fn rows(l: &mut List, p: Page) {
 /// Limits from anywhere, in the format of `usage::own`.
 const EXAMPLE: &str = r#"{"name": "Budget", "windows": [{"label": "Tokens", "used": 40, "of": 200, "resets_at": "2027-02-01", "minutes": 43200}]}"#;
 
-fn accent(l: &mut List) {
-    let st = l.ui.st;
+/// The colour: automatic (from the wallpaper), as in Windows, or one of a few.
+fn accent(ui: &mut Ui, q: Rect) {
+    let st = ui.st;
     let cur = st.cfg.look.accent.clone();
-    let Some(q) = l.row(tr("Accent"), tr("Automatic follows the wallpaper"), 321.0) else { return };
-    let c = l.ui.c;
+    let c = ui.c;
+    let mut label = q;
+    ui.text(tr("Colour"), label.cut_left(120.0).inset(4.0, 0.0), 13.0, 600, c.dim);
+    let l = ui;
     let choices = ["", "windows", "#7aa2f7", "#a78bfa", "#f472b6", "#fb7185", "#fb923c", "#facc15", "#4ade80", "#2dd4bf"];
     let mut x = q.right();
     for hex in choices.iter().rev() {
@@ -756,12 +780,12 @@ fn accent(l: &mut List) {
         };
         let own = st.look.accent.filter(|_| *hex == "windows").map(|c| barok_core::color::readable(barok_core::color::rgb(c)));
         let col = own.or(barok_core::color::Color::parse(hex)).unwrap_or(st.accent);
-        l.ui.p.circle(r.cx(), r.cy(), 10.0, col);
+        l.p.circle(r.cx(), r.cy(), 10.0, col);
         if !letter.is_empty() {
-            l.ui.center(letter, r, 11.0, 600, barok_core::color::rgb(0x101014));
+            l.center(letter, r, 11.0, 600, barok_core::color::rgb(0x101014));
         }
         if *hex == cur {
-            l.ui.p.ring(r.cx(), r.cy(), 12.6, 1.8, 1.0, c.text, c.text);
+            l.p.ring(r.cx(), r.cy(), 12.6, 1.8, 1.0, c.text, c.text);
         }
         let v = hex.to_string();
         let name = match *hex {
@@ -769,7 +793,7 @@ fn accent(l: &mut List) {
             "windows" => tr("As in Windows"),
             _ => hex,
         };
-        l.ui.spot(r, name, 13.0, Act::Set(Rc::new(move |c| c.look.accent = v.clone()))).role = Role::Radio(*hex == cur);
+        l.spot(r, name, 13.0, Act::Set(Rc::new(move |c| c.look.accent = v.clone()))).role = Role::Radio(*hex == cur);
     }
 }
 

@@ -15,8 +15,10 @@ contributors, with the name changed.
   microphone, and its arrow chooses which one Windows records from.
 - Start is simpler: the pins and recent files, without the list of every app below them (search still finds every app).
   *Settings → Start and search → Show all apps* brings the list back.
-- Themes: Classic, Calm, Ocean, Sunset, Forest, Pastel, Neon and Minimal set the colours, the glass and the motion in one
-  click, in the welcome screen and at the top of *Settings → Appearance*. Each part can still be changed on its own.
+- Themes: Classic, Glossy, Frosted, Aurora, Sunset, Forest, Neon and Minimal set the colour, the glass, its finish and the
+  motion in one click, in the welcome screen and at the top of *Settings → Appearance*, with the colour right under them.
+  Each part can still be changed on its own.
+- A finish for the glass: clear as it was, glossy with a shine on its top half, matte, or aurora, lit in two colours.
 - Styles for the bar under *Settings → Bar → Style*: Glass (as it was), Cozy (softer corners), Dock (islands joined into
   one bar), Outline (a line in the accent colour) and Flat (square, close together, no line). The corners, the room between
   the islands and the outline can also be chosen one by one.

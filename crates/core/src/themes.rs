@@ -1,6 +1,6 @@
 //! Looks to start from: one click sets the colour, the glass, the light or dark and the way things move. Everything stays
 //! adjustable on its own afterwards.
-use crate::config::{Config, Glass, MotionSpeed, MotionStyle, Outline, Shape, Spacing, Theme};
+use crate::config::{Config, Finish, Glass, MotionSpeed, MotionStyle, Outline, Shape, Spacing, Theme};
 
 pub struct Preset {
     pub name: &'static str,
@@ -13,26 +13,28 @@ pub struct Preset {
     pub speed: MotionSpeed,
     /// Icons that grow under the pointer.
     pub magnify: bool,
+    pub finish: Finish,
 }
 
 #[allow(clippy::too_many_arguments)]
-const fn preset(name: &'static str, accent: &'static str, theme: Theme, glass: Glass, tint: f32, style: MotionStyle, speed: MotionSpeed, magnify: bool) -> Preset {
-    Preset { name, accent, theme, glass, tint, style, speed, magnify }
+const fn preset(name: &'static str, finish: Finish, accent: &'static str, theme: Theme, glass: Glass, tint: f32, style: MotionStyle, speed: MotionSpeed, magnify: bool) -> Preset {
+    Preset { name, accent, theme, glass, tint, style, speed, magnify, finish }
 }
 
+use Finish::*;
 use Glass::*;
 use MotionSpeed::*;
 use MotionStyle::*;
 use Theme::*;
 pub const PRESETS: [Preset; 8] = [
-    preset("Classic", "", Auto, Live, 0.62, Springy, Normal, true),
-    preset("Calm", "#8fa3bf", Dark, Live, 0.72, Calm, Relaxed, false),
-    preset("Ocean", "#3f87e0", Dark, Live, 0.55, Springy, Normal, true),
-    preset("Sunset", "#ff8a4c", Dark, Live, 0.6, Springy, Normal, true),
-    preset("Forest", "#4caf7a", Dark, Live, 0.66, Calm, Normal, true),
-    preset("Pastel", "#e48db5", Light, Live, 0.5, Springy, Normal, true),
-    preset("Neon", "#00e5ff", Dark, Live, 0.85, Springy, Snappy, true),
-    preset("Minimal", "#9aa0a6", Dark, Solid, 0.9, Calm, Snappy, false),
+    preset("Classic", Clear, "", Auto, Live, 0.62, Springy, Normal, true),
+    preset("Glossy", Glossy, "#3f87e0", Dark, Live, 0.6, Springy, Normal, true),
+    preset("Frosted", Clear, "#7aa2f7", Light, Live, 0.35, Calm, Normal, true),
+    preset("Aurora", Aurora, "#a78bfa", Dark, Live, 0.66, Springy, Normal, true),
+    preset("Sunset", Glossy, "#ff8a4c", Dark, Live, 0.6, Springy, Normal, true),
+    preset("Forest", Matte, "#4caf7a", Dark, Live, 0.7, Calm, Relaxed, false),
+    preset("Neon", Clear, "#00e5ff", Dark, Live, 0.85, Springy, Snappy, true),
+    preset("Minimal", Matte, "#9aa0a6", Dark, Solid, 0.9, Calm, Snappy, false),
 ];
 
 impl Preset {
@@ -44,6 +46,7 @@ impl Preset {
         c.look.style = self.style;
         c.look.speed = self.speed;
         c.bar.magnify = self.magnify;
+        c.look.finish = self.finish;
     }
     /// Is this the look now?
     pub fn on(&self, c: &Config) -> bool {
@@ -55,6 +58,7 @@ impl Preset {
             && l.style == self.style
             && l.speed == self.speed
             && c.bar.magnify == self.magnify
+            && l.finish == self.finish
     }
 }
 

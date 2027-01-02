@@ -1328,6 +1328,27 @@ impl App {
             reduced: !sys.animations,
         };
         self.st.pal = Palette::new(dark, accent, cfg.look.tint);
+        // The finish of the glass.
+        use barok_core::config::Finish;
+        let p = &mut self.st.pal;
+        match cfg.look.finish {
+            Finish::Clear => {}
+            Finish::Glossy => {
+                p.gloss = if dark { 0.16 } else { 0.5 };
+                p.rim = Color::WHITE.alpha(if dark { 0.3 } else { 0.85 });
+            }
+            Finish::Matte => {
+                let a = (p.tint.0.a + 0.12).min(0.97);
+                p.tint = (p.tint.0.alpha(a), p.tint.0.alpha(a));
+                p.rim = p.rim.alpha(p.rim.a * 0.35);
+            }
+            Finish::Aurora => {
+                let (h, _, _) = accent.hsl();
+                let (a0, a1) = (p.tint.0.a, p.tint.1.a);
+                let (s, l) = if dark { (0.5, 0.16) } else { (0.55, 0.9) };
+                p.tint = (Color::from_hsl(h, s, l).alpha(a0), Color::from_hsl(h + 70.0, s, l).alpha(a1));
+            }
+        }
         // The style of the bar: the line around the glass, and its corners.
         use barok_core::config::{Outline, Shape};
         match cfg.bar.outline {

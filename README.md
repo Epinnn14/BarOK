@@ -101,8 +101,8 @@ mode, colour picker, night light, and the icons other programs keep in the notif
 
 ![Light theme: weather, home panel and Start](docs/images/light.jpg)
 
-**Themes**: Classic, Calm, Ocean, Sunset, Forest, Pastel, Neon and Minimal set the colours, the glass and the motion in one
-click, in the welcome screen or under *Settings → Appearance*, and each part can still be changed on its own.
+**Themes**: Classic, Glossy, Frosted, Aurora, Sunset, Forest, Neon and Minimal set the colour, the glass and its finish
+(clear, glossy, matte or aurora) and the motion in one click, in the welcome screen or under *Settings → Appearance*, and each part can still be changed on its own.
 
 **Bar styles**: Glass, Cozy, Dock, Outline and Flat change the corners of the islands, the room between them and the line
 around them, under *Settings → Bar → Style*, or one by one.
